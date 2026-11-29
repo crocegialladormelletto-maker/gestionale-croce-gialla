@@ -1632,28 +1632,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     <button id="fv118MonthPrint" class="btn blue" type="button">🖨 Stampa / Salva PDF</button>
    </div>
    <div id="fv118MonthMsg"></div>
-   <div class="table"><table>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Visualizza dettaglio riepilogo mensile</summary><div class="table"><table>
     <thead><tr><th>Data</th><th>Foglio</th><th>Scheda 118</th><th>Mezzo / Targa</th><th>Percorso</th><th>Arrivo in DEA</th><th>KM partenza</th><th>KM arrivo</th><th>KM effettuati</th><th>Stato</th></tr></thead>
     <tbody id="fv118MonthBody"></tbody>
-   </table></div>
+   </table></div></details>
   </div>
 
-  <div class="section">
-   <h3>📄 Fogli viaggio 118 · <span id="fv118ListMonthLabel">Mese corrente</span></h3>
-   <p class="muted">Sono mostrati soltanto i fogli del mese in corso. Ricerca e filtri agiscono su questo mese.</p>
-   <div class="grid4">
-    <div class="field"><label>Data</label><input id="fv118Date" type="date"></div>
-    <div class="field"><label>Stato</label><select id="fv118State"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
-    <div class="field"><label>Mezzo</label><select id="fv118Vehicle"><option value="">Tutti</option></select></div>
-    <div class="field"><label>Ricerca</label><input id="fv118Search" placeholder="Numero, destinazione, scheda 118..."></div>
-   </div>
-   <div class="toolbar"><button id="fv118Refresh" class="btn secondary">Aggiorna</button></div>
-   <div id="fv118Msg"></div>
-   <div class="table"><table>
-    <thead><tr><th>Numero</th><th>Data</th><th>Mezzo</th><th>N. scheda 118</th><th>Destinazione</th><th>Arrivo in DEA</th><th>Stato</th><th></th></tr></thead>
-    <tbody id="fv118Body"></tbody>
-   </table></div>
-  </div>
   <div class="section">
    <div class="actions" style="justify-content:space-between">
     <div><h3 style="margin:0">📚 Archivio fogli viaggio</h3><p class="muted" style="margin:5px 0 0">Consulta i mesi precedenti, senza perdere lo storico dei fogli 118.</p></div>
@@ -1676,8 +1660,27 @@ document.addEventListener('DOMContentLoaded',()=>{
      <thead><tr><th>Numero</th><th>Data</th><th>Mezzo</th><th>N. scheda 118</th><th>Destinazione</th><th>Arrivo in DEA</th><th>Stato</th><th></th></tr></thead>
      <tbody id="fv118ArchiveBody"><tr><td colspan="8">Seleziona un mese per consultare i fogli archiviati.</td></tr></tbody>
     </table></div>
+ <div class="actions" style="justify-content:space-between;align-items:center;margin-top:12px"><button id="fv118ArchiveBodyPrev" class="btn secondary" type="button">← Precedente</button><span id="fv118ArchiveBodyPage" class="muted"></span><button id="fv118ArchiveBodyNext" class="btn secondary" type="button">Successiva →</button></div>
    </div>
   </div>
+  <div class="section">
+   <h3>📄 Fogli viaggio 118 · <span id="fv118ListMonthLabel">Mese corrente</span></h3>
+   <p class="muted">Sono mostrati soltanto i fogli del mese in corso. Ricerca e filtri agiscono su questo mese.</p>
+   <div class="grid4">
+    <div class="field"><label>Data</label><input id="fv118Date" type="date"></div>
+    <div class="field"><label>Stato</label><select id="fv118State"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
+    <div class="field"><label>Mezzo</label><select id="fv118Vehicle"><option value="">Tutti</option></select></div>
+    <div class="field"><label>Ricerca</label><input id="fv118Search" placeholder="Numero, destinazione, scheda 118..."></div>
+   </div>
+   <div class="toolbar"><button id="fv118OpenOnly" class="btn secondary" type="button">Bozze aperte</button> <button id="fv118AllRows" class="btn secondary" type="button">Tutti i fogli</button> <button id="fv118Refresh" class="btn secondary">Aggiorna</button></div>
+   <div id="fv118Msg"></div>
+   <div class="table"><table>
+    <thead><tr><th>Numero</th><th>Data</th><th>Mezzo</th><th>N. scheda 118</th><th>Destinazione</th><th>Arrivo in DEA</th><th>Stato</th><th></th></tr></thead>
+    <tbody id="fv118Body"></tbody>
+   </table></div>
+ <div class="actions" style="justify-content:space-between;align-items:center;margin-top:12px"><button id="fv118BodyPrev" class="btn secondary" type="button">← Precedente</button><span id="fv118BodyPage" class="muted"></span><button id="fv118BodyNext" class="btn secondary" type="button">Successiva →</button></div>
+  </div>
+  
  </div>
 </section>
 
@@ -5282,7 +5285,19 @@ function fv118MonthName(value){
  const [y,m]=value.split('-').map(Number);
  return new Date(y,m-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 }
+const fv118Pages={fv118Body:{page:0,rows:[]},fv118ArchiveBody:{page:0,rows:[]}};
 function fv118RenderRows(rows,bodyId){
+ const state=fv118Pages[bodyId];
+ state.rows=rows.slice().sort((a,b)=>String(b.data_servizio||'').localeCompare(String(a.data_servizio||''))||Number(b.progressivo||0)-Number(a.progressivo||0));
+ fv118DrawPage(bodyId);
+}
+function fv118DrawPage(bodyId){
+ const state=fv118Pages[bodyId],size=15,total=state.rows.length;
+ state.page=Math.max(0,Math.min(state.page,Math.ceil(total/size)-1));
+ const rows=state.rows.slice(state.page*size,(state.page+1)*size);
+ $(bodyId+'Page').textContent=total?((state.page*size+1)+'–'+Math.min((state.page+1)*size,total)+' di '+total+' fogli'):'0 fogli';
+ $(bodyId+'Prev').disabled=state.page===0;
+ $(bodyId+'Next').disabled=(state.page+1)*size>=total;
  $(bodyId).innerHTML=rows.length?rows.map(x=>
   '<tr><td><b>'+esc(x.numero_foglio||'—')+'</b></td>'+
   '<td>'+esc(x.data_servizio||'—')+'</td>'+
@@ -5332,7 +5347,7 @@ async function fv118LoadArchive(){
  if(!month){
   $('fv118ArchiveCount').textContent='0';
   $('fv118ArchiveKm').textContent='0 km';
-  $('fv118ArchiveBody').innerHTML='<tr><td colspan="8">Nessun mese archiviato disponibile.</td></tr>';
+  fv118RenderRows([],'fv118ArchiveBody');
   return;
  }
  if(month>=fv118LocalMonth())return msg('fv118ArchiveMsg','Seleziona un mese precedente a quello corrente.','warn');
@@ -5367,10 +5382,10 @@ $('fv118ArchiveToggle').onclick=async()=>{
  $('fv118ArchiveToggle').textContent=visible?'✕ Chiudi archivio':'📚 Archivio fogli viaggio';
  if(visible){await fv118LoadArchiveMonths();await fv118LoadArchive();}
 };
-$('fv118ArchiveMonth').onchange=fv118LoadArchive;
-$('fv118ArchiveVehicle').onchange=fv118LoadArchive;
+$('fv118ArchiveMonth').onchange=()=>{fv118Pages.fv118ArchiveBody.page=0;fv118LoadArchive();};
+$('fv118ArchiveVehicle').onchange=()=>{fv118Pages.fv118ArchiveBody.page=0;fv118LoadArchive();};
 $('fv118ArchiveRefresh').onclick=async()=>{await fv118LoadArchiveMonths();await fv118LoadArchive();};
-$('fv118ArchiveSearch').oninput=()=>{clearTimeout(window.fv118ArchiveTimer);window.fv118ArchiveTimer=setTimeout(fv118LoadArchive,250);};
+$('fv118ArchiveSearch').oninput=()=>{clearTimeout(window.fv118ArchiveTimer);fv118Pages.fv118ArchiveBody.page=0;window.fv118ArchiveTimer=setTimeout(fv118LoadArchive,250);};
 $('fv118ArchivePrint').onclick=async()=>{
  const month=$('fv118ArchiveMonth').value;
  if(!month)return msg('fv118ArchiveMsg','Seleziona un mese da stampare.','warn');
@@ -5381,11 +5396,17 @@ $('fv118ArchivePrint').onclick=async()=>{
  $('fv118Month').value=current||fv118LocalMonth();
  await load118MonthlySummary();
 };
+for(const bodyId of Object.keys(fv118Pages)){
+ $(bodyId+'Prev').onclick=()=>{fv118Pages[bodyId].page--;fv118DrawPage(bodyId);};
+ $(bodyId+'Next').onclick=()=>{fv118Pages[bodyId].page++;fv118DrawPage(bodyId);};
+}
+$('fv118OpenOnly').onclick=()=>{$('fv118State').value='APERTO';fv118Pages.fv118Body.page=0;loadTravelSheets118();};
+$('fv118AllRows').onclick=()=>{$('fv118State').value='';fv118Pages.fv118Body.page=0;loadTravelSheets118();};
 $('fv118Refresh').onclick=loadTravelSheets118;
-$('fv118Date').onchange=loadTravelSheets118;
-$('fv118State').onchange=loadTravelSheets118;
-$('fv118Vehicle').onchange=loadTravelSheets118;
-$('fv118Search').oninput=()=>{clearTimeout(window.fv118q);window.fv118q=setTimeout(loadTravelSheets118,250);};
+$('fv118Date').onchange=()=>{fv118Pages.fv118Body.page=0;loadTravelSheets118();};
+$('fv118State').onchange=()=>{fv118Pages.fv118Body.page=0;loadTravelSheets118();};
+$('fv118Vehicle').onchange=()=>{fv118Pages.fv118Body.page=0;loadTravelSheets118();};
+$('fv118Search').oninput=()=>{clearTimeout(window.fv118q);fv118Pages.fv118Body.page=0;window.fv118q=setTimeout(loadTravelSheets118,250);};
 setInterval(()=>{
  if(!prof||!['AMMINISTRATORE','CENTRALINO'].includes(prof.ruolo))return;
  const section=$('travelSheets118');
