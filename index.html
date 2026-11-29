@@ -2497,7 +2497,7 @@ Causale: numero preventivo</textarea>
    <div class="stat"><small>PERIODO</small><b id="pnPeriodo" style="font-size:16px">—</b></div>
   </div>
 
-  <div class="pn-nav" role="group" aria-label="Navigazione Prima Nota"><button type="button" class="btn yellow" data-pn-nav="new" aria-pressed="false">➕ Nuovo movimento</button><button type="button" class="btn secondary" data-pn-nav="register" aria-pressed="false">📋 Registro movimenti</button><button type="button" class="btn secondary" data-pn-nav="clients" aria-pressed="false">👥 Clienti</button><button type="button" class="btn secondary" data-pn-nav="suppliers" aria-pressed="false">🏢 Fornitori</button><button type="button" class="btn secondary" data-pn-nav="recurring" aria-pressed="false">🔄 Spese ricorrenti</button><button type="button" class="btn secondary" data-pn-nav="cash" aria-pressed="false">🏦 Cassa e Banca</button><button type="button" class="btn secondary" data-pn-nav="report" aria-pressed="false">📊 Report e statistiche</button><button type="button" class="btn secondary" data-pn-nav="closure" aria-pressed="false">🔒 Chiusure mensili</button><button type="button" class="btn secondary" data-pn-nav="config" aria-pressed="false">⚙️ Configurazione iniziale</button><button type="button" class="btn secondary" data-pn-nav="home" aria-pressed="true">⌂ Riepilogo</button></div>
+  <div class="pn-nav" role="group" aria-label="Navigazione Prima Nota"><button type="button" class="btn yellow" data-pn-nav="new" aria-pressed="false">➕ Nuovo movimento</button><button type="button" class="btn blue" data-pn-nav="acquire" aria-pressed="false">📸 Acquisisci documenti</button><button type="button" class="btn secondary" data-pn-nav="register" aria-pressed="false">📋 Registro movimenti</button><button type="button" class="btn secondary" data-pn-nav="clients" aria-pressed="false">👥 Clienti</button><button type="button" class="btn secondary" data-pn-nav="suppliers" aria-pressed="false">🏢 Fornitori</button><button type="button" class="btn secondary" data-pn-nav="recurring" aria-pressed="false">🔄 Spese ricorrenti</button><button type="button" class="btn secondary" data-pn-nav="cash" aria-pressed="false">🏦 Cassa e Banca</button><button type="button" class="btn secondary" data-pn-nav="report" aria-pressed="false">📊 Report e statistiche</button><button type="button" class="btn secondary" data-pn-nav="closure" aria-pressed="false">🔒 Chiusure mensili</button><button type="button" class="btn secondary" data-pn-nav="config" aria-pressed="false">⚙️ Configurazione iniziale</button><button type="button" class="btn secondary" data-pn-nav="home" aria-pressed="true">⌂ Riepilogo</button></div>
   <div data-pn-view="config" class="section">
    <div class="actions" style="justify-content:space-between;align-items:center">
     <div><h3 style="margin:0">🚀 Configurazione iniziale 2027</h3><div class="muted">Controlla che la Prima Nota sia pronta prima dell'avvio operativo del 1° gennaio 2027.</div></div>
@@ -2688,7 +2688,24 @@ Causale: numero preventivo</textarea>
    <div id="pnClosureMsg"></div>
   </div>
 
-  <div data-pn-view="new" class="section">
+  <div data-pn-view="acquire" class="section">
+<h3>📸 Acquisisci fatture e scontrini</h3>
+<p class="muted">Lettura locale delle fatture XML. Per PDF e fotografie, consulta il documento e inserisci i dati; la lettura OCR non è ancora attiva. Nessun movimento viene creato senza conferma del pagamento.</p>
+<div class="field"><label>Documento (max 15 MB)</label><input id="pnAcquireFile" type="file" accept=".xml,.pdf,.jpg,.jpeg,.png,.webp"></div>
+<div class="actions"><button id="pnAcquireRead" type="button" class="btn yellow">Leggi documento</button><button id="pnAcquirePreview" type="button" class="btn secondary">Apri anteprima PDF / immagine</button></div>
+<div id="pnAcquireMsg"></div>
+<div class="grid3" style="margin-top:12px">
+<div class="field"><label>Tipo movimento</label><select id="pnAcquireType"><option value="USCITA">Uscita</option><option value="ENTRATA">Entrata</option></select></div>
+<div class="field"><label>Data documento (non data pagamento)</label><input id="pnAcquireDate" type="date"></div>
+<div class="field"><label>Numero documento</label><input id="pnAcquireNumber" maxlength="120"></div>
+<div class="field"><label>Fornitore / cliente</label><input id="pnAcquireSubject" maxlength="250"></div>
+<div class="field"><label>Importo documento €</label><input id="pnAcquireAmount" type="number" step="0.01" min="0"></div>
+<div class="field"><label>Causale</label><input id="pnAcquireCause" maxlength="250"></div>
+</div>
+<p class="muted">Verifica i dati e registra soltanto l'importo effettivamente pagato o incassato. Un XML può essere letto ma non allegato nell'archivio attuale: conserva il file originale. PDF e immagini vengono allegati al movimento dopo il salvataggio.</p>
+<button id="pnAcquireApply" type="button" class="btn blue">Prepara movimento da verificare</button>
+</div>
+<div data-pn-view="new" class="section">
    <div class="actions" style="justify-content:space-between;align-items:center">
     <div><h3 id="pnFormTitle" style="margin:0">➕ Nuovo movimento</h3><div class="muted">Il numero Prima Nota viene assegnato automaticamente al salvataggio.</div></div>
     <button id="pnRefresh" type="button" class="btn secondary">↻ Aggiorna</button>
@@ -2709,7 +2726,7 @@ Causale: numero preventivo</textarea>
    </div>
    <div class="field"><label>Note</label><textarea id="pnNote" rows="3"></textarea></div>
    <div class="actions">
-    <button id="pnSave" type="button" class="btn yellow">💾 Salva movimento</button>
+    <div id="pnAcquireConfirm" class="hidden"><label><input id="pnAcquirePaid" type="checkbox"> Confermo che il pagamento / incasso è avvenuto e ho verificato data, importo, categoria, metodo e conto.</label><div id="pnAcquirePendingLabel" class="muted"></div></div><button id="pnSave" type="button" class="btn yellow">💾 Salva movimento</button>
     <button id="pnClear" type="button" class="btn secondary">Pulisci</button>
     <button id="pnCancelEdit" type="button" class="btn secondary hidden">Annulla modifica</button>
    </div>
@@ -11754,8 +11771,105 @@ function pnFillFilters(){
  $('pnFilterCategoria').innerHTML='<option value="">Tutte</option>'+pnCats.slice().sort((a,b)=>(Number(a.ordine||0)-Number(b.ordine||0))||String(a.nome).localeCompare(String(b.nome),'it')).map(x=>'<option value="'+esc(x.codice)+'">'+esc(x.nome)+'</option>').join('');
  $('pnFilterConto').innerHTML='<option value="">Tutti</option>'+pnConti.map(x=>'<option value="'+esc(x.codice)+'">'+esc(x.nome)+'</option>').join('');
 }
+
+let pnAcquiredFile=null,pnAcquiredXml=null,pnPendingAcquisition=false;
+function pnAcquisitionClear(){
+ pnAcquiredFile=null;pnPendingAcquisition=false;
+ $('pnAcquirePaid').checked=false;$('pnAcquireConfirm').classList.add('hidden');
+ $('pnAcquirePendingLabel').textContent='';
+}
+function pnXmlValue(node,name){return Array.from(node?.getElementsByTagName('*')||[]).find(x=>x.localName===name)?.textContent?.trim()||'';}
+function pnXmlNode(node,name){return Array.from(node?.getElementsByTagName('*')||[]).find(x=>x.localName===name);}
+function pnAcquisitionXmlSubject(){
+ if(!pnAcquiredXml)return;
+ const x=pnAcquiredXml[$('pnAcquireType').value==='USCITA'?'supplier':'customer'];
+ $('pnAcquireSubject').value=x||'';
+}
+function pnAcquireFileCheck(file){
+ if(!file)throw Error('Seleziona un documento.');
+ if(file.size>15*1024*1024)throw Error('Il file supera 15 MB.');
+ if(!/\.(xml|pdf|jpe?g|png|webp)$/i.test(file.name))throw Error('Formato non consentito.');
+}
+$('pnAcquireFile').onchange=()=>{
+ pnAcquiredXml=null;
+ ['pnAcquireDate','pnAcquireNumber','pnAcquireSubject','pnAcquireAmount','pnAcquireCause'].forEach(id=>$(id).value='');
+ msg('pnAcquireMsg','');
+};
+$('pnAcquireType').onchange=pnAcquisitionXmlSubject;
+$('pnAcquireRead').onclick=async()=>{
+ if(prof?.ruolo!=='AMMINISTRATORE')return;
+ const file=$('pnAcquireFile').files?.[0];
+ try{
+ pnAcquireFileCheck(file);
+ if(!/\.xml$/i.test(file.name))return msg('pnAcquireMsg','Documento selezionato. Apri l’anteprima e compila i campi: OCR non ancora disponibile.','warn');
+ const raw=await file.text();
+ if($('pnAcquireFile').files?.[0]!==file)return;
+ if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error('XML con dichiarazioni non supportate.');
+ const doc=new DOMParser().parseFromString(raw,'application/xml');
+ if(doc.getElementsByTagName('parsererror').length)throw Error('XML non valido.');
+ const bodies=Array.from(doc.getElementsByTagName('*')).filter(x=>x.localName==='FatturaElettronicaBody');
+ if(bodies.length!==1)throw Error('Seleziona una fattura elettronica XML con un solo documento.');
+ const body=bodies[0],general=pnXmlNode(body,'DatiGeneraliDocumento');
+ if(!general)throw Error('Dati generali fattura mancanti.');
+ const party=name=>{const p=pnXmlNode(doc,name),an=pnXmlNode(p,'Anagrafica');return pnXmlValue(an,'Denominazione')||[pnXmlValue(an,'Nome'),pnXmlValue(an,'Cognome')].filter(Boolean).join(' ');};
+ pnAcquiredXml={supplier:party('CedentePrestatore'),customer:party('CessionarioCommittente')};
+ pnAcquisitionXmlSubject();
+ $('pnAcquireDate').value=pnXmlValue(general,'Data');
+ $('pnAcquireNumber').value=pnXmlValue(general,'Numero');
+ const total=pnXmlValue(general,'ImportoTotaleDocumento');
+ $('pnAcquireAmount').value=total&&Number.isFinite(Number(total))&&Number(total)>0?total:'';
+ const type=pnXmlValue(general,'TipoDocumento');
+ $('pnAcquireCause').value=(type==='TD04'?'Nota di credito ':'Fattura ')+$('pnAcquireNumber').value;
+ msg('pnAcquireMsg','Dati XML estratti. Controlla tipo, soggetto e importo; eventuali note di credito, ritenute o pagamenti parziali richiedono verifica manuale.','ok');
+ }catch(err){msg('pnAcquireMsg',err.message,'err');}
+};
+$('pnAcquirePreview').onclick=()=>{
+ try{
+ const file=$('pnAcquireFile').files?.[0];pnAcquireFileCheck(file);
+ if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Anteprima disponibile solo per PDF e immagini.');
+ const url=URL.createObjectURL(file);
+ window.open(url,'_blank','noopener,noreferrer');
+ setTimeout(()=>URL.revokeObjectURL(url),120000);
+ }catch(err){msg('pnAcquireMsg',err.message,'err');}
+};
+$('pnAcquireApply').onclick=()=>{
+ if(prof?.ruolo!=='AMMINISTRATORE')return;
+ try{
+ const file=$('pnAcquireFile').files?.[0];pnAcquireFileCheck(file);
+ if(pnEditingId)throw Error('Termina o annulla prima la modifica del movimento in corso.');
+ const amount=Number($('pnAcquireAmount').value),subject=$('pnAcquireSubject').value.trim(),number=$('pnAcquireNumber').value.trim(),kind=$('pnAcquireType').value;
+ if(!(amount>0)||!subject)throw Error('Compila soggetto e importo.');
+ pnReset();
+ pnPendingAcquisition=true;pnAcquiredFile=/\.xml$/i.test(file.name)?null:file;
+ $('pnTipo').value=kind;pnFillCategorySelect();
+ $('pnCategoria').selectedIndex=-1;
+ $('pnSubjectType').value=kind==='USCITA'?'FORNITORE':'CLIENTE';$('pnSubjectSearch').value='';pnFillSubjects();
+ const list=kind==='USCITA'?pnSuppliers:pnClients;
+ const norm=v=>String(v||'').trim().toLowerCase();
+ const matches=list.filter(x=>norm(x.denominazione)===norm(subject));
+ $('pnSubjectSelect').value=matches.length===1?String(matches[0].id):'';
+ $('pnSoggetto').value=subject;$('pnDocumento').value=number;
+ $('pnImporto').value=amount;$('pnCausale').value=($('pnAcquireCause').value.trim()||'Documento '+number).slice(0,250);
+ $('pnNote').value=$('pnAcquireDate').value?'Data documento: '+$('pnAcquireDate').value:'';
+ if(today()>=PN_START_DATE)$('pnData').value='';
+ $('pnMetodo').selectedIndex=-1;$('pnConto').selectedIndex=-1;
+ $('pnAcquireConfirm').classList.remove('hidden');$('pnAcquirePaid').checked=false;
+ $('pnAcquirePendingLabel').textContent=pnAcquiredFile?'Allegato previsto: '+file.name:'XML letto; originale da conservare separatamente.';
+ if(window.pnNavigateView)window.pnNavigateView('new');
+ if(today()<PN_START_DATE)msg('pnMsg','Anteprima compilata. Registrazione disattivata fino al 1° gennaio 2027.','warn');
+ }catch(err){msg('pnAcquireMsg',err.message,'err');}
+};
+async function pnAttachAcquired(id,file){
+ const path=id+'/'+Date.now()+'_'+pnAttachmentSafeName(file.name);
+ const up=await sb.storage.from(PN_DOC_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error)throw Error(up.error.message);
+ const meta=await sb.from('contabilita_documenti').insert({movimento_id:id,nome_file:file.name,storage_path:path,mime_type:file.type,dimensione_bytes:file.size});
+ if(meta.error){await sb.storage.from(PN_DOC_BUCKET).remove([path]);throw Error(meta.error.message);}
+}
+
 function pnReset(){
  if(!$('pnData'))return;
+ pnAcquisitionClear();
  pnEditingId=null;
  $('pnData').value=pnTodayOrStart();
  $('pnTipo').value='ENTRATA';
@@ -12269,6 +12383,13 @@ async function pnSave(){
  if(pnIsMonthClosed(pnMonthKeyFromDate($('pnData').value)))return msg('pnMsg','Il mese selezionato è chiuso. Riaprilo prima di registrare o modificare movimenti.','warn');
  const amount=Number($('pnImporto').value);
  if(!$('pnData').value||!$('pnCausale').value.trim()||!(amount>0))return msg('pnMsg','Compila data, causale e importo.','warn');
+ if(pnPendingAcquisition){
+ if(!$('pnAcquirePaid').checked||!$('pnCategoria').value||!$('pnMetodo').value||!$('pnConto').value)return msg('pnMsg','Conferma pagamento e seleziona categoria, metodo e conto.','warn');
+ const n=$('pnDocumento').value.trim().toLowerCase(),subject=$('pnSoggetto').value.trim().toLowerCase();
+ if(n&&pnMov.some(x=>String(x.numero_documento||'').trim().toLowerCase()===n&&String(x.soggetto||'').trim().toLowerCase()===subject&&x.tipo===$('pnTipo').value)){
+ if(!confirm('Possibile duplicato: esiste già un movimento per questo soggetto e numero documento. Registrare comunque (es. pagamento parziale)?'))return;
+ }
+ }
  const subjectType=$('pnSubjectType').value,subjectId=$('pnSubjectSelect').value||null;
  const row={data:$('pnData').value,tipo:$('pnTipo').value,categoria_codice:$('pnCategoria').value,causale:$('pnCausale').value.trim(),importo:amount,metodo_pagamento:$('pnMetodo').value,conto_codice:$('pnConto').value,soggetto:$('pnSoggetto').value.trim()||null,cliente_id:subjectType==='CLIENTE'?subjectId:null,fornitore_id:subjectType==='FORNITORE'?subjectId:null,numero_documento:$('pnDocumento').value.trim()||null,note:$('pnNote').value.trim()||null,fonte:'MANUALE',updated_at:new Date().toISOString()};
  $('pnSave').disabled=true;
@@ -12277,11 +12398,16 @@ async function pnSave(){
   const u=await sb.auth.getUser();row.updated_by=u.data.user?.id||null;
   r=await sb.from('contabilita_movimenti').update(row).eq('id',pnEditingId);
  }else{
-  r=await sb.from('contabilita_movimenti').insert(row);
+  r=await sb.from('contabilita_movimenti').insert(row).select('id').single();
  }
  $('pnSave').disabled=false;
  if(r.error)return msg('pnMsg',(pnEditingId?'Modifica non salvata: ':'Movimento non salvato: ')+r.error.message,'err');
- const wasEdit=!!pnEditingId;pnReset();await loadPrimaNota();msg('pnMsg',wasEdit?'Movimento modificato correttamente.':'Movimento registrato con numerazione automatica.','ok');
+ const wasEdit=!!pnEditingId,acquired=pnPendingAcquisition&&!wasEdit?pnAcquiredFile:null;
+ let attachError='';
+ if(acquired){$('pnSave').disabled=true;try{await pnAttachAcquired(r.data.id,acquired)}catch(err){attachError=err.message;}finally{$('pnSave').disabled=false;}}
+ pnReset();await loadPrimaNota();
+ if(attachError){msg('pnMsg','Movimento registrato; allegato non caricato: '+attachError+'. Apri Allegati dal registro e riprova senza duplicare il movimento.','warn');}
+ else msg('pnMsg',wasEdit?'Movimento modificato correttamente.':(acquired?'Movimento registrato con allegato.':'Movimento registrato con numerazione automatica.'),'ok');
 }
 async function pnDelete(id){
  if(prof?.ruolo!=='AMMINISTRATORE'||!id)return;
