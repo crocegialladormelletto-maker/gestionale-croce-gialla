@@ -1518,29 +1518,6 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div id="fvMonthMsg"></div>
   </div>
   <div class="section">
-  <h3>📄 Fogli ordinari · <span id="fvListMonthLabel">Mese corrente</span></h3>
-  <p class="muted">Ricerca e filtri limitati ai fogli del mese corrente.</p>
-  <div class="grid4">
-   <div class="field"><label>Data</label><input id="fvDate" type="date"></div>
-   <div class="field"><label>Stato</label><select id="fvState"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
-   <div class="field"><label>Mezzo</label><select id="fvVehicle"><option value="">Tutti</option></select></div>
-   <div class="field"><label>Ricerca</label><input id="fvSearch" placeholder="Numero, paziente, destinazione..."></div>
-  </div>
-  <div class="toolbar"><button id="fvRefresh" class="btn secondary">Aggiorna</button> <button id="fvDeletedToggle" class="btn danger" type="button" data-admin-only="true">🗑 Fogli Viaggio eliminati</button></div>
-  <div id="fvDeletedPanel" class="section hidden" style="margin:12px 0">
-   <h3>🗑 Fogli Viaggio eliminati · mezzi 06, 07, 08, 09</h3>
-   <p class="muted">Archivio storico consultabile. I fogli eliminati non sono conteggiati nei servizi e non sono recuperabili da questa schermata.</p>
-   <div class="actions"><button id="fvDeletedRefresh" class="btn secondary" type="button">Aggiorna archivio</button></div>
-   <div id="fvDeletedMsg"></div>
-   <div class="table"><table><thead><tr><th>Numero</th><th>Mezzo</th><th>Data servizio</th><th>Eliminato il</th><th>Motivo / origine</th></tr></thead><tbody id="fvDeletedBody"></tbody></table></div>
-  </div>
-  <div id="fvMsg"></div>
-  <div class="table"><table>
-   <thead><tr><th>Numero</th><th>Data</th><th>Mezzo</th><th>Servizio</th><th>Paziente</th><th>Percorso</th><th>Stato</th><th id="fvTotalHead">Totale</th><th></th></tr></thead>
-   <tbody id="fvBody"></tbody>
-  </table></div>
-  </div>
-  <div class="section">
    <div class="actions" style="justify-content:space-between;align-items:center">
     <h3 style="margin:0">📚 Archivio fogli viaggio</h3>
     <button id="fvArchiveToggle" class="btn blue" type="button" aria-expanded="false">📚 Archivio fogli viaggio</button>
@@ -1565,6 +1542,32 @@ document.addEventListener('DOMContentLoaded',()=>{
     </table></div>
    </div>
   </div>
+  <div class="section">
+  <h3>📄 Fogli ordinari · <span id="fvListMonthLabel">Mese corrente</span></h3>
+  <p class="muted">Ricerca e filtri limitati ai fogli del mese corrente.</p>
+  <div class="grid4">
+   <div class="field"><label>Data</label><input id="fvDate" type="date"></div>
+   <div class="field"><label>Stato</label><select id="fvState"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
+   <div class="field"><label>Mezzo</label><select id="fvVehicle"><option value="">Tutti</option></select></div>
+   <div class="field"><label>Tipo servizio</label><select id="fvOrdType"><option value="">Tutti</option></select></div>
+    <div class="field"><label>Ricerca</label><input id="fvSearch" placeholder="Numero, paziente, destinazione..."></div>
+  </div>
+  <div class="toolbar"><button id="fvOrdOpen" class="btn secondary" type="button">Bozze aperte</button> <button id="fvOrdAll" class="btn secondary" type="button">Tutti i fogli</button> <button id="fvRefresh" class="btn secondary">Aggiorna</button> <button id="fvDeletedToggle" class="btn danger" type="button" data-admin-only="true">🗑 Fogli Viaggio eliminati</button></div>
+  <div id="fvDeletedPanel" class="section hidden" style="margin:12px 0">
+   <h3>🗑 Fogli Viaggio eliminati · mezzi 06, 07, 08, 09</h3>
+   <p class="muted">Archivio storico consultabile. I fogli eliminati non sono conteggiati nei servizi e non sono recuperabili da questa schermata.</p>
+   <div class="actions"><button id="fvDeletedRefresh" class="btn secondary" type="button">Aggiorna archivio</button></div>
+   <div id="fvDeletedMsg"></div>
+   <div class="table"><table><thead><tr><th>Numero</th><th>Mezzo</th><th>Data servizio</th><th>Eliminato il</th><th>Motivo / origine</th></tr></thead><tbody id="fvDeletedBody"></tbody></table></div>
+  </div>
+  <div id="fvMsg"></div>
+  <div class="table"><table>
+   <thead><tr><th>Numero</th><th>Data</th><th>Mezzo</th><th>Servizio</th><th>Paziente</th><th>Percorso</th><th>Stato</th><th id="fvTotalHead">Totale</th><th></th></tr></thead>
+   <tbody id="fvBody"></tbody>
+  </table></div>
+   <div class="actions" style="justify-content:space-between;align-items:center;margin-top:12px"><button id="fvOrdPrev" class="btn secondary" type="button">← Precedente</button><span id="fvOrdPageLabel" class="muted"></span><button id="fvOrdNext" class="btn secondary" type="button">Successiva →</button></div>
+  </div>
+  
  </div>
 </section>
 
@@ -5114,11 +5117,35 @@ async function loadTravelSheets(){
  if(r.error)return msg('fvMsg',r.error.message,'err');
  let rows=r.data||[];
  if(z&&!exactNumberSearch)rows=rows.filter(x=>JSON.stringify(x).toLowerCase().includes(z));
+ const typeSelect=$('fvOrdType'), selectedType=typeSelect.value;
+ const types=[...new Set([...Array.from(typeSelect.options).map(o=>o.value),...rows.map(x=>x.tipo_servizio)].filter(Boolean))].sort();
+ typeSelect.innerHTML='<option value="">Tutti</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
+ typeSelect.value=selectedType;
+ if(selectedType)rows=rows.filter(x=>x.tipo_servizio===selectedType);
+ rows.sort((a,b)=>String(b.data_servizio||'').localeCompare(String(a.data_servizio||''))||Number(b.progressivo||0)-Number(a.progressivo||0));
+ fvOrdPage=0;
+ fvOrdDrawPage(rows);
+}
+let fvOrdPage=0;
+let fvOrdRows=[];
+function fvOrdDrawPage(all){
+ fvOrdRows=all;
+ const size=15,total=all.length;
+ fvOrdPage=Math.max(0,Math.min(fvOrdPage,Math.ceil(total/size)-1));
+ const rows=all.slice(fvOrdPage*size,(fvOrdPage+1)*size);
+ $('fvOrdPageLabel').textContent=total?((fvOrdPage*size+1)+'–'+Math.min((fvOrdPage+1)*size,total)+' di '+total+' fogli'):'0 fogli';
+ $('fvOrdPrev').disabled=fvOrdPage===0;
+ $('fvOrdNext').disabled=(fvOrdPage+1)*size>=total;
  $('fvBody').innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(displayFoglioNumero(x))+'</b></td><td>'+esc(x.data_servizio)+'</td><td>'+esc(x.mezzo)+'</td><td>'+esc(x.tipo_servizio||'—')+'</td><td>'+esc([x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||'—')+'</td><td>'+esc(x.luogo_partenza||'—')+' → '+esc(x.destinazione||'—')+'</td><td><span class="pill '+(x.stato==='CHIUSO'?'g':'')+'">'+esc(x.stato)+'</span></td><td class="'+(prof?.ruolo==='CENTRALINO'?'hidden':'')+'">'+euro(x.totale_servizio)+'</td><td><div class="actions"><button class="btn secondary" data-open-fv="'+esc(x.id)+'">Apri</button>'+(prof?.ruolo==='AMMINISTRATORE'&&x.stato==='APERTO'&&!x.pdf_path?'<button class="btn danger" data-delete-fv="'+esc(x.id)+'">Elimina</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="9">Nessun Foglio Viaggio.</td></tr>';
  document.querySelectorAll('[data-open-fv]').forEach(b=>b.onclick=()=>openTravelSheet(b.dataset.openFv));
  document.querySelectorAll('[data-delete-fv]').forEach(b=>b.onclick=()=>deleteTravelSheet(b.dataset.deleteFv));
  msg('fvMsg','');
 }
+$('fvOrdPrev').onclick=()=>{fvOrdPage--;fvOrdDrawPage(fvOrdRows);};
+$('fvOrdNext').onclick=()=>{fvOrdPage++;fvOrdDrawPage(fvOrdRows);};
+$('fvOrdType').onchange=loadTravelSheets;
+$('fvOrdOpen').onclick=()=>{$('fvState').value='APERTO';loadTravelSheets();};
+$('fvOrdAll').onclick=()=>{$('fvState').value='';loadTravelSheets();};
 async function loadTravelSheetsMonthlySummary(){
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
  const month=fvOrdMonth();
