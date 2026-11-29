@@ -951,7 +951,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button class="nav" data-v="travelSheets118">🚨 Fogli Viaggio 118</button>
 <button class="nav" data-v="travelSheets">📄 Fogli Viaggio</button>
 <button class="nav" type="button" data-href="registro-viaggi/?v=1.21" title="Registro ufficiale, report mensili, stampa e controlli">📊 Registro servizi</button>
-<button class="nav" data-v="services" title="Ricerca e consultazione dei singoli servizi">🔎 Ricerca servizi</button>
+<button class="nav" data-v="services" title="Archivio, ricerca e duplicazione dei singoli servizi">🔎 Archivio e ricerca servizi</button>
 <button class="nav" data-v="crew" title="Gestione avanzata degli equipaggi dei servizi">👥 Gestione equipaggi</button>
 <button class="nav sep" data-v="people" data-people-filter="ACTIVE_VOL" data-admin-only="true">👥 Gestione personale</button>
 <button class="nav" type="button" data-admin-only="true" data-href="corsisti-prova/index.html">🎓 Corsisti</button>
@@ -1485,19 +1485,19 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></section>
 
-<section id="services" class="surface hidden"><div class="hero"><h2>🔎 Ricerca servizi</h2><p>Consulta i singoli servizi programmati e lo storico. Il Registro servizi rimane autonomo per report e controlli SISP.</p><div class="actions"><button class="btn yellow jump" type="button" data-href="registro-viaggi/?v=1.21">📊 Apri Registro servizi · Report e PDF</button></div></div><div class="pad">
+<section id="services" class="surface hidden"><div class="hero"><h2>🔎 Archivio e ricerca servizi</h2><p>Consulta i singoli servizi programmati e lo storico. Il Registro servizi rimane autonomo per report e controlli SISP.</p><div class="actions"><button class="btn yellow jump" type="button" data-href="registro-viaggi/?v=1.21">📊 Apri Registro servizi · Report e PDF</button></div></div><div class="pad">
 <div class="section"><h3>🔎 Ricerca nell’archivio servizi</h3><p class="muted">Filtra lo storico per paziente, date, mezzo, tipo servizio, equipaggio, Foglio Viaggio, stato operativo e pagamento.</p>
 <div class="grid4">
  <div class="field"><label>Ricerca generale</label><input id="fq" placeholder="Nome, luogo, destinazione…" autocomplete="off"></div>
- <div class="field"><label>Paziente</label><input id="fPatient" placeholder="Nome o cognome" autocomplete="off"></div>
- <div class="field"><label>Dal</label><input id="fd" type="date"></div>
- <div class="field"><label>Al</label><input id="fdTo" type="date"></div>
- <div class="field"><label>Stato servizio</label><select id="fs"><option value="">Tutti</option><option>DA ASSEGNARE</option><option>CONFERMATO</option><option>IN CORSO</option><option>TERMINATO</option><option>DA CONTABILIZZARE</option><option>CHIUSO</option><option>ANNULLATO</option></select></div>
- <div class="field"><label>Mezzo</label><select id="fm"><option value="">Tutti</option></select></div>
- <div class="field"><label>Tipo servizio</label><select id="fType"><option value="">Tutti</option><option value="EMERGENZA">Emergenza / Urgenza</option><option value="VISITA">Visita</option><option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice</option><option value="ASSISTENZA">Assistenza manifestazione</option><option value="SOCIALE">Servizi sociali</option></select></div>
- <div class="field"><label>Equipaggio</label><input id="fCrew" placeholder="Nome, cognome o badge" autocomplete="off"></div>
- <div class="field"><label>N° Foglio Viaggio</label><input id="fSheet" placeholder="Es. 2026-00125" autocomplete="off"></div>
- <div class="field" data-admin-only="true"><label>Pagamento</label><select id="fPay"><option value="">Tutti</option><option>DA INCASSARE</option><option>PAGATO</option><option>PARZIALE</option><option>NON DOVUTO</option></select></div>
+<div class="field"><label>Dal</label><input id="fd" type="date"></div>
+<div class="field"><label>Al</label><input id="fdTo" type="date"></div>
+<div class="field"><label>Tipo servizio</label><select id="fType"><option value="">Tutti</option><option value="EMERGENZA">Emergenza / Urgenza</option><option value="VISITA">Visita</option><option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice (storico)</option><option value="ASSISTENZA">Assistenza manifestazione</option><option value="SOCIALE">Servizi sociali</option><option value="DIMISSIONE">Dimissione</option><option value="DAY HOSPITAL">Day Hospital</option><option value="RICOVERO">Ricovero</option><option value="SERVIZIO INTERNO">Servizio interno</option><option value="ALTRO">Altro</option><option value="RSA">RSA (storico)</option></select></div>
+</div><details id="serviceAdvancedFilters" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Filtri avanzati</summary><div class="grid4" style="margin-top:10px"><div class="field"><label>Paziente</label><input id="fPatient" placeholder="Nome o cognome" autocomplete="off"></div>
+<div class="field"><label>Stato servizio</label><select id="fs"><option value="">Tutti</option><option>DA ASSEGNARE</option><option>CONFERMATO</option><option>IN CORSO</option><option>TERMINATO</option><option>DA CONTABILIZZARE</option><option>CHIUSO</option><option>ANNULLATO</option></select></div>
+<div class="field"><label>Mezzo</label><select id="fm"><option value="">Tutti</option></select></div>
+<div class="field"><label>Equipaggio</label><input id="fCrew" placeholder="Nome, cognome o badge" autocomplete="off"></div>
+<div class="field"><label>N° Foglio Viaggio</label><input id="fSheet" placeholder="Es. 2026-00125" autocomplete="off"></div>
+<div class="field" data-admin-only="true"><label>Pagamento</label><select id="fPay"><option value="">Tutti</option><option>DA INCASSARE</option><option>PAGATO</option><option>PARZIALE</option><option>NON DOVUTO</option></select></div></div></details><div class="grid4" style="margin-top:8px">
  <div class="field"><label>&nbsp;</label><div class="actions"><button id="refresh" class="btn yellow" type="button">🔎 Cerca</button><button id="searchToday" class="btn secondary" type="button">Oggi</button><button id="clearServiceSearch" class="btn secondary" type="button">Cancella filtri</button></div></div>
 </div></div><div class="toolbar"><button class="btn yellow jump" data-v="new">✚ Nuovo servizio</button></div><div id="smsg"></div>
 <div class="table"><table><thead><tr><th>Data/Ora</th><th>Mezzo</th><th>Servizio</th><th>Paziente</th><th>Percorso</th><th>Equipaggio</th><th>Foglio Viaggio</th><th>Stato</th><th id="servicePayHead">Pagamento</th><th>Azioni</th></tr></thead><tbody id="tbody"></tbody></table></div></div></section>
