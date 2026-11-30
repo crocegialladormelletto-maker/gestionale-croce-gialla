@@ -169,11 +169,12 @@ async function loadServiceCoverage(day){
  }
  tdCoverageList=services.map(s=>{
   const members=rows.filter(x=>String(x.servizio_id)===String(s.id));
-  const minimum=Number(s.equipaggio_minimo)>0?Number(s.equipaggio_minimo):(String(s.mezzo)==='06'?1:2);
+  const internal=['SERVIZIO INTERNO','INTERNO'].includes(String(s.tipo_servizio||'').trim().toUpperCase());
+  const minimum=internal?1:(Number(s.equipaggio_minimo)>0?Number(s.equipaggio_minimo):(String(s.mezzo)==='06'?1:2));
   const hasDriver=members.some(m=>m.ruolo==='AUTISTA');
   const hasCapo=members.some(m=>m.ruolo==='CAPO_SERVIZIO');
-  const enough=members.length>=minimum&&hasDriver&&(!s.capo_servizio_obbligatorio||hasCapo);
-  return {service:s,members,minimum,enough};
+  const enough=members.length>=minimum&&hasDriver&&(internal||!s.capo_servizio_obbligatorio||hasCapo);
+  return {service:s,members,minimum,enough,internal};
  });
  renderServiceCoverage();
 }
@@ -188,7 +189,7 @@ function renderServiceCoverage(){
   const missing=[];
   if(crew.length<x.minimum)missing.push('minimo '+x.minimum+' operatori');
   if(!crew.some(m=>m.ruolo==='AUTISTA'))missing.push('autista');
-  if(s.capo_servizio_obbligatorio&&!crew.some(m=>m.ruolo==='CAPO_SERVIZIO'))missing.push('capo servizio');
+  if(!x.internal&&s.capo_servizio_obbligatorio&&!crew.some(m=>m.ruolo==='CAPO_SERVIZIO'))missing.push('capo servizio');
   return '<div class="section" style="margin:8px 0;padding:12px"><div class="actions" style="justify-content:space-between;align-items:center"><div><b>'+escapeHtml(short(s.ora_partenza_prevista)||'Orario da definire')+' · Mezzo '+escapeHtml(s.mezzo||'—')+' · '+escapeHtml(s.tipo_servizio_altro||s.tipo_servizio||'Servizio')+'</b><div class="muted">'+escapeHtml(members)+'</div><small class="muted">'+(x.enough?'Requisiti numerici/ruoli base presenti; verificare comunque qualifiche e altri impegni.':'Da verificare: '+escapeHtml(missing.join(', ')))+'</small></div><button type="button" class="btn '+(x.enough?'secondary':'yellow')+'" data-td-service="'+escapeHtml(s.id)+'">Gestisci equipaggio</button></div></div>';
  }).join('')||'<div class="notice">'+(tdCoverageFilter==='incomplete'?'Nessun servizio da completare tra quelli caricati.':'Nessun servizio da mostrare.')+'</div>';
  out.querySelectorAll('[data-td-service]').forEach(b=>b.onclick=()=>void tdOpenCrew(b.dataset.tdService));
