@@ -6376,7 +6376,8 @@ async function loadVolunteerFutureCalendar(){
  const request=++vfcalLoadSequence;
  msg('vfcalMsg','Caricamento servizi futuri...');
  const range=calVisibleRange(vfcalCursor,vfcalMode);
- const [r,occupied,routes,equipment,crewNames,assignedDetails]=await Promise.all([
+ const [patientNames,r,occupied,routes,equipment,crewNames,assignedDetails]=await Promise.all([
+  sb.rpc('cge_volontario_nominativi_assegnati_v1',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_calendario_servizi',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_assistenze_ruoli_occupati',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_percorsi_operativi_v2',{p_dal:range.startYmd,p_al:range.endYmd}),
@@ -6402,7 +6403,7 @@ async function loadVolunteerFutureCalendar(){
  vfcalApplications=applications;
  vfcalOccupiedRoles=occupied.data||[];
  vfcalCrewNames=crewNames.data||[];
- volAssignedDetails=assignedDetails.error?[]:(assignedDetails.data||[]);
+ volAssignedDetails=volMergePatientNames(assignedDetails.error?[]:(assignedDetails.data||[]),patientNames);
  const equipmentById=new Map((equipment.data||[]).map(x=>[x.servizio_id,x]));
  vfcalOrdRoutes=(routes.data||[]).map(x=>({...x,...(equipmentById.get(x.servizio_id)||{})}));
  vfcalEvents=rows.map(s=>{
@@ -14859,6 +14860,14 @@ async function volMarkAllNotificationsRead(){
 }
 $('volNotificationsReadAll').onclick=volMarkAllNotificationsRead;
 let volAssignedDetails=[];
+function volPatientNameHtml(d){
+ const name=[d?.paziente_nome,d?.paziente_cognome].map(v=>String(v||'').trim()).filter(Boolean).join(' ');
+ return name?'<div style="font-weight:700;margin:5px 0">Paziente: '+esc(name)+'</div>':'';
+}
+function volMergePatientNames(details,names){
+ const byId=new Map((names?.error?[]:names?.data||[]).map(x=>[String(x.servizio_id),x]));
+ return (details||[]).map(d=>({...d,...(byId.get(String(d.servizio_id))||{})}));
+}
 function volAssignedDetailsHtml(serviceId,details){
  const d=(details||[]).find(x=>x.servizio_id===serviceId);
  if(!d)return '';
@@ -14869,7 +14878,7 @@ function volAssignedDetailsHtml(serviceId,details){
  const addr=([d.destinazione,d.ospedale_destinazione,d.indirizzo_destinazione].filter(Boolean).join(' · '));
  const pickup=[d.luogo_carico_paziente,d.indirizzo_carico_paziente].filter(Boolean).join(' · ');
  const start=[d.luogo_partenza,d.indirizzo_partenza].filter(Boolean).join(' · ');
- return '<div class="box" style="margin-top:9px;background:#f1f7fb"><b>📋 Dettagli del tuo servizio assegnato</b>'+
+ return '<div class="box" style="margin-top:9px;background:#f1f7fb"><b>📋 Dettagli del tuo servizio assegnato</b>'+volPatientNameHtml(d)+
   (fields.length?'<div style="margin-top:6px">'+fields.map(x=>'<div><b>'+esc(x[0])+':</b> '+esc(calTime(x[1]))+'</div>').join('')+'</div>':'')+
   (start?'<div><b>Partenza da:</b> '+esc(start)+'</div>':'')+
   (pickup?'<div><b>Carico:</b> '+esc(pickup)+'</div>':'')+
@@ -14905,7 +14914,8 @@ async function loadVolOrd(){
  if(!volunteerBadge)return;
  const seq=++volOrdSeq,range=calVisibleRange(volOrdCursor,'month');
  msg('volOrdMsg','Caricamento servizi ordinari...');
- const [services,crew,details,routes]=await Promise.all([
+ const [patientNames,services,crew,details,routes]=await Promise.all([
+  sb.rpc('cge_volontario_nominativi_assegnati_v1',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_calendario_servizi',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_equipaggi_servizi_visibili_v2',{p_dal:range.startYmd,p_al:range.endYmd}),
   sb.rpc('cge_volontario_dettagli_servizi_assegnati_v1',{p_dal:range.startYmd,p_al:range.endYmd}),
@@ -14915,7 +14925,7 @@ async function loadVolOrd(){
  if(services.error){volOrdItems=[];volOrdCrew=[];renderVolOrd();return msg('volOrdMsg','Errore caricamento servizi ordinari: '+services.error.message,'err')}
  volOrdItems=(services.data||[]).filter(x=>!isAssistanceManifestation(x.tipo_servizio));
  volOrdCrew=crew.error?[]:(crew.data||[]);
- volOrdDetails=details.error?[]:(details.data||[]);
+ volOrdDetails=volMergePatientNames(details.error?[]:(details.data||[]),patientNames);
  volOrdRoutes=routes.error?[]:(routes.data||[]);
  renderVolOrd();
  msg('volOrdMsg',crew.error?'Calendario caricato, ma i nomi degli equipaggi non sono disponibili: '+crew.error.message:'',crew.error?'warn':'');
@@ -14962,6 +14972,9 @@ async function loadVolunteerArea(){
   $('volDocuments').innerHTML=documents.length?documents.map(d=>'<div class="box" style="margin:7px 0"><b>'+esc(catLabel[d.categoria]||d.categoria)+'</b>'+(d.titolo?' · '+esc(d.titolo):'')+'<br><span class="muted">'+esc(d.nome_file_originale)+(d.data_scadenza?' · Scadenza '+esc(d.data_scadenza):'')+' · Caricato '+esc(dt(d.created_at))+'</span>'+(d.note?'<br>'+esc(d.note):'')+'<div class="actions" style="margin-top:7px"><button class="btn secondary" data-vol-doc-open="'+esc(d.id)+'">Apri</button><button class="btn danger" data-vol-doc-del="'+esc(d.id)+'">Elimina</button></div></div>').join(''):'<div class="notice">Nessun documento caricato.</div>';
   document.querySelectorAll('[data-vol-doc-open]').forEach(b=>b.onclick=()=>volOpenDocument(b.dataset.volDocOpen,documents));
   document.querySelectorAll('[data-vol-doc-del]').forEach(b=>b.onclick=()=>volDeleteDocument(b.dataset.volDocDel,documents));
+  const patientEnd=new Date(todaySafe()+'T12:00:00');patientEnd.setDate(patientEnd.getDate()+366);
+  const patientResult=await sb.rpc('cge_volontario_nominativi_assegnati_v1',{p_dal:todaySafe(),p_al:calYmd(patientEnd)});
+  const patientMap=new Map((patientResult.error?[]:patientResult.data||[]).map(d=>[String(d.servizio_id),d]));
   $('volServices').innerHTML=services.length?services.slice(0,30).map(x=>{
    const aids=[x.necessita_carrozzina?'Carrozzina':'',x.necessita_ossigeno?'Ossigeno':'',x.necessita_barellato?'Barellato':'',x.necessita_monitoraggio?'Monitoraggio':'',x.assistenza_extra?'Assistenza extra':''].filter(Boolean).join(', ');
    const basic='<div><b>Partenza:</b> '+esc(volFmtTime(x.ora_partenza_prevista))+
@@ -14970,7 +14983,7 @@ async function loadVolunteerArea(){
     '<div><b>Destinazione:</b> '+esc(x.ospedale_destinazione||x.destinazione||x.indirizzo_destinazione||'Da indicare')+'</div>';
    return '<div class="box" style="margin:7px 0"><b>'+esc(x.data_servizio)+' · '+esc(x.tipo_servizio_altro||x.tipo_servizio||'Servizio')+'</b> <span class="pill b">'+esc(x.ruolo_assegnato||'—')+'</span>'+
     '<div class="muted">Mezzo '+esc(x.mezzo||'—')+' · Stato '+esc(x.stato||'—')+'</div>'+
-    basic+
+    volPatientNameHtml(patientMap.get(String(x.id)))+basic+
     (aids?'<div class="pill">'+esc(aids)+'</div>':'')+'</div>';
   }).join(''):'<div class="notice">Nessun servizio assegnato.</div>';
   await Promise.all([loadVolunteerCalendar(),loadVolunteerFutureCalendar(),loadDimissioniVol(),loadEmergenzaVol(),loadVolRoster(),loadVolOrd()]);
