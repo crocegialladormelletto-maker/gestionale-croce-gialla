@@ -6797,7 +6797,7 @@ async function loadOperationalDashboard(){
  $('dashTodayServices').innerHTML=activeTodayServices.length?activeTodayServices.map(x=>{
   const time=(x.ora_partenza_prevista||'').slice(0,5)||'Orario —';
   const crew=Number(x.componenti_equipaggio||0);
-  const complete=!!x.equipaggio_completo;
+  const complete=(x=>['SERVIZIO INTERNO','INTERNO'].includes(String(x.tipo_servizio||'').trim().toUpperCase())?Number(x.componenti_equipaggio||0)>=1:!!x.equipaggio_completo)(x);
   return '<div class="ops-row '+(complete?'ops-row-ok':'ops-row-warn')+'">'+
    '<div class="ops-service-head"><div><strong>'+esc(time)+' · Mezzo '+esc(x.mezzo||'—')+'</strong><br>'+
    '<span class="muted">'+esc(x.tipo_servizio||x.tipo_servizio_altro||'Servizio')+
@@ -6877,7 +6877,7 @@ async function loadOperationalDashboard(){
  }
 
  const problems=[];
- services.filter(x=>!x.equipaggio_completo).forEach(x=>problems.push({
+ services.filter(x=>!(x=>['SERVIZIO INTERNO','INTERNO'].includes(String(x.tipo_servizio||'').trim().toUpperCase())?Number(x.componenti_equipaggio||0)>=1:!!x.equipaggio_completo)(x)).forEach(x=>problems.push({
   level:'warn',title:'Servizio con equipaggio da verificare',
   detail:(x.ora_partenza_prevista||'').slice(0,5)+' · Mezzo '+(x.mezzo||'—')+' · '+(x.tipo_servizio||'Servizio'),
   serviceId:x.id
