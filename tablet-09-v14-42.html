@@ -11783,21 +11783,61 @@ function tabletPrivacySignatureStatusUI(){
 function tabletPrivacyClearCanvas(){
  const canvas=$('tabletPrivacySignatureCanvas');if(!canvas)return;
  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+ tabletPrivacySignatureDrawing=false;
  tabletPrivacySignatureDirty=false;
 }
 function tabletPrivacyInitCanvas(){
  const canvas=$('tabletPrivacySignatureCanvas');if(!canvas||canvas.dataset.bound==='1')return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
  canvas.dataset.bound='1';
- const ctx=canvas.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0f172a';
- const pos=e=>{
-  const r=canvas.getBoundingClientRect(),p=e.touches?.[0]||e.changedTouches?.[0]||e;
-  return {x:(p.clientX-r.left)*(canvas.width/r.width),y:(p.clientY-r.top)*(canvas.height/r.height)};
+ canvas.style.touchAction='none';
+ canvas.style.userSelect='none';
+ canvas.style.webkitUserSelect='none';
+ ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0f172a';
+ let activeId=null;
+ const writable=()=>canvas.style.pointerEvents!=='none' && !$('tabletPrivacyClearSignature')?.disabled && $('tabletPrivacySignatureStatus')?.value==='FIRMATO';
+ const pos=p=>{
+  const r=canvas.getBoundingClientRect();
+  if(!r.width||!r.height)return null;
+  return {x:(p.clientX-r.left)*canvas.width/r.width,y:(p.clientY-r.top)*canvas.height/r.height};
  };
- const start=e=>{e.preventDefault();tabletPrivacySignatureDrawing=true;tabletPrivacySignatureDirty=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};
- const move=e=>{if(!tabletPrivacySignatureDrawing)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
- const stop=e=>{if(!tabletPrivacySignatureDrawing)return;if(e)e.preventDefault();tabletPrivacySignatureDrawing=false};
- canvas.addEventListener('pointerdown',start);canvas.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);
- canvas.addEventListener('touchstart',start,{passive:false});canvas.addEventListener('touchmove',move,{passive:false});canvas.addEventListener('touchend',stop,{passive:false});
+ const start=(e,p,id)=>{
+  if(!writable()||activeId!==null&&tabletPrivacySignatureDrawing)return false;
+  const point=pos(p);if(!point)return false;
+  if(e.cancelable)e.preventDefault();
+  activeId=id;tabletPrivacySignatureDrawing=true;
+  ctx.beginPath();ctx.moveTo(point.x,point.y);
+  return true;
+ };
+ const move=(e,p,id)=>{
+  if(!tabletPrivacySignatureDrawing||activeId!==id||!writable())return;
+  const point=pos(p);if(!point)return;
+  if(e.cancelable)e.preventDefault();
+  ctx.lineTo(point.x,point.y);ctx.stroke();tabletPrivacySignatureDirty=true;
+ };
+ const stop=(id)=>{
+  if(activeId!==id)return;
+  activeId=null;tabletPrivacySignatureDrawing=false;
+ };
+ if(window.PointerEvent){
+  canvas.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   if(start(e,e,e.pointerId)){try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
+  },{passive:false});
+  canvas.addEventListener('pointermove',e=>move(e,e,e.pointerId),{passive:false});
+  window.addEventListener('pointerup',e=>stop(e.pointerId));
+  window.addEventListener('pointercancel',e=>stop(e.pointerId));
+  canvas.addEventListener('lostpointercapture',e=>stop(e.pointerId));
+ }else{
+  canvas.addEventListener('touchstart',e=>{const p=e.changedTouches[0];if(p)start(e,p,p.identifier)},{passive:false});
+  canvas.addEventListener('touchmove',e=>{const p=Array.from(e.touches).find(t=>t.identifier===activeId);if(p)move(e,p,p.identifier)},{passive:false});
+  const endTouch=e=>{if(Array.from(e.changedTouches).some(t=>t.identifier===activeId))stop(activeId)};
+  window.addEventListener('touchend',endTouch);window.addEventListener('touchcancel',endTouch);
+  canvas.addEventListener('mousedown',e=>{if(e.button===0)start(e,e,'mouse')});
+  window.addEventListener('mousemove',e=>move(e,e,'mouse'),{passive:false});
+  window.addEventListener('mouseup',()=>stop('mouse'));
+ }
+ window.addEventListener('blur',()=>stop(activeId));
 }
 async function tabletPrivacyLoadSavedSignature(){
  if(!$('tabletPrivacyViewSignature')||!tabletCurrentSheet)return;
