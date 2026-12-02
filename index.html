@@ -2776,7 +2776,7 @@ Causale: numero preventivo</textarea>
  <div class="grid2" style="gap:12px">
   <div class="box"><h3>🧾 Note di Debito</h3><p class="muted">Emissione, archivio, pagamenti e report mensili.</p><button type="button" class="btn yellow jump" data-href="note-di-debito/">Apri Note di Debito</button></div>
   <div class="box"><h3>📑 Archivio ricevute</h3><p class="muted">Ricevute contanti e POS dei fogli viaggio, consultazione e ricerca.</p><button type="button" class="btn secondary jump" data-v="paymentReceipts">Apri Archivio ricevute</button></div>
-  <div class="box"><h3>🧮 Fatture Aruba da emettere <span id="dashArubaBadge" class="pill">0</span></h3><p class="muted">Elenco fatture da emettere, con conferma di emissione e gestione bimestri.</p><button type="button" class="btn blue" id="navArubaInvoices">Visualizza fatture da emettere</button><details id="accArubaPanel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#16324a">Elenco fatture Aruba</summary><div id="dashArubaQueue" style="margin-top:12px"><div class="muted">Apri l'elenco per aggiornare i dati.</div></div></details></div>
+  <div class="box"><h3>🧮 Fatture Aruba da emettere <span id="dashArubaBadge" class="pill">0</span></h3><p class="muted">Elenco fatture da emettere, con conferma di emissione e gestione bimestri.</p><button type="button" class="btn blue" id="navArubaInvoices">Visualizza fatture da emettere</button><details id="accArubaPanel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#16324a">Elenco fatture Aruba</summary><div id="dashArubaQueue" style="margin-top:12px"><div class="muted">Apri l'elenco per aggiornare i dati.</div></div></details><div style="margin-top:12px"><button type="button" class="btn secondary" id="navArubaIssued">Visualizza fatture emesse</button></div><details id="accArubaIssuedPanel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#16324a">Archivio fatture emesse</summary><p class="muted">Consultazione dei servizi contrassegnati come fatturati; non modifica gli incassi. Più servizi possono riferirsi alla stessa fattura.</p><div class="field"><label>Mese di emissione (facoltativo)</label><input id="accArubaIssuedMonth" type="month"></div><button type="button" class="btn secondary" id="accArubaIssuedRefresh">Aggiorna elenco</button><div id="accArubaIssuedRows" style="margin-top:12px"></div></details></div>
   <div class="box"><h3>💰 Riepilogo contabile</h3><p class="muted">Situazione incassi, da incassare, fatture già emesse e pagamenti.</p><button type="button" class="btn secondary" id="accGoSummary">Vai al riepilogo</button></div>
  </div>
 </div>
@@ -7705,6 +7705,40 @@ async function dashboard(){
  $('nextExp').innerHTML=exp.length?exp.map(x=>'<div class="box"><b>Mezzo '+esc(x.mezzo)+' · '+esc(x.tipo_scadenza)+'</b><br>'+esc(x.data_scadenza)+' · '+esc(x.descrizione||'')+' <span class="pill '+(x.stato_scadenza==='SCADUTA'?'r':'')+'">'+esc(x.stato_scadenza)+'</span></div>').join(''):'<div class="notice">Nessuna scadenza inserita.</div>';
 }
 $('dashOpsRefresh').onclick=loadOperationalDashboard;
+async function cgeLoadArubaIssuedArchive(){
+ const out=$('accArubaIssuedRows'); if(!out)return;
+ if(prof?.ruolo!=='AMMINISTRATORE'){out.textContent='Accesso non autorizzato';return;}
+ out.textContent='Caricamento...';
+ try{
+  const month=$('accArubaIssuedMonth').value;
+  let rows=[],offset=0;
+  while(true){
+   const r=await sb.from('servizi_giornalieri').select('id,numero_foglio,data_servizio,intestatario_fatturazione,paziente_nome,paziente_cognome,ospedale_destinazione,importo_finale,fattura_aruba_emessa_il').eq('documento_da_emettere','FATTURA_ARUBA').eq('fattura_aruba_emessa',true).order('fattura_aruba_emessa_il',{ascending:false,nullsFirst:false}).order('id').range(offset,offset+199);
+   if(r.error)throw r.error;
+   rows.push(...(r.data||[]));if((r.data||[]).length<200)break;offset+=200;
+  }
+  const emission=x=>x.fattura_aruba_emessa_il?new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.fattura_aruba_emessa_il)):'';
+  if(month)rows=rows.filter(x=>emission(x).slice(0,7)===month);
+  const accounting=new Map();
+  for(let i=0;i<rows.length;i+=100){
+   const a=await sb.from('v_contabilita_servizi').select('servizio_id,stato_contabile,importo_incassato,residuo').in('servizio_id',rows.slice(i,i+100).map(x=>x.id));
+   if(!a.error)for(const y of a.data||[])accounting.set(y.servizio_id,y);
+  }
+  if(prof?.ruolo!=='AMMINISTRATORE'){out.textContent='Accesso non autorizzato';return;}
+  out.replaceChildren();
+  const summary=document.createElement('p');summary.className='muted';summary.textContent=rows.length+' servizi fatturati';out.append(summary);
+  for(const x of rows){
+   const card=document.createElement('div');card.className='box';card.style.marginBottom='8px';
+   const label=document.createElement('strong');label.textContent=x.numero_foglio||'Servizio senza numero foglio';card.append(label);
+   const detail=document.createElement('p');detail.className='muted';detail.textContent=[x.intestatario_fatturazione||[x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||x.ospedale_destinazione||'Cliente non indicato','Servizio: '+(x.data_servizio||'—'),'Emissione: '+(emission(x)||'Non indicata'),'Importo servizio: '+(x.importo_finale==null?'Non indicato':euro(x.importo_finale))].join(' · ');card.append(detail);
+   const status=document.createElement('p');status.className='muted';const a=accounting.get(x.id);status.textContent='Stato contabile: '+(a?.stato_contabile||'Non disponibile');card.append(status);
+   const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Apri servizio';button.onclick=()=>openService(x.id);card.append(button);out.append(card);
+  }
+ }catch(e){out.textContent='Impossibile caricare archivio: '+(e.message||String(e));}
+}
+if($('navArubaIssued'))$('navArubaIssued').onclick=()=>{$('accArubaIssuedPanel').open=true;cgeLoadArubaIssuedArchive();};
+if($('accArubaIssuedRefresh'))$('accArubaIssuedRefresh').onclick=cgeLoadArubaIssuedArchive;
+if($('accArubaIssuedMonth'))$('accArubaIssuedMonth').onchange=cgeLoadArubaIssuedArchive;
 if($('navArubaInvoices'))$('navArubaInvoices').onclick=async()=>{const panel=$('accArubaPanel');if(panel)panel.open=true;await loadOperationalDashboard();panel?.scrollIntoView({behavior:'smooth',block:'nearest'});};
 if($('accGoSummary'))$('accGoSummary').onclick=()=>{const el=$('accDue')?.closest('.stats');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
 if($('dashSmartHours')){const goStats=()=>view('statistics');$('dashSmartHours').onclick=goStats;$('dashSmartHours').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goStats();}};}
