@@ -2079,7 +2079,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="field"><label for="tarBasePrice">Tariffa originale €</label><input id="tarBasePrice" type="text" value="—" readonly tabindex="-1"></div>
 </div><div class="muted" style="margin-top:7px">L’importo aggiornato viene riportato in «Importo servizio €» e vale solo per il servizio corrente.</div>
 </div>
-<div id="tarQuote"></div><div class="field" style="margin-top:9px"><label>Note operative (indicare anche le dotazioni necessarie)</label><textarea id="note"></textarea></div></div>
+<div id="tarQuote"></div><div class="grid2" style="margin-top:12px"><div class="field"><label for="newDocumentType">Documento da emettere</label><select id="newDocumentType"><option value="NOTA_DEBITO" selected>Nota di Debito</option><option value="FATTURA_ARUBA">Fattura elettronica Aruba</option><option value="NESSUN_DOCUMENTO">Nessun documento</option></select></div><div class="field"><label for="newDocumentBillingName">Intestatario del documento (facoltativo)</label><input id="newDocumentBillingName" maxlength="250" placeholder="Privato, RSA, azienda o ente"></div></div><p class="muted">La scelta identifica il documento da emettere dopo il servizio; non registra incassi né conferma l’emissione.</p><div class="field" style="margin-top:9px"><label>Note operative (indicare anche le dotazioni necessarie)</label><textarea id="note"></textarea></div></div>
 <div class="section"><h3>📎 Allegati richiesta servizio</h3>
 <p class="muted">Puoi allegare uno o più PDF ricevuti da RSA, strutture o altri richiedenti. Dimensione massima 10 MB per file.</p>
 <div class="field"><label>File PDF</label><input id="newServiceAttachments" type="file" accept="application/pdf,.pdf" multiple></div>
@@ -3699,6 +3699,7 @@ function resetNewServiceForm(){
  form.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(el=>{el.checked=false});
  ['m','t','tar','tarDest'].forEach(id=>{$(id).value=''});
  if($('presaServizio'))$('presaServizio').value=todaySafe();
+ $('newDocumentType').value='NOTA_DEBITO';
  $('tarNight').value='false';
  $('tarChangeType').value='NONE';$('tarChangeValue').value='';$('tarChangeValue').disabled=true;$('tarAdjustment').classList.add('hidden');$('tarBasePrice').value='—';$('imp').readOnly=false;
  servicePatientId=null;patientLookupRows=[];
@@ -3772,6 +3773,8 @@ function duplicatePrepareNewForm(service,opts){
  $('m').value=service.mezzo||'';
  populateServiceTariffOptions();
  $('t').value=service.tipo_servizio||'';
+ $('newDocumentType').value=['NOTA_DEBITO','FATTURA_ARUBA','NESSUN_DOCUMENTO'].includes(service.documento_da_emettere)?service.documento_da_emettere:'NOTA_DEBITO';
+ $('newDocumentBillingName').value=service.intestatario_fatturazione||'';
  updateManifestationTimes();
 
  $('op').value=opts.start||'';
@@ -8382,6 +8385,13 @@ $('form').onsubmit=async e=>{
   }
  }
  const p={paziente_id:isEvent?null:(linkedPatient||null),data_servizio:$('d').value,data_presa_servizio:$('presaServizio').value||todaySafe(),ora_prevista:$('op').value||null,ora_partenza_prevista:$('op').value||null,ora_carico_paziente_prevista:isAssistanceManifestation($('t').value)?null:($('oc').value||null),ora_arrivo_destinazione_prevista:isEvent?null:($('odest').value||null),ora_inizio_assistenza_prevista:isEvent?($('asStart').value||null):null,ora_fine_assistenza_prevista:isEvent?($('asEnd').value||null):null,ora_rientro_previsto:$('or').value||null,mezzo:$('m').value,tipo_servizio:$('t').value,categoria_servizio:$('t').value==='Servizio interno'?'INTERNO':'ORDINARIO',paziente_nome:isEvent?null:($('pn').value.trim()||null),paziente_cognome:isEvent?null:($('pc').value.trim()||null),codice_fiscale:isEvent?null:($('cf').value.trim().toUpperCase()||null),data_nascita:isEvent?null:($('dn').value||null),telefono:isEvent?null:($('tel').value.trim()||null),paziente_indirizzo:isEvent?null:($('patientAddress').value.trim()||null),paziente_email:isEvent?null:($('patientEmail').value.trim().toLowerCase()||null),luogo_partenza:$('lp').value.trim()||null,indirizzo_partenza:$('ip').value.trim()||null,luogo_carico_paziente:isEvent?null:($('loadPlace').value.trim()||null),indirizzo_carico_paziente:isEvent?null:($('loadAddress').value.trim()||null),destinazione:$('dest').value.trim()||selectedTariff?.destinazione||null,indirizzo_destinazione:$('idest').value.trim()||null,ospedale_destinazione:$('strutt').value.trim()||null,note:composeEventNotes($('note').value,$('eventRefName').value,$('eventRefPhone').value,isEvent),tariffario_id:$('tar').value||null,tariffa_destinazione_id:selectedTariff?.tariffa_destinazione_id||null,importo_previsto:amount,importo_calcolato:selectedTariff?price.base:null,importo_finale:amount,sedia_motorizzata:$('newSediaMotorizzata').checked,barella_bariatrica:$('newBarellaBariatrica').checked,modalita_tariffaria:selectedTariff?'TARIFFARIO':'CONCORDATA',stato:'DA ESEGUIRE',stato_gestionale:'DA ASSEGNARE',capo_servizio_obbligatorio:false,equipaggio_minimo:$('m').value==='06'?1:2};
+ const documentType=$('newDocumentType').value;
+ if(!['NOTA_DEBITO','FATTURA_ARUBA','NESSUN_DOCUMENTO'].includes(documentType))return msg('fmsg','Seleziona un documento amministrativo valido.','warn');
+ p.documento_da_emettere=documentType;
+ p.nota_debito_richiesta=documentType==='NOTA_DEBITO';
+ p.fattura_aruba_emessa=false;
+ p.fattura_aruba_emessa_il=null;
+ p.intestatario_fatturazione=documentType==='NESSUN_DOCUMENTO'?null:($('newDocumentBillingName').value.trim()||null);
  const pendingAttachments=Array.from($('newServiceAttachments')?.files||[]);
  for(const file of pendingAttachments){
   const attachmentError=serviceAttachmentValidate(file);
