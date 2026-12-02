@@ -1527,7 +1527,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     <div class="grid3">
      <div class="field"><label>Mese</label><select id="fvArchiveMonth"><option value="">Seleziona mese</option></select></div>
      <div class="field"><label>Mezzo</label><select id="fvArchiveVehicle"><option value="">Tutti</option></select></div>
-     <div class="field"><label>Ricerca</label><input id="fvArchiveSearch" placeholder="Numero foglio, paziente, destinazione..."></div>
+     <div class="field"><label>Committente indicativo</label><select id="fvArchiveClient"><option value="">Tutti</option><option value="Privati">Privati</option><option value="RSA Palladio">RSA Palladio</option><option value="RSA Mater Dei">RSA Mater Dei</option><option value="RSA Rodari">RSA Rodari</option><option value="Altri enti">Altri enti</option><option value="Da classificare">Da classificare</option></select></div><div class="field"><label>Ricerca</label><input id="fvArchiveSearch" placeholder="Numero foglio, paziente, destinazione..."></div>
     </div>
     <div class="grid2" style="margin-top:12px">
      <div class="stat"><small>SERVIZI EFFETTUATI NEL MESE</small><b id="fvArchiveCount">0</b></div>
@@ -1550,7 +1550,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="field"><label>Stato</label><select id="fvState"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
    <div class="field"><label>Mezzo</label><select id="fvVehicle"><option value="">Tutti</option></select></div>
    <div class="field"><label>Tipo servizio</label><select id="fvOrdType"><option value="">Tutti</option></select></div>
-    <div class="field"><label>Ricerca</label><input id="fvSearch" placeholder="Numero, paziente, destinazione..."></div>
+    <div class="field"><label>Committente indicativo</label><select id="fvOrdClient"><option value="">Tutti</option><option value="Privati">Privati</option><option value="RSA Palladio">RSA Palladio</option><option value="RSA Mater Dei">RSA Mater Dei</option><option value="RSA Rodari">RSA Rodari</option><option value="Altri enti">Altri enti</option><option value="Da classificare">Da classificare</option></select></div><div class="field"><label>Ricerca</label><input id="fvSearch" placeholder="Numero, paziente, destinazione..."></div>
   </div>
   <div class="toolbar"><button id="fvOrdOpen" class="btn secondary" type="button">Bozze aperte</button> <button id="fvOrdAll" class="btn secondary" type="button">Tutti i fogli</button> <button id="fvRefresh" class="btn secondary">Aggiorna</button> <button id="fvDeletedToggle" class="btn danger" type="button" data-admin-only="true">🗑 Fogli Viaggio eliminati</button></div>
   <div id="fvDeletedPanel" class="section hidden" style="margin:12px 0">
@@ -5049,9 +5049,25 @@ function displayFoglioNumero(f){
  return 'FV-'+year+'-'+mezzo+'-'+raw.padStart(6,'0');
 }
 function fvOrdMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+// Classificazione di consultazione, nessuna scrittura sul database.
+function fvOrdClientLabel(x){
+ const explicit=String(x.intestatario_nota_debito||'').trim();
+ const person=[x.paziente_nome,x.paziente_cognome].filter(Boolean).join(' ');
+ const reverse=[x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ');
+ const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const named=v=>{const t=norm(v);return /\bpalladio\b/.test(t)?'RSA Palladio':/\bmater dei\b/.test(t)?'RSA Mater Dei':/\b(?:gianni )?rodari\b/.test(t)?'RSA Rodari':'';};
+ const payer=named(explicit);if(payer)return payer;
+ const sites=[...new Set([x.luogo_carico,x.luogo_partenza,x.destinazione,x.ospedale_destinazione].map(named).filter(Boolean))];
+ if(sites.length===1)return sites[0];
+ if(sites.length>1)return 'Da classificare';
+ if(x.intestatario_uguale_paziente===true || (explicit&&[norm(person),norm(reverse)].filter(Boolean).includes(norm(explicit))))return 'Privati';
+ if(explicit&&/\b(?:rsa|residenza|comune|amministrazione|penitenziaria|societa|cooperativa|associazione|fondazione|srl|spa|calcio|ente)\b/.test(norm(explicit)))return 'Altri enti';
+ return 'Da classificare';
+}
+function fvOrdClientTag(x){return '<div class="muted" style="font-size:11px;margin-top:3px">'+esc(fvOrdClientLabel(x))+'</div>';}
 function fvOrdRenderArchive(rows){
  $('fvArchiveBody').innerHTML=rows.length?rows.map(x=>'<tr>'+
- '<td><b>'+esc(displayFoglioNumero(x))+'</b></td><td>'+esc(x.data_servizio)+'</td>'+
+ '<td><b>'+esc(displayFoglioNumero(x))+'</b>'+fvOrdClientTag(x)+'</td><td>'+esc(x.data_servizio)+'</td>'+
  '<td>'+esc(x.mezzo)+'</td><td>'+esc(x.tipo_servizio||'—')+'</td>'+
  '<td>'+esc([x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||'—')+'</td>'+
  '<td>'+esc(x.luogo_partenza||'—')+' → '+esc(x.destinazione||'—')+'</td>'+
@@ -5080,7 +5096,7 @@ async function fvOrdLoadArchive(){
  const b=fv118MonthBounds(month),all=[];
  for(let offset=0;offset<10000;offset+=1000){
   const r=await sb.from('fogli_viaggio')
-   .select('id,numero_foglio,progressivo,data_servizio,mezzo,tipo_servizio,paziente_cognome,paziente_nome,luogo_partenza,destinazione,stato,totale_servizio,km_partenza,km_arrivo,km_percorsi')
+   .select('id,numero_foglio,progressivo,data_servizio,mezzo,tipo_servizio,paziente_cognome,paziente_nome,luogo_partenza,destinazione,stato,totale_servizio,km_partenza,km_arrivo,km_percorsi,intestatario_nota_debito,intestatario_uguale_paziente,luogo_carico,ospedale_destinazione')
    .neq('tipo_servizio','118').gte('data_servizio',b.start).lt('data_servizio',b.end)
    .order('data_servizio',{ascending:false}).order('progressivo',{ascending:false}).range(offset,offset+999);
   if(r.error)return msg('fvArchiveMsg',r.error.message,'err');
@@ -5093,6 +5109,7 @@ async function fvOrdLoadArchive(){
  const veh=$('fvArchiveVehicle').value,txt=$('fvArchiveSearch').value.trim().toLowerCase();
  let rows=all;if(veh)rows=rows.filter(x=>String(x.mezzo)===veh);
  if(txt)rows=rows.filter(x=>JSON.stringify(x).toLowerCase().includes(txt)||displayFoglioNumero(x).toLowerCase().includes(txt));
+ const client=$('fvArchiveClient').value;if(client)rows=rows.filter(x=>fvOrdClientLabel(x)===client);
  fvOrdRenderArchive(rows);
  msg('fvArchiveMsg',rows.length+' fogli visualizzati · '+fv118MonthName(month));
 }
@@ -5109,6 +5126,7 @@ $('fvArchiveToggle').onclick=async()=>{
 };
 $('fvArchiveMonth').onchange=fvOrdLoadArchive;
 $('fvArchiveVehicle').onchange=fvOrdLoadArchive;
+$('fvArchiveClient').onchange=fvOrdLoadArchive;
 $('fvArchiveRefresh').onclick=async()=>{await fvOrdLoadArchiveMonths();await fvOrdLoadArchive();};
 $('fvArchiveSearch').oninput=()=>{clearTimeout(window.fvOrdArchiveT);window.fvOrdArchiveT=setTimeout(fvOrdLoadArchive,250);};
 async function loadTravelSheets(){
@@ -5142,6 +5160,7 @@ async function loadTravelSheets(){
  typeSelect.innerHTML='<option value="">Tutti</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
  typeSelect.value=selectedType;
  if(selectedType)rows=rows.filter(x=>x.tipo_servizio===selectedType);
+ const client=$('fvOrdClient').value;if(client&&!exactNumberSearch)rows=rows.filter(x=>fvOrdClientLabel(x)===client);
  rows.sort((a,b)=>String(b.data_servizio||'').localeCompare(String(a.data_servizio||''))||Number(b.progressivo||0)-Number(a.progressivo||0));
  fvOrdPage=0;
  fvOrdDrawPage(rows);
@@ -5156,7 +5175,7 @@ function fvOrdDrawPage(all){
  $('fvOrdPageLabel').textContent=total?((fvOrdPage*size+1)+'–'+Math.min((fvOrdPage+1)*size,total)+' di '+total+' fogli'):'0 fogli';
  $('fvOrdPrev').disabled=fvOrdPage===0;
  $('fvOrdNext').disabled=(fvOrdPage+1)*size>=total;
- $('fvBody').innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(displayFoglioNumero(x))+'</b></td><td>'+esc(x.data_servizio)+'</td><td>'+esc(x.mezzo)+'</td><td>'+esc(x.tipo_servizio||'—')+'</td><td>'+esc([x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||'—')+'</td><td>'+esc(x.luogo_partenza||'—')+' → '+esc(x.destinazione||'—')+'</td><td><span class="pill '+(x.stato==='CHIUSO'?'g':'')+'">'+esc(x.stato)+'</span></td><td class="'+(prof?.ruolo==='CENTRALINO'?'hidden':'')+'">'+euro(x.totale_servizio)+'</td><td><div class="actions"><button class="btn secondary" data-open-fv="'+esc(x.id)+'">Apri</button>'+(prof?.ruolo==='AMMINISTRATORE'&&x.stato==='APERTO'&&!x.pdf_path?'<button class="btn danger" data-delete-fv="'+esc(x.id)+'">Elimina</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="9">Nessun Foglio Viaggio.</td></tr>';
+ $('fvBody').innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(displayFoglioNumero(x))+'</b>'+fvOrdClientTag(x)+'</td><td>'+esc(x.data_servizio)+'</td><td>'+esc(x.mezzo)+'</td><td>'+esc(x.tipo_servizio||'—')+'</td><td>'+esc([x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||'—')+'</td><td>'+esc(x.luogo_partenza||'—')+' → '+esc(x.destinazione||'—')+'</td><td><span class="pill '+(x.stato==='CHIUSO'?'g':'')+'">'+esc(x.stato)+'</span></td><td class="'+(prof?.ruolo==='CENTRALINO'?'hidden':'')+'">'+euro(x.totale_servizio)+'</td><td><div class="actions"><button class="btn secondary" data-open-fv="'+esc(x.id)+'">Apri</button>'+(prof?.ruolo==='AMMINISTRATORE'&&x.stato==='APERTO'&&!x.pdf_path?'<button class="btn danger" data-delete-fv="'+esc(x.id)+'">Elimina</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="9">Nessun Foglio Viaggio.</td></tr>';
  document.querySelectorAll('[data-open-fv]').forEach(b=>b.onclick=()=>openTravelSheet(b.dataset.openFv));
  document.querySelectorAll('[data-delete-fv]').forEach(b=>b.onclick=()=>deleteTravelSheet(b.dataset.deleteFv));
  msg('fvMsg','');
@@ -5164,8 +5183,9 @@ function fvOrdDrawPage(all){
 $('fvOrdPrev').onclick=()=>{fvOrdPage--;fvOrdDrawPage(fvOrdRows);};
 $('fvOrdNext').onclick=()=>{fvOrdPage++;fvOrdDrawPage(fvOrdRows);};
 $('fvOrdType').onchange=loadTravelSheets;
+$('fvOrdClient').onchange=loadTravelSheets;
 $('fvOrdOpen').onclick=()=>{$('fvState').value='APERTO';loadTravelSheets();};
-$('fvOrdAll').onclick=()=>{$('fvState').value='';loadTravelSheets();};
+$('fvOrdAll').onclick=()=>{$('fvState').value='';$('fvOrdClient').value='';loadTravelSheets();};
 async function loadTravelSheetsMonthlySummary(){
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
  const month=fvOrdMonth();
