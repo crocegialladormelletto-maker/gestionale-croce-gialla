@@ -317,7 +317,7 @@ body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!import
 <button class="sideBtn active" data-page="dashboard">Situazione giornaliera<span id="dashboardBadge" class="menuBadge neutralBadge">—</span></button>
 <details class="menuGroup" data-area="registro"><summary>Registro mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="riepiloghi">Totali per dipendente</button><button class="sideBtn" data-page="storico">Registro presenze</button><button class="sideBtn" data-page="scheda">Scheda dipendente</button><button class="sideBtn" data-page="controlli">Confronto turni e ore</button><button class="sideBtn" data-page="stampe">Stampa registro</button></div></details>
 <details class="menuGroup" data-area="correzione"><summary>Correzione timbrature<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="correggi">Correggi giornata</button><button class="sideBtn" data-page="timbrature">Inserimento manuale</button><button class="sideBtn" data-page="audit">Storico modifiche</button></div></details>
-<details class="menuGroup" data-area="assenze"><summary>Ferie, permessi e assenze<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="causali">Causali e assenze</button><button class="sideBtn" data-page="impegni">Impegni programmati</button></div></details>
+<details class="menuGroup" data-area="assenze"><summary>Ferie, permessi e assenze<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="causali">Causali e assenze</button><button class="sideBtn" data-page="banca">Banca ore</button><button class="sideBtn" data-page="impegni">Impegni programmati</button></div></details>
 <details class="menuGroup" data-area="chiusura"><summary>Chiusura mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="verifica">1. Controllo fine mese</button><button class="sideBtn" data-page="anomalie">Anomalie da verificare<span id="anomalyBadge" class="menuBadge okBadge">0</span></button><button class="sideBtn" data-page="chiusura">2. Chiudi o riapri mese</button></div></details>
 <details class="menuGroup" data-area="dipendenti"><summary>Gestione dipendenti<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="dipendenti">Anagrafiche e PIN</button><button class="sideBtn" type="button" id="openEmployeeShifts">Turni dipendenti</button><button class="sideBtn" data-page="ccnl">Riferimenti CCNL</button></div></details>
 </aside>
@@ -437,12 +437,16 @@ body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!import
 </div>
 </section>
 
+<section id="page-banca" class="adminPage"><div class="pageHead"><div><h2>Banca ore</h2><div class="muted">Saldo da cedolino, accantonamenti autorizzati e utilizzi</div></div></div>
+<div class="card"><label for="bankEmp">Dipendente</label><select id="bankEmp"></select><div id="bankBalance" class="notice">Seleziona il dipendente.</div><div class="grid"><div><label for="bankDate">Data movimento</label><input id="bankDate" type="date"></div><div><label for="bankType">Operazione</label><select id="bankType"><option value="SALDO_INIZIALE">Saldo iniziale da cedolino</option><option value="ACCANTONAMENTO">Accantona ore autorizzate</option><option value="UTILIZZO">Utilizza banca ore</option><option value="FERIE">Ferie a ore</option><option value="PERMESSO">Permesso retribuito a ore</option><option value="PERMESSO NON RETRIBUITO">Permesso non retribuito a ore</option></select></div><div><label>Durata (ore e minuti)</label><div style="display:flex;gap:8px"><input id="bankHours" type="number" min="0" max="1000" step="1" placeholder="Ore"><input id="bankMinutes" type="number" min="0" max="59" step="1" placeholder="Minuti"></div></div></div>
+<label for="bankNote">Motivazione / riferimento cedolino (obbligatorio)</label><input id="bankNote" maxlength="400"><button id="bankSave" type="button" class="green" style="margin-top:12px">Registra movimento</button><div id="bankMsg" class="notice">Nessun accredito automatico. Il saldo iniziale si inserisce una sola volta, prima degli altri movimenti, in un mese aperto. Per coprire una giornata utilizza le ore effettivamente mancanti.</div></div>
+<div class="card"><h3>Storico banca ore</h3><div id="bankHistory"></div></div></section>
 <section id="page-causali" class="adminPage"><div class="pageHead"><div><h2>Causali / Assenze</h2><div class="muted">Riposi, permessi, malattia, ferie e altre causali giornaliere</div></div></div>
 <div class="card noPrint">
 <h3>Inserisci causale</h3>
 <div class="grid">
 <div><label>Dipendente</label><select id="absEmp"></select></div>
-<div><label>Causale</label><select id="absType"><option>RIPOSO</option><option>PERMESSO</option><option>MALATTIA</option><option>FERIE</option><option value="L104">L.104</option><option>INFORTUNIO</option><option value="DONAZIONE AVIS">DONAZIONE AVIS</option><option>ALTRO</option></select></div>
+<div><label>Causale</label><select id="absType"><option>RIPOSO</option><option value="PERMESSO">PERMESSO RETRIBUITO</option><option>PERMESSO NON RETRIBUITO</option><option>MALATTIA</option><option>FERIE</option><option value="L104">L.104</option><option>INFORTUNIO</option><option value="DONAZIONE AVIS">DONAZIONE AVIS</option><option>ALTRO</option></select></div>
 <div><label>Ore (facoltative)</label><input id="absHours" type="number" min="0.25" max="24" step="0.25" placeholder="Es. 4"></div>
 </div>
 <div class="grid">
@@ -631,7 +635,7 @@ async function refreshData(buttonId){
   setTimeout(()=>{b.disabled=false;b.innerHTML=old},900)
  }
 }
-function fillPeople(){for(const id of ['pinEmp','histEmp','filterEmp','printEmp','absEmp','commitEmp']){const sel=$(id),cur=sel.value;sel.innerHTML=(id==='filterEmp'?'<option value="">Tutti</option>':'')+people.map(p=>'<option value="'+esc(p.badge)+'">'+esc(p.nome_completo)+'</option>').join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur}}
+function fillPeople(){for(const id of ['pinEmp','histEmp','filterEmp','printEmp','absEmp','commitEmp','bankEmp']){const sel=$(id),cur=sel.value;sel.innerHTML=(id==='filterEmp'?'<option value="">Tutti</option>':'')+people.map(p=>'<option value="'+esc(p.badge)+'">'+esc(p.nome_completo)+'</option>').join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur}}
 function selectedMonthClosed(){const m=$('month').value;return !!months.find(x=>String(x.mese).slice(0,7)===m&&x.chiuso)}
 function analyzeBadge(badge,arr){
  const xs=arr.filter(e=>e.badge===badge&&!e.eliminato_at).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
@@ -750,7 +754,7 @@ function renderDashboard(){
 function renderSummary(){
  const rows=monthlyAnalyses();$('monthlySummary').innerHTML='<table><thead><tr><th>Dipendente</th><th>Ore registrate</th><th>Giornate</th><th>Riposi &lt; 11h</th><th>Anomalie</th><th>Stato attuale</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.nome_completo)+'</b></td><td>'+fmtMin(x.total)+'</td><td>'+x.days+'</td><td>'+x.rest+'</td><td>'+x.an.length+'</td><td>'+(x.open?'🟢 In servizio':'Fuori servizio')+'</td></tr>').join('')+'</tbody></table>'
 }
-function absenceLabel(x){return x==='L104'?'L.104':x}
+function absenceLabel(x){return x==='L104'?'L.104':x==='PERMESSO'?'PERMESSO RETRIBUITO':x}
 function isMartinoliWorkingDay(date){const d=new Date(String(date).slice(0,10)+'T12:00:00');return d.getDay()!==0}
 function displayAbsenceHours(a){if(a.ore==null)return '—';if(isMartinoliBadge(a.badge)&&['FERIE','PERMESSO'].includes(a.causale)&&Math.abs(Number(a.ore)-380/60)<0.02)return '6,20 H';return Number(a.ore).toLocaleString('it-IT',{maximumFractionDigits:2})+' h'}
 function renderAbsences(){
@@ -758,6 +762,25 @@ function renderAbsences(){
  const rows=absences.filter(x=>String(x.data_dal).slice(0,7)===m||String(x.data_al).slice(0,7)===m).sort((a,b)=>String(a.data_dal).localeCompare(String(b.data_dal)));
  $('absenceList').innerHTML=rows.length?'<table><thead><tr><th>Dipendente</th><th>Causale</th><th>Periodo</th><th>Ore</th><th>Nota</th><th>Azioni</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(person(x.badge))+'</b></td><td><span class="pill hist">'+esc(absenceLabel(x.causale))+'</span></td><td>'+new Date(x.data_dal+'T12:00').toLocaleDateString('it-IT')+(x.data_al!==x.data_dal?' → '+new Date(x.data_al+'T12:00').toLocaleDateString('it-IT'):'')+'</td><td>'+esc(displayAbsenceHours(x))+'</td><td>'+esc(x.nota||'')+'</td><td>'+(monthClosed?'🔒 Mese chiuso':'<button class="danger mini" onclick="deleteAbsence(\''+x.id+'\')">Elimina</button>')+'</td></tr>').join('')+'</tbody></table>':'<div class="muted">Nessuna causale registrata nel mese selezionato.</div>';
 }
+async function loadBank(){
+ const badge=$('bankEmp').value;if(!badge)return;
+ $('bankBalance').textContent='Caricamento saldo…';$('bankHistory').innerHTML='';$('bankSave').disabled=true;
+ try{const r=await api({action:'bank_list',badge});if($('bankEmp').value!==badge)return;const rows=r.rows||[];const credit=rows.filter(x=>x.tipo!=='UTILIZZO').reduce((n,x)=>n+x.minuti,0),used=rows.filter(x=>x.tipo==='UTILIZZO').reduce((n,x)=>n+x.minuti,0);
+ $('bankBalance').textContent='Accreditate: '+fmtMin(credit)+' · Utilizzate: '+fmtMin(used)+' · Residuo: '+fmtMin(credit-used)+(rows.length?'':' · Saldo iniziale non ancora inserito');
+ $('bankHistory').innerHTML=rows.length?'<table><thead><tr><th>Data</th><th>Movimento</th><th>Ore</th><th>Motivo</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.giorno)+'</td><td>'+esc(x.tipo.replaceAll('_',' '))+'</td><td>'+(x.tipo==='UTILIZZO'?'−':'+')+fmtMin(x.minuti)+'</td><td>'+esc(x.nota)+'</td></tr>').join('')+'</tbody></table>':'Nessun movimento registrato.';
+ $('bankSave').disabled=false;
+ }catch(e){$('bankBalance').textContent=e.message}
+}
+async function saveBank(){
+ const badge=$('bankEmp').value,giorno=$('bankDate').value,tipo=$('bankType').value,hh=Number($('bankHours').value||0),mm=Number($('bankMinutes').value||0),minuti=hh*60+mm,nota=$('bankNote').value.trim();
+ if(!badge||!giorno||!Number.isInteger(hh)||hh<0||!Number.isInteger(mm)||mm<0||mm>59||minuti<=0||!nota)return msg('bankMsg','Compila data, durata e motivazione.','err');
+ if(!confirm('Confermi '+tipo+' di '+fmtMin(minuti)+' per '+person(badge)+' il '+giorno+'?'))return;
+ $('bankSave').disabled=true;
+ try{if(['FERIE','PERMESSO','PERMESSO NON RETRIBUITO'].includes(tipo)){if(minuti>1440)throw Error('Massimo 24 ore');await api({action:'absence_add',badge,causale:tipo,data_dal:giorno,data_al:giorno,ore:minuti/60,nota})}else await api({action:'bank_add',badge,giorno,tipo,minuti,nota});
+ $('bankHours').value='';$('bankMinutes').value='';$('bankNote').value='';msg('bankMsg','Movimento registrato.','ok');await loadData();await loadBank();
+ }catch(e){msg('bankMsg',e.message,'err');$('bankSave').disabled=false}
+}
+$('bankEmp').onchange=loadBank;$('bankSave').onclick=saveBank;$('bankDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 async function addAbsence(){
  try{
   if(monthClosed)throw new Error('Il mese selezionato è chiuso.');
@@ -1355,7 +1378,7 @@ $('weekNext').onclick=()=>{if(!weekStartDate)weekStartDate=weeklyMonday(new Date
 $('weekDetails').onclick=()=>{$('riepView').value='week';$('riepEmp').value='';$('riepDate').value=weeklyKey(weekStartDate||weeklyMonday(new Date()));showPage('controlli')};
 
 function renderAll(){initializeChecks();initProfile();initRiepilogo();renderMonthState();renderTodayBanner();renderCommitments();renderDashboard();renderSummary();renderRegister();renderAudit();renderAbsences()}
-function showPage(name){if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();const group=document.querySelector('.simpleMenu .menuGroup .sideBtn[data-page="'+name+'"]')?.closest('details');document.querySelectorAll('.simpleMenu .menuGroup').forEach(g=>g.open=g===group);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('.sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(window.innerWidth<=900)$('sideMenu').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
+function showPage(name){if(name==='banca')loadBank();if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();const group=document.querySelector('.simpleMenu .menuGroup .sideBtn[data-page="'+name+'"]')?.closest('details');document.querySelectorAll('.simpleMenu .menuGroup').forEach(g=>g.open=g===group);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('.sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(window.innerWidth<=900)$('sideMenu').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
 async function printFromSection(preview=false){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;if(!await loadData())return;const html=printRows(pe,pm);if(preview){$('monthlyPreview').innerHTML='<h3>'+esc(person(pe))+' · '+esc(formatMonthLabel(pm))+'</h3><p class="muted">'+(monthClosed?'Mese chiuso':'Mese aperto · registro provvisorio')+'</p>'+html;$('monthlyPreview').classList.remove('hidden');return}const old=$('register').innerHTML;$('register').innerHTML=html;document.body.classList.add('printingRegister');try{window.print()}finally{document.body.classList.remove('printingRegister');$('register').innerHTML=old}}
 
 /* Riepilogo operativo: solo lettura; usa la stessa sessione amministrativa e i turni salvati. */
