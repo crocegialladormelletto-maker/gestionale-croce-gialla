@@ -231,6 +231,35 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .weeklyFoot{font-size:12px;color:#64748b;line-height:1.6;margin:13px 0}
 .weeklyHome #weekDetails{font-size:13px;padding:10px 14px}
 @media(max-width:650px){.weeklyNav{width:100%;justify-content:space-between}.weeklyHead h3{font-size:16px}}
+@media screen{
+.wrap{max-width:1510px;margin:18px auto;padding:0 20px}
+.adminShell{grid-template-columns:260px minmax(0,1fr);gap:22px}
+.simpleMenu{background:#102f5a;box-shadow:none;padding:14px 12px}
+.simpleMenu>.sideBtn,.simpleMenu .menuGroup summary{background:#1b416c!important;color:white;border:0!important;font-size:14px;font-weight:700;min-height:48px}
+.simpleMenu .menuGroup{margin:7px 0;border-color:#416080}
+.simpleMenu .menuGroup summary span{color:#d4e0ee}
+.simpleMenu .menuGroup[open] summary{background:#244f7b!important}
+.simpleMenu .menuGroup .sideBtn{background:transparent!important;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;min-height:40px}
+.simpleMenu .sideBtn.active{background:#ffdf00!important;color:#102f5a!important}
+.workBar{position:sticky;top:0;z-index:10;padding:12px 16px;box-shadow:0 3px 12px #14203312;border-top:3px solid #ffdf00}
+.workingMonth{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.workingMonth label{font-size:11px;margin:0 0 4px;color:#526173}
+.workingMonth input{width:180px;padding:8px 10px;font-size:14px}
+.workingMonth .monthState{font-size:11px;margin-bottom:3px}
+.card{border-radius:12px;box-shadow:0 2px 8px #14203308;padding:18px}
+.pageHead h2{font-size:23px;color:#173b72}
+.adminPage .card{min-width:0;overflow-x:auto}
+.adminPage table{font-variant-numeric:tabular-nums}
+.adminPage table th{background:#e8eff8;color:#173b72}
+.adminPage table td,.adminPage table th{padding:10px}
+.adminPage table tbody tr:nth-child(even){background:#f7f9fc}
+.dashQuickBtn{background:#e8eff8!important;color:#173b72;box-shadow:none;border:1px solid #cdd9e7}
+.dashToday .todayBanner{background:#fff;border:0;padding:0}
+.dashMetric{box-shadow:none}
+.blink,.blinkReminder{animation:none!important}
+@media(max-width:900px){.adminShell{grid-template-columns:1fr}.workBar{position:static}.wrap{padding:0 10px}.workingMonth input{width:155px}}
+}
+@media print{.workBar{display:none!important}}
 </style>
 </head>
 <body>
@@ -262,40 +291,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="panel" class="hidden">
 <div class="adminShell">
 <aside id="sideMenu" class="sideMenu simpleMenu noPrint">
-<div class="sideTitle">GESTIONE DIPENDENTI<small>Timbrature e presenze</small></div>
-<div class="menuSectionTitle">OPERAZIONI PRINCIPALI</div>
-<button class="sideBtn active" data-page="dashboard">🏠 <span class="sideLabel">Panoramica</span><span id="dashboardBadge" class="menuBadge neutralBadge">—</span></button>
-<button class="sideBtn" data-page="timbrature">🕒 <span class="sideLabel">Timbrature di oggi</span></button>
-<button class="sideBtn" data-page="scheda">👤 <span class="sideLabel">Scheda dipendente</span></button>
-<button class="sideBtn" type="button" id="openEmployeeShifts">📅 <span class="sideLabel">Turni dipendenti</span></button>
-<button class="sideBtn" data-page="storico">📋 <span class="sideLabel">Registro presenze</span></button>
-<button class="sideBtn" data-page="stampe">🖨️ <span class="sideLabel">Stampa registro</span></button>
-<button class="sideBtn" data-page="correggi">✏️ <span class="sideLabel">Correggi giornata</span></button>
-<button class="sideBtn" data-page="anomalie">⚠️ <span class="sideLabel">Anomalie da controllare</span><span id="anomalyBadge" class="menuBadge okBadge">0</span></button>
-<details class="menuGroup" id="menuAnalisi"><summary>📊 Riepiloghi e verifiche <span>⌄</span></summary>
-<div class="menuGroupInner">
-<button class="sideBtn" data-page="controlli">Confronto turni e timbrature</button>
-<button class="sideBtn" data-page="riepiloghi">Riepiloghi mensili</button>
-<button class="sideBtn" data-page="chiusura">Chiusura del mese</button>
-<button class="sideBtn" data-page="verifica">Controllo fine mese</button>
-</div></details>
-<details class="menuGroup" id="menuGestione"><summary>👥 Dipendenti e assenze <span>⌄</span></summary>
-<div class="menuGroupInner">
-<button class="sideBtn" data-page="dipendenti">Dipendenti e PIN</button>
-<button class="sideBtn" data-page="causali">Ferie, permessi e causali</button>
-<button class="sideBtn" data-page="impegni">Assenze e impegni programmati</button>
-</div></details>
-<details class="menuGroup" id="menuAvanzate"><summary>⚙️ Strumenti avanzati <span>⌄</span></summary>
-<div class="menuGroupInner">
-<button class="sideBtn" data-page="audit">Storico modifiche (Audit)</button>
-<button class="sideBtn" data-page="ccnl">Riferimenti CCNL</button>
-</div></details>
-<div class="menuHelp">Le funzioni meno utilizzate sono nei gruppi apribili. Nessuna funzione è stata eliminata.</div>
+<div class="sideTitle">PRESENZE DIPENDENTI<small>Area amministrativa</small></div>
+<button class="sideBtn active" data-page="dashboard">Situazione giornaliera<span id="dashboardBadge" class="menuBadge neutralBadge">—</span></button>
+<details class="menuGroup"><summary>Registro mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="riepiloghi">Totali per dipendente</button><button class="sideBtn" data-page="storico">Registro presenze</button><button class="sideBtn" data-page="scheda">Scheda dipendente</button><button class="sideBtn" data-page="controlli">Confronto turni e ore</button><button class="sideBtn" data-page="stampe">Stampa registro</button></div></details>
+<details class="menuGroup"><summary>Correzione timbrature<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="correggi">Correggi giornata</button><button class="sideBtn" data-page="timbrature">Inserimento manuale</button><button class="sideBtn" data-page="audit">Storico modifiche</button></div></details>
+<details class="menuGroup"><summary>Ferie, permessi e assenze<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="causali">Causali e assenze</button><button class="sideBtn" data-page="impegni">Impegni programmati</button></div></details>
+<details class="menuGroup"><summary>Chiusura mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="verifica">1. Controllo fine mese</button><button class="sideBtn" data-page="anomalie">Anomalie da verificare<span id="anomalyBadge" class="menuBadge okBadge">0</span></button><button class="sideBtn" data-page="chiusura">2. Chiudi o riapri mese</button></div></details>
+<details class="menuGroup"><summary>Gestione dipendenti<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="dipendenti">Anagrafiche e PIN</button><button class="sideBtn" type="button" id="openEmployeeShifts">Turni dipendenti</button><button class="sideBtn" data-page="ccnl">Riferimenti CCNL</button></div></details>
 </aside>
 <main class="adminMain">
-<div class="card noPrint"><div class="toolbar">
-<div><button id="mobileMenuBtn" class="mobileMenuBtn">☰ MENU</button><h2 style="margin:8px 0 0">Pannello amministrazione</h2><div id="who" class="muted">Database centrale</div></div>
-<div><span id="monthState" class="monthState open">MESE APERTO</span> <button id="logoutBtn" class="secondary">ESCI</button></div>
+<div class="card noPrint workBar"><div class="toolbar">
+<div><button id="mobileMenuBtn" class="mobileMenuBtn">☰ MENU</button><h2 style="margin:4px 0 0;font-size:17px">Gestione presenze</h2><div id="who" class="muted">Database centrale</div></div>
+<div class="workingMonth"><div><label for="month">Mese di lavoro</label><input id="month" type="month" min="2026-09"></div><span id="monthState" class="monthState open">MESE APERTO</span><button id="logoutBtn" class="secondary">ESCI</button></div>
 </div></div>
 
 <section id="page-ccnl" class="adminPage"><div class="pageHead"><div><h2>📘 Riferimenti CCNL ANPAS–Misericordie</h2><div class="muted">Scheda di consultazione amministrativa · livello C1</div></div></div>
@@ -320,12 +327,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p><a href="https://www.anpas.org/Allegati/CCNL/2024_CCNL_20_22_sito.pdf" target="_blank" rel="noopener noreferrer">📄 Apri testo PDF del CCNL ANPAS–Misericordie</a></p>
 </div></section>
 <section id="page-dashboard" class="adminPage active">
-<div class="dashTop pageHead"><div><h2>Panoramica del personale</h2><div class="muted">Chi è in servizio, presenze e situazioni da verificare</div></div><button id="refreshTop" class="secondary" type="button">↻ Aggiorna</button></div>
+<div class="dashTop pageHead"><div><h2>Situazione giornaliera</h2><div class="muted">Chi è in servizio, presenze e situazioni da verificare</div></div><button id="refreshTop" class="secondary" type="button">↻ Aggiorna</button></div>
 <div class="dashQuick noPrint" aria-label="Operazioni rapide">
- <button class="dashQuickBtn" data-dash-page="scheda">👤 Scheda dipendente</button>
- <button class="dashQuickBtn" data-dash-page="storico">🕒 Correggi timbrature</button>
+ <button class="dashQuickBtn" data-dash-page="riepiloghi">Registro mensile</button>
+ <button class="dashQuickBtn" data-dash-page="correggi">✏️ Correggi timbrature</button>
  <button class="dashQuickBtn" data-dash-page="stampe">🖨️ Stampa registro</button>
- <button class="dashQuickBtn" data-dash-page="anomalie">⚠️ Controlla anomalie</button>
+ <button class="dashQuickBtn" data-dash-page="chiusura">Chiusura mensile</button>
 </div>
 <div class="card dashToday">
  <div id="todayBanner" class="todayBanner"></div>
@@ -517,7 +524,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section id="page-storico" class="adminPage">
 <div class="card noPrint">
 <h3>Filtro e stampa mensile</h3>
-<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div><label>Mese</label><input id="month" type="month" min="2026-09"></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">STAMPA</button></div></div>
+<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">STAMPA</button></div></div>
 <div class="muted">La stampa mostra Data, Entrata, Uscita, Totale ore giornaliere, Straordinari e le eventuali causali del mese.</div>
 </div>
 
@@ -563,12 +570,14 @@ async function updateLoginMonthState(){
  try{
   const {data,error}=await sb.rpc('timbrature_stato_mese_corrente');
   if(error)throw error;
+  if(!$('panel').classList.contains('hidden'))return;
   const info=data||{};
   const mese=info.mese||currentMonth;
   $('headerSelectedMonth').textContent='Mese: '+formatMonthLabel(mese);
   $('headerMonthState').textContent=info.chiuso?'🔒 MESE CHIUSO':'MESE APERTO';
   $('headerMonthState').className='monthState '+(info.chiuso?'closed':'open');
  }catch(e){
+  if(!$('panel').classList.contains('hidden'))return;
   $('headerSelectedMonth').textContent='Mese: '+formatMonthLabel(currentMonth);
   $('headerMonthState').textContent='MESE APERTO';
   $('headerMonthState').className='monthState open';
@@ -594,7 +603,7 @@ async function refreshData(buttonId){
  b.disabled=true;b.innerHTML='↻ AGGIORNAMENTO...';
  try{
   const ok=await loadData();
-  await updateLoginMonthState();
+  if(ok)renderMonthState();
   b.innerHTML=ok?'✓ AGGIORNATO':'⚠ ERRORE';
  }finally{
   setTimeout(()=>{b.disabled=false;b.innerHTML=old},900)
@@ -1328,7 +1337,7 @@ $('weekNext').onclick=()=>{if(!weekStartDate)weekStartDate=weeklyMonday(new Date
 $('weekDetails').onclick=()=>{$('riepView').value='week';$('riepEmp').value='';$('riepDate').value=weeklyKey(weekStartDate||weeklyMonday(new Date()));showPage('controlli')};
 
 function renderAll(){initializeChecks();initProfile();initRiepilogo();renderMonthState();renderTodayBanner();renderCommitments();renderDashboard();renderSummary();renderRegister();renderAudit();renderAbsences()}
-function showPage(name){if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();const group=document.querySelector('.simpleMenu .menuGroup .sideBtn[data-page="'+name+'"]')?.closest('details');if(group)group.open=true;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('.sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(window.innerWidth<=900)$('sideMenu').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
+function showPage(name){if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();const group=document.querySelector('.simpleMenu .menuGroup .sideBtn[data-page="'+name+'"]')?.closest('details');document.querySelectorAll('.simpleMenu .menuGroup').forEach(g=>g.open=g===group);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('.sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(window.innerWidth<=900)$('sideMenu').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
 function printFromSection(){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;loadData().then(()=>{const old=$('register').innerHTML;$('register').innerHTML=printRows(pe,pm);document.body.classList.add('printingRegister');window.print();document.body.classList.remove('printingRegister');$('register').innerHTML=old})}
 
 /* Riepilogo operativo: solo lettura; usa la stessa sessione amministrativa e i turni salvati. */
@@ -1491,8 +1500,8 @@ $('riepEmp').onchange=renderRiepilogo;
 $('riepDate').onchange=renderRiepilogo;
 $('riepView').onchange=renderRiepilogo;
 
-document.querySelectorAll('.sideBtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));$('mobileMenuBtn').onclick=()=>$('sideMenu').classList.toggle('open');$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=printFromSection;
-$('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('month').onchange=loadData;$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
+document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));$('mobileMenuBtn').onclick=()=>$('sideMenu').classList.toggle('open');$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=printFromSection;
+$('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('month').onchange=async()=>{if(!$('month').value)return;const m=$('month').value;$('verifyMonth').value=m;$('printMonth').value=m;$('profileMonth').value=m;await loadData();};$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
 $('printBtn').onclick=()=>{const old=$('register').innerHTML;$('register').innerHTML=printRows($('filterEmp').value,$('month').value);window.print();$('register').innerHTML=old};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 const d=new Date();const currentMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');$('month').value=currentMonth;$('printMonth').value=currentMonth;$('absFrom').value=new Date().toLocaleDateString('sv-SE');$('absTo').value=$('absFrom').value;$('commitDate').value=new Date().toLocaleDateString('sv-SE');
 updateLoginMonthState();
