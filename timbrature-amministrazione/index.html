@@ -276,6 +276,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dashQuickBtn[data-dash-page="stampe"]{background:#17664e!important;color:#fff;border-color:#17664e}
 .dashQuickBtn[data-dash-page="chiusura"]{background:#a12d3f!important;color:#fff;border-color:#a12d3f}
 }
+ .monthlyClean td,.monthlyClean th{vertical-align:middle;text-align:center}.monthlyClean td:last-child,.monthlyClean th:last-child{text-align:left}.monthlyClean td:first-child{text-align:left;white-space:nowrap}.monthlyTotals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.monthlyTotals>div{border:1px solid #bac9db;padding:8px;border-radius:6px}.monthlyTotals small,.monthlyTotals b{display:block}.monthlyTotals b{font-size:17px;color:#173b72;margin-top:3px}
+@media print{
+body.printingRegister .adminShell{display:block!important}body.printingRegister .adminMain{width:100%!important}body.printingRegister .monthlyClean{font-size:10px!important;table-layout:fixed!important;margin:6px 0!important}body.printingRegister .monthlyClean td,body.printingRegister .monthlyClean th{padding:3px 4px!important;line-height:1.2!important}
+body.printingRegister .monthlyClean th:nth-child(1){width:8%}body.printingRegister .monthlyClean th:nth-child(2),body.printingRegister .monthlyClean th:nth-child(3){width:10%}body.printingRegister .monthlyClean th:nth-child(4){width:19%}body.printingRegister .monthlyClean th:nth-child(5),body.printingRegister .monthlyClean th:nth-child(6),body.printingRegister .monthlyClean th:nth-child(7){width:10%}body.printingRegister .monthlyClean th:nth-child(8){width:23%}
+body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!important}body.printingRegister .registerPrintEnd{break-before:auto!important;break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -562,8 +568,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section id="page-stampe" class="adminPage"><div class="pageHead"><div><h2>Stampe</h2><div class="muted">Registro mensile per dipendente</div></div></div>
 <div class="card noPrint">
 <div class="grid"><div><label>Dipendente</label><select id="printEmp"></select></div><div><label>Mese</label><input id="printMonth" type="month" min="2026-09"></div><div style="display:flex;align-items:end"><button id="printMonthlyBtn" class="primary" style="width:100%">🖨️ STAMPA REGISTRO</button></div></div>
-<label class="printOption"><input id="printPremiumDetails" type="checkbox"> Includi prospetto dettagliato maggiorazioni e indennità (facoltativo)</label><div class="notice">La stampa contiene Data, Entrata, Uscita, Pause registrate dall’app (inizio, fine e durata), Totale ore giornaliere, Supplementari, Straordinari ed eventuali causali. La pausa è indicata separatamente e non viene detratta automaticamente dalle ore.</div>
-</div></section>
+<label class="printOption"><input id="printPremiumDetails" type="checkbox"> Includi prospetto dettagliato maggiorazioni e indennità (facoltativo)</label><div class="notice">Una riga per giorno, causali separate e totali mensili. Le pause non vengono detratte automaticamente dalle ore. Un giorno senza movimenti non implica riposo o assenza.</div><button id="previewMonthlyBtn" class="secondary" type="button" style="margin-top:12px">Visualizza anteprima</button>
+</div><div id="monthlyPreview" class="card noPrint hidden"></div></section>
 </main></div>
 </div>
 
@@ -976,8 +982,11 @@ function printRows(selectedBadge='',selectedMonth=''){
  }
  const weeklyRunning={...weeklyPrior};
  let totalWorked=0,totalOvertime=0,totalOrdinary=0,totalSupplementary=0;
- let h='<table class="printTable"><thead><tr><th>Data</th><th>Entrata</th><th>Uscita</th><th>Pausa registrata</th><th>Totale ore giornaliere</th><th>Supplementari</th><th>Straordinari</th></tr></thead><tbody>';
- for(const d of Object.keys(by).sort()){
+ let h='<table class="printTable monthlyClean"><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th>Pause</th><th>Ore timbrate</th><th>Suppl.</th><th>Straord.</th><th>Causale / note</th></tr></thead><tbody>';
+ const [year,mon]=selectedMonth.split('-').map(Number);
+ const days=Array.from({length:new Date(year,mon,0).getDate()},(_,i)=>selectedMonth+'-'+pad(i+1));
+ for(const d of days){
+  ensure(d);
   const v=by[d],dateLabel=new Date(d+'T12:00:00').toLocaleDateString('it-IT');
   const sundayWork=String(person(selectedBadge)||'').toUpperCase().includes('BRUGHERA')&&new Date(d+'T12:00:00').getDay()===0&&v.totalMin>0;
   let overtime=0,supplementary=0,ordinary=v.totalMin;
@@ -998,25 +1007,18 @@ function printRows(selectedBadge='',selectedMonth=''){
   totalSupplementary+=supplementary;
   totalOrdinary+=ordinary;
 
-  if(v.pairs.length){
-   v.pairs.forEach((p,j)=>{
-    h+='<tr><td>'+(j===0?(dateLabel+(sundayWork?' · DOMENICA LAVORATA':'')):'')+'</td><td>'+(p.i?time(p.i.evento_at):'')+'</td><td>'+(p.o?time(p.o.evento_at)+(p.smonto?' · SMONTO NOTTE':''):'')+'</td><td>'+(j===0?pauseLabel(v.pause):'')+'</td><td>'+(j===0?fmtMin(v.totalMin):'')+'</td><td>'+(j===0?(target==null?'—':fmtMin(supplementary)):'')+'</td><td>'+(j===0?(target==null?'—':fmtMin(overtime)):'')+'</td></tr>';
-   });
-  }
-  if(!v.pairs.length&&v.pause.length)h+='<tr><td>'+dateLabel+'</td><td>—</td><td>—</td><td>'+pauseLabel(v.pause)+'</td><td>0:00</td><td>0:00</td><td>0:00</td></tr>';
-  if(sundayWork)h+='<tr><td colspan="7"><b>⚠ Domenica lavorata:</b> verificare il riposo compensativo e le maggiorazioni contrattuali. Nessun riposo viene inserito automaticamente.</td></tr>';
-  if(v.abs.length){
-   v.abs.forEach((label,j)=>{
-    h+='<tr><td>'+(!v.pairs.length&&!v.pause.length&&j===0?dateLabel:'')+'</td><td colspan="4"><b>'+esc(label)+'</b></td><td>'+(target==null?'—':'0:00')+'</td><td>0:00</td></tr>';
-   });
-  }
+  const dayName=new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'});
+  const joinTimes=key=>v.pairs.map(p=>p[key]?esc(time(p[key].evento_at))+(key==='o'&&dayKey(p[key].evento_at)!==d?' (+1g)':''):'—').join('<br>')||'—';
+  const notes=[...v.abs];
+  if(v.pairs.some(p=>!p.i||!p.o))notes.push('Timbratura incompleta');
+  if(sundayWork)notes.push('Domenica lavorata: verificare riposo compensativo e maggiorazioni');
+  const hasWork=v.pairs.length||v.pause.length;
+  h+='<tr><td><b>'+d.slice(-2)+'</b> '+esc(dayName)+'</td><td>'+joinTimes('i')+'</td><td>'+joinTimes('o')+'</td><td>'+(v.pause.length?pauseLabel(v.pause):'—')+'</td><td>'+(hasWork?fmtMin(v.totalMin):'—')+'</td><td>'+(hasWork&&target!=null?fmtMin(supplementary):'—')+'</td><td>'+(hasWork&&target!=null?fmtMin(overtime):'—')+'</td><td>'+notes.map(esc).join('<br>')+'</td></tr>';
  }
  h+='</tbody>';
- if(selectedBadge&&target!=null){
-  h+='<tfoot><tr><th colspan="4">TOTALI MESE</th><th>'+fmtMin(totalWorked)+'</th><th>'+fmtMin(totalSupplementary)+'</th><th>'+fmtMin(totalOvertime)+'</th></tr>';
-  h+='<tr><td colspan="7"><b>Riferimento contrattuale:</b> '+(isMartinoliBadge(selectedBadge)?'38:00 settimanali (7:00 lun–mar; mer riposo; 6:00 gio–dom)':(/BRUGHERA|FARINACCIO/.test(String(person(selectedBadge)||'').toUpperCase()))?(/FARINACCIO/.test(String(person(selectedBadge)||'').toUpperCase())?'38:00 settimanali (7:00 lun–mar; gio riposo; 6:00 mer e ven–dom) · B1 Soccorritore · dal 01/11/2026':'30:00 settimanali (5:00 lun–sab; domenica riposo)'):'giornaliero '+fmtMin(target))+' · <b>Ore ordinarie lavorate:</b> '+fmtMin(totalOrdinary)+' · <b>Ore supplementari:</b> '+fmtMin(totalSupplementary)+' · <b>Ore straordinarie:</b> '+fmtMin(totalOvertime)+'</td></tr></tfoot>';
- }
- return h+'</table>'+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Le pause sono esposte separatamente e non detratte automaticamente dal totale.</p><div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
+ h+='<tfoot><tr><th colspan="4">TOTALI MESE</th><th>'+fmtMin(totalWorked)+'</th><th>'+(target==null?'—':fmtMin(totalSupplementary))+'</th><th>'+(target==null?'—':fmtMin(totalOvertime))+'</th><th></th></tr></tfoot>';
+ let totals='';if(selectedBadge&&target!=null)totals='<div class="monthlyTotals"><div><small>Ore timbrate</small><b>'+fmtMin(totalWorked)+'</b></div><div><small>Ordinarie</small><b>'+fmtMin(totalOrdinary)+'</b></div><div><small>Supplementari</small><b>'+fmtMin(totalSupplementary)+'</b></div><div><small>Straordinarie</small><b>'+fmtMin(totalOvertime)+'</b></div></div>';
+ return h+'</table>'+totals+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Le pause sono esposte separatamente e non detratte automaticamente dal totale.</p><div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
 }
 function renderRegister(){
  const badge=$('filterEmp').value,month=$('month').value;
@@ -1354,7 +1356,7 @@ $('weekDetails').onclick=()=>{$('riepView').value='week';$('riepEmp').value='';$
 
 function renderAll(){initializeChecks();initProfile();initRiepilogo();renderMonthState();renderTodayBanner();renderCommitments();renderDashboard();renderSummary();renderRegister();renderAudit();renderAbsences()}
 function showPage(name){if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();const group=document.querySelector('.simpleMenu .menuGroup .sideBtn[data-page="'+name+'"]')?.closest('details');document.querySelectorAll('.simpleMenu .menuGroup').forEach(g=>g.open=g===group);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('.sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(window.innerWidth<=900)$('sideMenu').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
-function printFromSection(){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;loadData().then(()=>{const old=$('register').innerHTML;$('register').innerHTML=printRows(pe,pm);document.body.classList.add('printingRegister');window.print();document.body.classList.remove('printingRegister');$('register').innerHTML=old})}
+async function printFromSection(preview=false){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;if(!await loadData())return;const html=printRows(pe,pm);if(preview){$('monthlyPreview').innerHTML='<h3>'+esc(person(pe))+' · '+esc(formatMonthLabel(pm))+'</h3><p class="muted">'+(monthClosed?'Mese chiuso':'Mese aperto · registro provvisorio')+'</p>'+html;$('monthlyPreview').classList.remove('hidden');return}const old=$('register').innerHTML;$('register').innerHTML=html;document.body.classList.add('printingRegister');try{window.print()}finally{document.body.classList.remove('printingRegister');$('register').innerHTML=old}}
 
 /* Riepilogo operativo: solo lettura; usa la stessa sessione amministrativa e i turni salvati. */
 const riepilogoTurniApi='https://ihottewckpwpwqzpxusl.supabase.co/functions/v1/timbrature-turni-sessione';
@@ -1516,9 +1518,9 @@ $('riepEmp').onchange=renderRiepilogo;
 $('riepDate').onchange=renderRiepilogo;
 $('riepView').onchange=renderRiepilogo;
 
-document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));$('mobileMenuBtn').onclick=()=>$('sideMenu').classList.toggle('open');$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=printFromSection;
+document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));$('mobileMenuBtn').onclick=()=>$('sideMenu').classList.toggle('open');$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=()=>printFromSection(false);$('previewMonthlyBtn').onclick=()=>printFromSection(true);for(const id of ['printEmp','printMonth','printPremiumDetails'])$(id).addEventListener('change',()=>$('monthlyPreview').classList.add('hidden'));
 $('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('month').onchange=async()=>{if(!$('month').value)return;const m=$('month').value;$('verifyMonth').value=m;$('printMonth').value=m;$('profileMonth').value=m;await loadData();};$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
-$('printBtn').onclick=()=>{const old=$('register').innerHTML;$('register').innerHTML=printRows($('filterEmp').value,$('month').value);window.print();$('register').innerHTML=old};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('printBtn').onclick=()=>{const badge=$('filterEmp').value;if(!badge)return alert('Seleziona un dipendente per la stampa.');$('printEmp').value=badge;$('printMonth').value=$('month').value;printFromSection(false)};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 const d=new Date();const currentMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');$('month').value=currentMonth;$('printMonth').value=currentMonth;$('absFrom').value=new Date().toLocaleDateString('sv-SE');$('absTo').value=$('absFrom').value;$('commitDate').value=new Date().toLocaleDateString('sv-SE');
 updateLoginMonthState();
 (async()=>{const {data}=await sb.auth.getSession();if(data.session){const a=await sb.from('accessi_app').select('nome,ruolo,attivo').single();if(!a.error&&a.data?.attivo&&a.data.ruolo==='AMMINISTRATORE'){showPanel(a.data.nome||'Amministratore');await loadData()}}})();
