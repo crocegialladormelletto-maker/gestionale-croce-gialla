@@ -260,6 +260,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:900px){.adminShell{grid-template-columns:1fr}.workBar{position:static}.wrap{padding:0 10px}.workingMonth input{width:155px}}
 }
 @media print{.workBar{display:none!important}}
+@media screen{
+.simpleMenu>.sideBtn[data-page="dashboard"]{background:#2863a5!important}
+.simpleMenu .menuGroup[data-area="registro"]{--area-color:#17664e;border-color:#17664e}
+.simpleMenu .menuGroup[data-area="correzione"]{--area-color:#a14c13;border-color:#a14c13}
+.simpleMenu .menuGroup[data-area="assenze"]{--area-color:#7046a0;border-color:#7046a0}
+.simpleMenu .menuGroup[data-area="chiusura"]{--area-color:#a12d3f;border-color:#a12d3f}
+.simpleMenu .menuGroup[data-area="dipendenti"]{--area-color:#176c80;border-color:#176c80}
+.simpleMenu .menuGroup[data-area] summary,.simpleMenu .menuGroup[data-area][open] summary{background:var(--area-color)!important;color:#fff}
+.simpleMenu .menuGroup[data-area] .sideBtn:not(.active){background:color-mix(in srgb,var(--area-color) 48%,#102f5a)!important;color:#fff!important}
+.simpleMenu .menuGroup[data-area] .sideBtn:not(.active):hover,.simpleMenu .menuGroup[data-area] summary:hover{filter:brightness(1.14)}
+.simpleMenu .sideBtn.active,.simpleMenu>.sideBtn[data-page="dashboard"].active,.simpleMenu .menuGroup[data-area] .sideBtn.active{background:#ffdf00!important;color:#102f5a!important}
+.dashQuickBtn[data-dash-page="riepiloghi"]{background:#17664e!important;color:#fff;border-color:#17664e}
+.dashQuickBtn[data-dash-page="correggi"]{background:#a14c13!important;color:#fff;border-color:#a14c13}
+.dashQuickBtn[data-dash-page="stampe"]{background:#17664e!important;color:#fff;border-color:#17664e}
+.dashQuickBtn[data-dash-page="chiusura"]{background:#a12d3f!important;color:#fff;border-color:#a12d3f}
+}
 </style>
 </head>
 <body>
@@ -293,11 +309,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <aside id="sideMenu" class="sideMenu simpleMenu noPrint">
 <div class="sideTitle">PRESENZE DIPENDENTI<small>Area amministrativa</small></div>
 <button class="sideBtn active" data-page="dashboard">Situazione giornaliera<span id="dashboardBadge" class="menuBadge neutralBadge">—</span></button>
-<details class="menuGroup"><summary>Registro mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="riepiloghi">Totali per dipendente</button><button class="sideBtn" data-page="storico">Registro presenze</button><button class="sideBtn" data-page="scheda">Scheda dipendente</button><button class="sideBtn" data-page="controlli">Confronto turni e ore</button><button class="sideBtn" data-page="stampe">Stampa registro</button></div></details>
-<details class="menuGroup"><summary>Correzione timbrature<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="correggi">Correggi giornata</button><button class="sideBtn" data-page="timbrature">Inserimento manuale</button><button class="sideBtn" data-page="audit">Storico modifiche</button></div></details>
-<details class="menuGroup"><summary>Ferie, permessi e assenze<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="causali">Causali e assenze</button><button class="sideBtn" data-page="impegni">Impegni programmati</button></div></details>
-<details class="menuGroup"><summary>Chiusura mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="verifica">1. Controllo fine mese</button><button class="sideBtn" data-page="anomalie">Anomalie da verificare<span id="anomalyBadge" class="menuBadge okBadge">0</span></button><button class="sideBtn" data-page="chiusura">2. Chiudi o riapri mese</button></div></details>
-<details class="menuGroup"><summary>Gestione dipendenti<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="dipendenti">Anagrafiche e PIN</button><button class="sideBtn" type="button" id="openEmployeeShifts">Turni dipendenti</button><button class="sideBtn" data-page="ccnl">Riferimenti CCNL</button></div></details>
+<details class="menuGroup" data-area="registro"><summary>Registro mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="riepiloghi">Totali per dipendente</button><button class="sideBtn" data-page="storico">Registro presenze</button><button class="sideBtn" data-page="scheda">Scheda dipendente</button><button class="sideBtn" data-page="controlli">Confronto turni e ore</button><button class="sideBtn" data-page="stampe">Stampa registro</button></div></details>
+<details class="menuGroup" data-area="correzione"><summary>Correzione timbrature<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="correggi">Correggi giornata</button><button class="sideBtn" data-page="timbrature">Inserimento manuale</button><button class="sideBtn" data-page="audit">Storico modifiche</button></div></details>
+<details class="menuGroup" data-area="assenze"><summary>Ferie, permessi e assenze<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="causali">Causali e assenze</button><button class="sideBtn" data-page="impegni">Impegni programmati</button></div></details>
+<details class="menuGroup" data-area="chiusura"><summary>Chiusura mensile<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="verifica">1. Controllo fine mese</button><button class="sideBtn" data-page="anomalie">Anomalie da verificare<span id="anomalyBadge" class="menuBadge okBadge">0</span></button><button class="sideBtn" data-page="chiusura">2. Chiudi o riapri mese</button></div></details>
+<details class="menuGroup" data-area="dipendenti"><summary>Gestione dipendenti<span>⌄</span></summary><div class="menuGroupInner"><button class="sideBtn" data-page="dipendenti">Anagrafiche e PIN</button><button class="sideBtn" type="button" id="openEmployeeShifts">Turni dipendenti</button><button class="sideBtn" data-page="ccnl">Riferimenti CCNL</button></div></details>
 </aside>
 <main class="adminMain">
 <div class="card noPrint workBar"><div class="toolbar">
