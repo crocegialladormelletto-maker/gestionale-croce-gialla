@@ -432,7 +432,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section id="page-chiusura" class="adminPage"><div class="pageHead"><div><h2>Chiusura mese</h2><div class="muted">Backup e blocco amministrativo del periodo</div></div></div>
 <div class="card noPrint">
 <div class="toolbar"><div><h3 style="margin:0">Mese di lavoro</h3><div class="muted">La chiusura blocca inserimenti, modifiche ed eliminazioni del mese.</div></div><div><button id="closeMonthBtn" class="danger">🔒 CHIUDI MESE</button> <button id="reopenMonthBtn" class="orange hidden">🔓 RIAPRI MESE</button></div></div>
-<div id="monthMsg" class="notice">Prima della chiusura verifica che non siano presenti anomalie.</div><button id="monthRunCheck" class="secondary" type="button">✅ Esegui controllo fine mese</button>
+<div style="margin:12px 0"><label for="closureMonth">Mese da chiudere o riaprire</label><input id="closureMonth" type="month" min="2026-09"></div><div id="monthMsg" class="notice">Prima della chiusura verifica che non siano presenti anomalie.</div><button id="monthRunCheck" class="secondary" type="button">✅ Esegui controllo fine mese</button>
 </div></section>
 
 <section id="page-dipendenti" class="adminPage"><div class="pageHead"><div><h2>Dipendenti / PIN</h2><div class="muted">Gestione accessi alla postazione timbrature</div></div></div>
@@ -741,13 +741,14 @@ async function deleteAbsence(id){
  try{await api({action:'absence_delete',id});await loadData()}catch(e){alert(e.message)}
 }
 function renderMonthState(){
- monthClosed=selectedMonthClosed();const mv=$('month').value;let monthLabel=mv;if(/^\d{4}-\d{2}$/.test(mv)){const [yy,mm]=mv.split('-');monthLabel=new Date(Number(yy),Number(mm)-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});monthLabel=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1)}$('headerSelectedMonth').textContent='Mese: '+monthLabel;
+ monthClosed=selectedMonthClosed();const mv=$('month').value;$('closureMonth').value=mv;$('closeMonthBtn').textContent='🔒 CHIUDI '+formatMonthLabel(mv).toUpperCase();$('reopenMonthBtn').textContent='🔓 RIAPRI '+formatMonthLabel(mv).toUpperCase();let monthLabel=mv;if(/^\d{4}-\d{2}$/.test(mv)){const [yy,mm]=mv.split('-');monthLabel=new Date(Number(yy),Number(mm)-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});monthLabel=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1)}$('headerSelectedMonth').textContent='Mese: '+monthLabel;
  $('monthState').textContent=monthClosed?'🔒 MESE CHIUSO':'MESE APERTO';$('monthState').className='monthState '+(monthClosed?'closed':'open');$('headerMonthState').textContent=monthClosed?'🔒 MESE CHIUSO':'MESE APERTO';$('headerMonthState').className='monthState '+(monthClosed?'closed':'open');
  $('closeMonthBtn').classList.toggle('hidden',monthClosed);$('reopenMonthBtn').classList.toggle('hidden',!monthClosed);$('addHist').disabled=monthClosed;$('addAbsence').disabled=monthClosed;
  msg('monthMsg',monthClosed?'Il mese è chiuso: inserimenti, modifiche ed eliminazioni sono bloccati.':'Mese aperto. Prima della chiusura verifica eventuali anomalie.',monthClosed?'warn':'ok')
 }
 async function closeMonth(){
- const month=$('month').value;
+ const month=$('closureMonth').value;
+ if(!month||month!==$('month').value)return alert('Seleziona il mese e attendi il caricamento dei dati.');
  let check;
  try{check=await collectMonthVerification(month)}catch(e){return alert('Impossibile eseguire il controllo preliminare: '+(e.message||String(e))+'. Mese non chiuso.')}
  if(check.issues.length&&!confirm('Il controllo di fine mese ha trovato '+check.issues.length+' segnalazioni. Prima di chiudere verifica che siano giustificate. Vuoi proseguire sotto responsabilità amministrativa?'))return;
@@ -757,10 +758,10 @@ async function closeMonth(){
  try{
   const r=await api({action:'close_month',month,note:note.trim()+' · Segnalazioni controllo: '+check.issues.length});
   await loadData();
-  alert('Mese chiuso. Backup registrato con '+r.backup_rows+' movimenti; verifica il backup completo nella sezione Controllo fine mese.');
+  alert(formatMonthLabel(month)+' chiuso. Backup registrato con '+r.backup_rows+' movimenti; verifica il backup completo nella sezione Controllo fine mese.');
  }catch(e){alert('Chiusura non completata: '+(e.message||String(e)))}
 }
-async function reopenMonth(){const reason=prompt('Motivo della riapertura del mese:','');if(!reason?.trim())return;try{await api({action:'reopen_month',month:$('month').value,reason});await loadData()}catch(e){alert(e.message)}}
+async function reopenMonth(){const month=$('closureMonth').value;if(!month||month!==$('month').value)return alert('Seleziona un mese valido.');const reason=prompt('Motivo della riapertura di '+formatMonthLabel(month)+':','');if(!reason?.trim())return;try{await api({action:'reopen_month',month,reason});await loadData()}catch(e){alert(e.message)}}
 function resetConversion(){ $('convertBadge').value='';$('convertDate').value='';$('convertRole').value='';$('convertHours').value='';$('convertMsg').textContent='';$('convertMsg').className='notice hidden'; }
 function resetNewEmployee(){for(const id of ['newBadge','newFirst','newLast','newStart','newRole','newHours','newPin'])$(id).value='';$('newEmployeeMsg').textContent='';$('newEmployeeMsg').className='notice hidden';}
 async function openConversion(){
@@ -1484,7 +1485,7 @@ function initRiepilogo(){
  if([...sel.options].some(x=>x.value===current))sel.value=current;
  if(!$('riepDate').value)$('riepDate').value=riepDate(new Date());
 }
-$('correctLoad').onclick=loadCorrectionDay;$('verifyGoClose').onclick=()=>showPage('chiusura');$('monthRunCheck').onclick=()=>{showPage('verifica');runMonthVerification()};$('verifyRun').onclick=runMonthVerification;
+$('correctLoad').onclick=loadCorrectionDay;$('closureMonth').onchange=async()=>{const m=$('closureMonth').value;if(!m)return;const buttons=[$('closeMonthBtn'),$('reopenMonthBtn'),$('monthRunCheck')];buttons.forEach(b=>b.disabled=true);$('month').value=m;$('verifyMonth').value=m;const ok=await loadData();if(ok)buttons.forEach(b=>b.disabled=false);};$('verifyGoClose').onclick=async()=>{const m=$('verifyMonth').value;if(!m)return;$('month').value=m;if(await loadData())showPage('chiusura');};$('monthRunCheck').onclick=()=>{$('verifyMonth').value=$('closureMonth').value;showPage('verifica');runMonthVerification()};$('verifyRun').onclick=runMonthVerification;
 $('riepRefresh').onclick=renderRiepilogo;
 $('riepEmp').onchange=renderRiepilogo;
 $('riepDate').onchange=renderRiepilogo;
