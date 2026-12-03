@@ -438,7 +438,7 @@ body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!import
 </section>
 
 <section id="page-banca" class="adminPage"><div class="pageHead"><div><h2>Banca ore</h2><div class="muted">Saldo da cedolino, accantonamenti autorizzati e utilizzi</div></div></div>
-<div class="card"><label for="bankEmp">Dipendente</label><select id="bankEmp"></select><div id="bankBalance" class="notice">Seleziona il dipendente.</div><div class="grid"><div><label for="bankDate">Data movimento</label><input id="bankDate" type="date"></div><div><label for="bankType">Operazione</label><select id="bankType"><option value="SALDO_INIZIALE">Saldo iniziale da cedolino</option><option value="ACCANTONAMENTO">Accantona ore autorizzate</option><option value="UTILIZZO">Utilizza banca ore</option><option value="FERIE">Ferie a ore</option><option value="PERMESSO">Permesso retribuito a ore</option><option value="PERMESSO NON RETRIBUITO">Permesso non retribuito a ore</option></select></div><div><label>Durata (ore e minuti)</label><div style="display:flex;gap:8px"><input id="bankHours" type="number" min="0" max="1000" step="1" placeholder="Ore"><input id="bankMinutes" type="number" min="0" max="59" step="1" placeholder="Minuti"></div></div></div>
+<div class="card"><label for="bankEmp">Dipendente</label><select id="bankEmp"></select><div id="bankBalance" class="notice">Seleziona il dipendente.</div><div class="grid"><div><label for="bankDate">Data movimento</label><input id="bankDate" type="date"></div><div><label for="bankType">Operazione</label><select id="bankType"><option value="SALDO_INIZIALE">Saldo iniziale da cedolino</option><option value="ACCANTONAMENTO">Accantona ore autorizzate</option><option value="UTILIZZO">Utilizza banca ore</option><option value="FERIE">Ferie a ore</option><option value="PERMESSO">Permesso retribuito a ore</option><option value="PERMESSO NON RETRIBUITO">Permesso non retribuito a ore</option></select></div><div><label for="bankFormat">Formato durata</label><select id="bankFormat"><option value="decimal">Ore decimali da cedolino (es. 46,63)</option><option value="hm">Ore e minuti (es. 1:04)</option></select><div id="bankDecimalBox" style="margin-top:8px"><label for="bankDecimal">Ore decimali</label><input id="bankDecimal" type="text" inputmode="decimal" placeholder="Es. 46,63"></div><div id="bankHMBox" class="hidden" style="margin-top:8px"><div style="display:flex;gap:8px"><div><label for="bankHours">Ore</label><input id="bankHours" type="number" min="0" max="1000" step="1" placeholder="Ore"></div><div><label for="bankMinutes">Minuti (0–59)</label><input id="bankMinutes" type="number" min="0" max="59" step="1" placeholder="Minuti"></div></div></div><div id="bankConversion" class="muted" aria-live="polite" style="margin-top:8px"></div></div></div>
 <label for="bankNote">Motivazione / riferimento cedolino (obbligatorio)</label><input id="bankNote" maxlength="400"><button id="bankSave" type="button" class="green" style="margin-top:12px">Registra movimento</button><div id="bankMsg" class="notice">Nessun accredito automatico. Il saldo iniziale si inserisce una sola volta, prima degli altri movimenti, in un mese aperto. Per coprire una giornata utilizza le ore effettivamente mancanti.</div></div>
 <div class="card"><h3>Storico banca ore</h3><div id="bankHistory"></div></div></section>
 <section id="page-causali" class="adminPage"><div class="pageHead"><div><h2>Causali / Assenze</h2><div class="muted">Riposi, permessi, malattia, ferie e altre causali giornaliere</div></div></div>
@@ -771,16 +771,44 @@ async function loadBank(){
  $('bankSave').disabled=false;
  }catch(e){$('bankBalance').textContent=e.message}
 }
+function bankDuration(){
+ if($('bankFormat').value==='decimal'){
+ const raw=$('bankDecimal').value.trim();
+ if(!/^\d{1,4}(?:[.,]\d{1,6})?$/.test(raw))throw Error('Inserisci le ore decimali del cedolino, es. 46,63.');
+ const parts=raw.replace(',','.').split('.'),scale=10**(parts[1]||'').length;
+ const numerator=Number(parts[0])*scale+Number(parts[1]||0);
+ const minutes=Math.floor((numerator*60+scale/2)/scale);
+ if(minutes<=0||minutes>60000)throw Error('Durata fuori limite (da 1 minuto a 1000 ore).');
+ return minutes;
+ }
+ const hh=Number($('bankHours').value||0),mm=Number($('bankMinutes').value||0),minutes=hh*60+mm;
+ if(!Number.isInteger(hh)||hh<0||!Number.isInteger(mm)||mm<0||mm>59||minutes<=0||minutes>60000)throw Error('Inserisci ore intere e minuti da 0 a 59.');
+ return minutes;
+}
+function updateBankConversion(){
+ const decimal=$('bankFormat').value==='decimal';
+ $('bankDecimalBox').classList.toggle('hidden',!decimal);$('bankHMBox').classList.toggle('hidden',decimal);
+ try{const minutes=bankDuration();$('bankConversion').textContent='Durata da registrare: '+fmtMin(minutes)+(decimal?' (arrotondata al minuto)':'');}
+ catch(e){$('bankConversion').textContent=decimal?'Es. 46,63 ore decimali = 46:38.':'Es. 1 ora e 4 minuti = 1:04.';}
+}
+function resetBankDuration(){
+ $('bankDecimal').value='';$('bankHours').value='';$('bankMinutes').value='';updateBankConversion();
+}
 async function saveBank(){
- const badge=$('bankEmp').value,giorno=$('bankDate').value,tipo=$('bankType').value,hh=Number($('bankHours').value||0),mm=Number($('bankMinutes').value||0),minuti=hh*60+mm,nota=$('bankNote').value.trim();
- if(!badge||!giorno||!Number.isInteger(hh)||hh<0||!Number.isInteger(mm)||mm<0||mm>59||minuti<=0||!nota)return msg('bankMsg','Compila data, durata e motivazione.','err');
+ const badge=$('bankEmp').value,giorno=$('bankDate').value,tipo=$('bankType').value,nota=$('bankNote').value.trim();
+ if(!badge||!giorno||!nota)return msg('bankMsg','Compila dipendente, data e motivazione.','err');
+ let minuti;try{minuti=bankDuration();}catch(e){return msg('bankMsg',e.message,'err');}
  if(!confirm('Confermi '+tipo+' di '+fmtMin(minuti)+' per '+person(badge)+' il '+giorno+'?'))return;
  $('bankSave').disabled=true;
  try{if(['FERIE','PERMESSO','PERMESSO NON RETRIBUITO'].includes(tipo)){if(minuti>1440)throw Error('Massimo 24 ore');await api({action:'absence_add',badge,causale:tipo,data_dal:giorno,data_al:giorno,ore:minuti/60,nota})}else await api({action:'bank_add',badge,giorno,tipo,minuti,nota});
- $('bankHours').value='';$('bankMinutes').value='';$('bankNote').value='';msg('bankMsg','Movimento registrato.','ok');await loadData();await loadBank();
+ resetBankDuration();$('bankNote').value='';msg('bankMsg','Movimento registrato.','ok');await loadData();await loadBank();
  }catch(e){msg('bankMsg',e.message,'err');$('bankSave').disabled=false}
 }
-$('bankEmp').onchange=loadBank;$('bankSave').onclick=saveBank;$('bankDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+$('bankEmp').onchange=loadBank;$('bankSave').onclick=saveBank;
+$('bankFormat').onchange=resetBankDuration;
+$('bankType').onchange=()=>{$('bankFormat').value=$('bankType').value==='SALDO_INIZIALE'?'decimal':'hm';resetBankDuration();};
+for(const id of ['bankDecimal','bankHours','bankMinutes'])$(id).addEventListener('input',updateBankConversion);
+updateBankConversion();$('bankDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 async function addAbsence(){
  try{
   if(monthClosed)throw new Error('Il mese selezionato è chiuso.');
