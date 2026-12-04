@@ -23,14 +23,14 @@ async function ndReportGenerate(kind){
   const all=[];
   for(let off=0;off<10000;off+=1000){
    const r=await sb.from('note_di_debito')
-    .select('id,numero,anno,progressivo,data_documento,data_servizio,totale,stato,data_pagamento,modalita_pagamento,intestatario')
+    .select('id,numero,anno,progressivo,data_documento,totale,stato,data_pagamento,modalita_pagamento,intestatario')
     .order('data_documento',{ascending:false}).range(off,off+999);
    if(r.error)throw r.error;
    all.push(...(r.data||[]));
    if((r.data||[]).length<1000)break;
   }
   const issued=all.filter(n=>n.stato==='EMESSA');
-  const competence=n=>n.data_servizio||n.data_documento;
+  const competence=n=>n.data_documento;
   const issuedMonth=issued.filter(n=>competence(n)>=ym+'-01'&&competence(n)<next);
   const paidToDate=issuedMonth.filter(n=>n.data_pagamento&&n.data_pagamento<=through);
   const paidAfter=paidToDate.filter(n=>n.data_pagamento>=next);
@@ -74,7 +74,7 @@ async function ndReportGenerate(kind){
   const logo=typeof NOTE_LOGO==='string'?NOTE_LOGO:'';
   const rows=(items,render)=>items.map(render).join('');
   const cards=[
-   ['Note di competenza',issuedMonth.length.toLocaleString('it-IT')],
+   ['Note emesse',issuedMonth.length.toLocaleString('it-IT')],
    ['Totale emesso',ndReportEuro(totalIssued)],
    ['Incassato ad oggi',ndReportEuro(sum(paidToDate))],
    ['Residuo ad oggi',ndReportEuro(dueForIssueMonth)]
@@ -111,13 +111,13 @@ async function ndReportGenerate(kind){
    '<div class="sheet"><div class="stripe"></div><header><img class="logo" src="'+logo+'" alt="Logo Croce Gialla Emergenza ODV"><h1>REPORT MENSILE NOTE DI DEBITO</h1><div class="rule"></div>',
    '<p class="sub">Croce Gialla Emergenza ODV · Dormelletto (NO)</p><div class="month">'+ndReportEsc(monthLabel)+'</div></header>',
    '<section class="cards">'+cards+'</section>',
-   '<section class="panel"><h2>Quadratura delle note di competenza del mese</h2><div class="panel-body"><table><tbody><tr><td>Totale emesso</td><td class="right">'+ndReportEuro(totalIssued)+'</td></tr><tr><td>Incassate prima del mese</td><td class="right">'+ndReportEuro(sum(paidBefore))+'</td></tr><tr><td>Incassate nel mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><td>Incassate nei mesi successivi</td><td class="right">'+ndReportEuro(sum(paidAfter))+'</td></tr><tr><th>Totale incassato ad oggi</th><th class="right">'+ndReportEuro(sum(paidToDate))+'</th></tr><tr><th>Residuo al '+ndReportDate(through)+'</th><th class="right">'+ndReportEuro(dueForIssueMonth)+'</th></tr></tbody></table></div></section>',
-   '<section class="panel"><h2>Incassi registrati nel mese selezionato</h2><div class="panel-body"><table><tbody><tr><td>Note di competenza del mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><td>Note di competenza di altri mesi</td><td class="right">'+ndReportEuro(sum(otherPaid))+'</td></tr><tr><th>Totale incassi note di debito</th><th class="right">'+ndReportEuro(totalReceived)+'</th></tr><tr><td>Incassi servizi con fattura Aruba emessa (Registro Incassi)</td><td class="right">'+ndReportEuro(arubaTotal)+'</td></tr></tbody></table><p class="muted">Le fatture Aruba sono esposte separatamente; non concorrono alla quadratura delle note di debito.</p></div></section>',
+   '<section class="panel"><h2>Quadratura delle note emesse nel mese</h2><div class="panel-body"><table><tbody><tr><td>Totale emesso</td><td class="right">'+ndReportEuro(totalIssued)+'</td></tr><tr><td>Incassate prima del mese</td><td class="right">'+ndReportEuro(sum(paidBefore))+'</td></tr><tr><td>Incassate nel mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><td>Incassate nei mesi successivi</td><td class="right">'+ndReportEuro(sum(paidAfter))+'</td></tr><tr><th>Totale incassato ad oggi</th><th class="right">'+ndReportEuro(sum(paidToDate))+'</th></tr><tr><th>Residuo al '+ndReportDate(through)+'</th><th class="right">'+ndReportEuro(dueForIssueMonth)+'</th></tr></tbody></table></div></section>',
+   '<section class="panel"><h2>Incassi registrati nel mese selezionato</h2><div class="panel-body"><table><tbody><tr><td>Note emesse nel mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><td>Note emesse in altri mesi</td><td class="right">'+ndReportEuro(sum(otherPaid))+'</td></tr><tr><th>Totale incassi note di debito</th><th class="right">'+ndReportEuro(totalReceived)+'</th></tr><tr><td>Incassi servizi con fattura Aruba emessa (Registro Incassi)</td><td class="right">'+ndReportEuro(arubaTotal)+'</td></tr></tbody></table><p class="muted">Le fatture Aruba sono esposte separatamente; non concorrono alla quadratura delle note di debito.</p></div></section>',
    '<section class="panel"><h2>Incassi note di debito del mese, per modalità</h2><div class="panel-body">'+paymentBars+'</div></section>',
-   '<section class="panel"><h2>Anzianità delle note di competenza del mese non incassate · situazione al '+ndReportDate(through)+'</h2><div class="panel-body"><table><thead><tr><th>Fascia</th><th class="right">Note</th><th class="right">Totale</th></tr></thead><tbody>'+agedRows+'</tbody></table><p class="muted">'+ndReportEsc(agingText)+'</p></div></section>',
-   '<p class="muted">Competenza attribuita alla data del servizio registrata nella nota (in assenza, data del documento). Il saldo include tutti i pagamenti fino alla data di stampa. Il riquadro incassi del mese segue invece la data effettiva del pagamento. Le note cumulative sono attribuite alla data servizio riportata sulla nota, senza ripartizione tra mesi. Sono escluse le bozze; gli incassi Aruba sono separati.</p>',
+   '<section class="panel"><h2>Anzianità delle note emesse nel mese non incassate · situazione al '+ndReportDate(through)+'</h2><div class="panel-body"><table><thead><tr><th>Fascia</th><th class="right">Note</th><th class="right">Totale</th></tr></thead><tbody>'+agedRows+'</tbody></table><p class="muted">'+ndReportEsc(agingText)+'</p></div></section>',
+   '<p class="muted">Il mese di riferimento è determinato dalla data del documento della nota di debito emessa, indipendentemente dalla data del servizio. Il saldo include i pagamenti fino alla data di stampa, anche se ricevuti in mesi successivi. Il riquadro incassi del mese segue invece la data effettiva del pagamento. Sono escluse le bozze; gli incassi Aruba sono separati.</p>',
    '<footer class="footer">Croce Gialla Emergenza ODV · Report economico mensile · '+(admin?'Uso amministrativo riservato':'Riepilogo aggregato senza dati personali')+'</footer></div>',
-   admin?'<div class="sheet second details"><div class="stripe"></div><h2>Dettaglio amministrativo · '+ndReportEsc(monthLabel)+'</h2><p class="private">DOCUMENTO RISERVATO · NON DISTRIBUIRE AL PERSONALE</p><p>Note di competenza del periodo: '+issuedMonth.length+' · Totale '+ndReportEuro(totalIssued)+' · Residuo al '+ndReportDate(through)+' '+ndReportEuro(dueForIssueMonth)+'</p><table><thead><tr><th>Nota</th><th>Data servizio</th><th>Intestatario</th><th class="right">Totale</th><th>Pagamento</th><th>Pagata il</th><th class="right">Residuo</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="7">Nessuna nota emessa nel mese.</td></tr>')+'</tbody></table><p class="muted">Il residuo considera soltanto il pagamento integrale registrato nella Nota di Debito. Non rappresenta eventuali acconti registrati in sistemi esterni.</p><footer class="footer">Croce Gialla Emergenza ODV · Uso amministrativo · Generato il '+new Date().toLocaleString('it-IT')+'</footer></div>':'',
+   admin?'<div class="sheet second details"><div class="stripe"></div><h2>Dettaglio amministrativo · '+ndReportEsc(monthLabel)+'</h2><p class="private">DOCUMENTO RISERVATO · NON DISTRIBUIRE AL PERSONALE</p><p>Note emesse nel periodo: '+issuedMonth.length+' · Totale '+ndReportEuro(totalIssued)+' · Residuo al '+ndReportDate(through)+' '+ndReportEuro(dueForIssueMonth)+'</p><table><thead><tr><th>Nota</th><th>Data emissione</th><th>Intestatario</th><th class="right">Totale</th><th>Pagamento</th><th>Pagata il</th><th class="right">Residuo</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="7">Nessuna nota emessa nel mese.</td></tr>')+'</tbody></table><p class="muted">Il residuo considera soltanto il pagamento integrale registrato nella Nota di Debito. Non rappresenta eventuali acconti registrati in sistemi esterni.</p><footer class="footer">Croce Gialla Emergenza ODV · Uso amministrativo · Generato il '+new Date().toLocaleString('it-IT')+'</footer></div>':'',
    '</body></html>'
   ].join('');
   popup.document.open();popup.document.write(html);popup.document.close();popup.focus();
