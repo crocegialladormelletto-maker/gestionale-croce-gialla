@@ -282,6 +282,7 @@ body.printingRegister .adminShell{display:block!important}body.printingRegister 
 body.printingRegister .monthlyClean th:nth-child(1){width:8%}body.printingRegister .monthlyClean th:nth-child(2),body.printingRegister .monthlyClean th:nth-child(3){width:10%}body.printingRegister .monthlyClean th:nth-child(4){width:19%}body.printingRegister .monthlyClean th:nth-child(5),body.printingRegister .monthlyClean th:nth-child(6),body.printingRegister .monthlyClean th:nth-child(7){width:10%}body.printingRegister .monthlyClean th:nth-child(8){width:23%}
 body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!important}body.printingRegister .registerPrintEnd{break-before:auto!important;break-inside:avoid}
 }
+.todayTotal{margin-top:7px;padding:7px 9px;background:#edf5ee;border:1px solid #c8dfcc;border-radius:6px;color:#175b37;font-weight:700;line-height:1.5}.todayStatus{white-space:normal;text-align:center}
 </style>
 </head>
 <body>
@@ -719,10 +720,17 @@ function renderTodayBanner(){
  const rows=badges.map(b=>{
   const xs=todayEvents.filter(e=>e.badge===b);
   const ps=todayPauses.filter(e=>e.badge===b);
-  const a=todayAbs.find(x=>x.badge===b);
+  const dayAbs=todayAbs.filter(x=>x.badge===b);
   const parts=[...xs.map(e=>({at:e.evento_at,html:'<b>'+esc(e.tipo==='ENTRATA'?'Entrata':(nightExit(e)?'Uscita · SMONTO NOTTE':'Uscita'))+'</b> '+esc(time(e.evento_at))})),
    ...ps.map(e=>({at:e.evento_at,html:'<b>'+esc(e.tipo==='INIZIO_PAUSA'?'☕ Inizio pausa':'▶ Fine pausa')+'</b> '+esc(time(e.evento_at))}))].sort((a,b)=>new Date(a.at)-new Date(b.at)).map(e=>e.html);
-  if(a)parts.push('<b>Causale:</b> '+esc(absenceLabel(a.causale))+(a.ore!=null?' · '+esc(a.ore)+' h':'')+(a.nota?' · '+esc(a.nota):''));
+  const grouped=new Map();
+  for(const a of dayAbs){const g=grouped.get(a.causale)||{minutes:0,unknown:false,notes:[]};if(a.ore==null)g.unknown=true;else g.minutes+=Math.round(Number(a.ore)*60);if(a.nota)g.notes.push(a.nota);grouped.set(a.causale,g)}
+  for(const [cause,g] of grouped){parts.push('<b>'+esc(absenceLabel(cause))+':</b> '+(g.minutes?fmtMin(g.minutes):'')+(g.unknown?' · durata non indicata':'')+(g.notes.length?' · '+esc([...new Set(g.notes)].join('; ')):''))}
+  let worked=0,entry=null,incomplete=false;
+  for(const e of xs){if(e.tipo==='ENTRATA'){if(entry)incomplete=true;entry=e}else if(e.tipo==='USCITA'){if(entry){worked+=Math.max(0,(new Date(e.evento_at)-new Date(entry.evento_at))/60000);entry=null}else incomplete=true}}
+  if(entry)incomplete=true;
+  const bank=grouped.get('BANCA ORE')?.minutes||0;
+  if(xs.length||dayAbs.length){const summary=['Ore timbrate: '+fmtMin(worked)];if(bank){summary.push('Banca ore: '+fmtMin(bank));if(!incomplete)summary.push('Totale timbrate + banca ore: '+fmtMin(Math.round(worked)+bank));}if(incomplete)summary.push('Timbrature da verificare');parts.push('<div class="todayTotal">'+esc(summary.join(' · '))+'</div>');}
   let status='USCITO',cls='out';
   const working=inNow.some(p=>p.badge===b);
   // Considera aperta solo una pausa successiva all'ultima entrata del turno,
@@ -732,7 +740,7 @@ function renderTodayBanner(){
   const paused=working&&lastShift?.tipo==='ENTRATA'&&lastPause?.tipo==='INIZIO_PAUSA'&&new Date(lastPause.evento_at)>new Date(lastShift.evento_at);
   if(paused){status='☕ PAUSA IN CORSO dalle '+time(lastPause.evento_at);cls='abs'}
   else if(working){status='IN SERVIZIO';cls='in'}
-  else if(a&&!xs.length){status=absenceLabel(a.causale);cls='abs'}
+  else if(dayAbs.length&&!xs.length){status=[...grouped.keys()].map(absenceLabel).join(' / ');cls='abs'}
   return '<div class="todayRow"><div class="todayName">'+esc(person(b))+'</div><div class="todayTimes">'+(parts.join(' · ')||'Nessuna timbratura')+'</div><div class="todayStatus '+cls+'">'+esc(status)+'</div></div>'
  });
  const label=new Date(today+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
