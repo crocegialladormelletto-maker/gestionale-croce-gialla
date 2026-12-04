@@ -30,11 +30,21 @@ async function ndReportGenerate(kind){
   }
   const issued=all.filter(n=>n.stato==='EMESSA');
   const issuedMonth=issued.filter(n=>n.data_documento>=ym+'-01'&&n.data_documento<next);
-  const paidMonth=issued.filter(n=>n.data_pagamento>=ym+'-01'&&n.data_pagamento<next);
+  const paidMonth=issued.filter(n=>n.data_pagamento>=ym+'-01'&&n.data_pagamento<=through);
+  const paidIssuedMonth=issuedMonth.filter(n=>n.data_pagamento>=ym+'-01'&&n.data_pagamento<=through);
+  const paidBefore=issuedMonth.filter(n=>n.data_pagamento&&n.data_pagamento<ym+'-01');
+  const otherPaid=paidMonth.filter(n=>!issuedMonth.includes(n));
+  let arubaTotal=0;
+  for(let off=0;;off+=500){
+   const p=await sb.from('pagamenti_servizi').select('importo,servizi_giornalieri!inner(fattura_aruba_emessa)').eq('stato','REGISTRATO').eq('servizi_giornalieri.fattura_aruba_emessa',true).gte('data_pagamento',ym+'-01').lte('data_pagamento',through).order('id').range(off,off+499);
+   if(p.error)throw p.error;
+   arubaTotal+=(p.data||[]).reduce((a,x)=>a+Number(x.importo||0),0);
+   if((p.data||[]).length<500)break;
+  }
   const isPaidAtCutoff=n=>!!n.data_pagamento&&n.data_pagamento<=through;
   const issuedToCutoff=issued.filter(n=>n.data_documento&&n.data_documento<=through);
   const unpaidIssuedMonth=issuedMonth.filter(n=>!isPaidAtCutoff(n));
-  const unpaidAll=issuedToCutoff.filter(n=>!isPaidAtCutoff(n));
+  const unpaidAll=unpaidIssuedMonth;
   const sum=arr=>arr.reduce((v,n)=>v+Number(n.totale||0),0);
   const totalIssued=sum(issuedMonth),totalReceived=sum(paidMonth),dueForIssueMonth=sum(unpaidIssuedMonth),duePortfolio=sum(unpaidAll);
   const modeName=v=>{
@@ -62,7 +72,7 @@ async function ndReportGenerate(kind){
   const cards=[
    ['Note emesse',issuedMonth.length.toLocaleString('it-IT')],
    ['Totale emesso',ndReportEuro(totalIssued)],
-   ['Incassi nel mese',ndReportEuro(totalReceived)],
+   ['Incassi note emesse nel mese',ndReportEuro(sum(paidIssuedMonth))],
    ['Da incassare sulle note del mese',ndReportEuro(dueForIssueMonth)]
   ].map(c=>'<div class="stat"><small>'+ndReportEsc(c[0])+'</small><b>'+ndReportEsc(c[1])+'</b></div>').join('');
   const paymentBars=rows(paymentsByMode,x=>{
@@ -71,7 +81,7 @@ async function ndReportGenerate(kind){
   });
   const agedRows=rows(ages,x=>'<tr><td>'+ndReportEsc(x.label)+'</td><td class="right">'+x.count+'</td><td class="right">'+ndReportEuro(x.total)+'</td></tr>');
   const detailRows=rows(issuedMonth.slice().sort((a,b)=>String(a.numero||'').localeCompare(String(b.numero||''),'it')),n=>
-   '<tr><td>'+ndReportEsc(n.numero||'—')+'</td><td>'+ndReportDate(n.data_documento)+'</td><td>'+ndReportEsc(n.intestatario||'—')+'</td><td class="right">'+ndReportEuro(n.totale)+'</td><td>'+ndReportEsc(modeName(n.modalita_pagamento))+'</td><td>'+ndReportDate(n.data_pagamento)+'</td><td class="right">'+ndReportEuro(isPaidAtCutoff(n)?0:n.totale)+'</td></tr>');
+   '<tr><td>'+ndReportEsc(n.numero||'—')+'</td><td>'+ndReportDate(n.data_documento)+'</td><td>'+ndReportEsc(n.intestatario||'—')+'</td><td class="right">'+ndReportEuro(n.totale)+'</td><td>'+ndReportEsc(isPaidAtCutoff(n)?modeName(n.modalita_pagamento):'—')+'</td><td>'+ndReportDate(isPaidAtCutoff(n)?n.data_pagamento:null)+'</td><td class="right">'+ndReportEuro(isPaidAtCutoff(n)?0:n.totale)+'</td></tr>');
   const brandStyle=[
    '@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{margin:0;background:#e8eef6;color:#12375d;font-family:Arial,Helvetica,sans-serif}',
    '.toolbar{background:#fff;padding:12px;text-align:center;border-bottom:1px solid #ccd5df}.toolbar button{padding:11px 18px;background:#12375d;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}',
@@ -97,11 +107,11 @@ async function ndReportGenerate(kind){
    '<div class="sheet"><div class="stripe"></div><header><img class="logo" src="'+logo+'" alt="Logo Croce Gialla Emergenza ODV"><h1>REPORT MENSILE NOTE DI DEBITO</h1><div class="rule"></div>',
    '<p class="sub">Croce Gialla Emergenza ODV · Dormelletto (NO)</p><div class="month">'+ndReportEsc(monthLabel)+'</div></header>',
    '<section class="cards">'+cards+'</section>',
-   '<section class="summary"><div class="summary-box"><small>Residuo delle note emesse nel mese, al '+ndReportDate(through)+'</small><b>'+ndReportEuro(dueForIssueMonth)+'</b></div>',
-   '<div class="summary-box"><small>Totale note ancora non pagate, fino al '+ndReportDate(through)+'</small><b>'+ndReportEuro(duePortfolio)+'</b></div></section>',
-   '<section class="panel"><h2>Incassi effettivi del mese, per modalità</h2><div class="panel-body">'+paymentBars+'</div></section>',
-   '<section class="panel"><h2>Anzianità delle note non incassate · situazione al '+ndReportDate(through)+'</h2><div class="panel-body"><table><thead><tr><th>Fascia</th><th class="right">Note</th><th class="right">Totale</th></tr></thead><tbody>'+agedRows+'</tbody></table><p class="muted">'+ndReportEsc(agingText)+'</p></div></section>',
-   '<p class="muted">Le note emesse sono attribuite al mese del documento; gli incassi al mese del pagamento. Un bonifico ricevuto nel mese può riferirsi a una nota precedente. Sono escluse le bozze e le fatture Aruba.</p>',
+   '<section class="panel"><h2>Quadratura delle sole note emesse nel mese</h2><div class="panel-body"><table><tbody><tr><td>Totale emesso</td><td class="right">'+ndReportEuro(totalIssued)+'</td></tr><tr><td>Incassate prima del mese (solo note emesse nel mese)</td><td class="right">'+ndReportEuro(sum(paidBefore))+'</td></tr><tr><td>Incassate nel mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><th>Residuo al '+ndReportDate(through)+'</th><th class="right">'+ndReportEuro(dueForIssueMonth)+'</th></tr></tbody></table></div></section>',
+   '<section class="panel"><h2>Incassi registrati nel mese selezionato</h2><div class="panel-body"><table><tbody><tr><td>Note emesse nel mese</td><td class="right">'+ndReportEuro(sum(paidIssuedMonth))+'</td></tr><tr><td>Note emesse in altri mesi</td><td class="right">'+ndReportEuro(sum(otherPaid))+'</td></tr><tr><th>Totale incassi note di debito</th><th class="right">'+ndReportEuro(totalReceived)+'</th></tr><tr><td>Incassi servizi con fattura Aruba emessa (Registro Incassi)</td><td class="right">'+ndReportEuro(arubaTotal)+'</td></tr></tbody></table><p class="muted">Le fatture Aruba sono esposte separatamente; non concorrono alla quadratura delle note di debito.</p></div></section>',
+   '<section class="panel"><h2>Incassi note di debito del mese, per modalità</h2><div class="panel-body">'+paymentBars+'</div></section>',
+   '<section class="panel"><h2>Anzianità delle sole note emesse nel mese e non incassate · situazione al '+ndReportDate(through)+'</h2><div class="panel-body"><table><thead><tr><th>Fascia</th><th class="right">Note</th><th class="right">Totale</th></tr></thead><tbody>'+agedRows+'</tbody></table><p class="muted">'+ndReportEsc(agingText)+'</p></div></section>',
+   '<p class="muted">Le note emesse sono attribuite al mese del documento; gli incassi al mese del pagamento. Un bonifico ricevuto nel mese può riferirsi a una nota precedente. Sono escluse le bozze; gli incassi Aruba sono riportati separatamente. Non sono inclusi pagamenti successivi alla data di riferimento.</p>',
    '<footer class="footer">Croce Gialla Emergenza ODV · Report economico mensile · '+(admin?'Uso amministrativo riservato':'Riepilogo aggregato senza dati personali')+'</footer></div>',
    admin?'<div class="sheet second details"><div class="stripe"></div><h2>Dettaglio amministrativo · '+ndReportEsc(monthLabel)+'</h2><p class="private">DOCUMENTO RISERVATO · NON DISTRIBUIRE AL PERSONALE</p><p>Note emesse nel periodo: '+issuedMonth.length+' · Totale '+ndReportEuro(totalIssued)+' · Residuo al '+ndReportDate(through)+' '+ndReportEuro(dueForIssueMonth)+'</p><table><thead><tr><th>Nota</th><th>Data</th><th>Intestatario</th><th class="right">Totale</th><th>Pagamento</th><th>Pagata il</th><th class="right">Residuo</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="7">Nessuna nota emessa nel mese.</td></tr>')+'</tbody></table><p class="muted">Il residuo considera soltanto il pagamento integrale registrato nella Nota di Debito. Non rappresenta eventuali acconti registrati in sistemi esterni.</p><footer class="footer">Croce Gialla Emergenza ODV · Uso amministrativo · Generato il '+new Date().toLocaleString('it-IT')+'</footer></div>':'',
    '</body></html>'
