@@ -928,7 +928,7 @@ function ccnlPremiumReport(badge,month){
  const byDay={};let warning=false;
  for(const [a,b] of chunks){
   for(let t=a;t<b;t+=60000){
-   const loc=local(t),date=loc.slice(0,10),hour=Number(loc.slice(11,13)),w=week(date),used=running[w]||0,night=hour>=22||hour<6,fest=festive(date),limit=mart?2280:1800;
+   const loc=local(t),date=loc.slice(0,10),hour=Number(loc.slice(11,13)),w=week(date),used=running[w]||0,night=hour>=22||hour<6,fest=festive(date),limit=brug?1800:2280;
    const kind=used<limit?'ordinary':used<2280?'supplementary':'overtime';running[w]=used+1;
    if(date.slice(0,7)!==month)continue;
    const key=kind==='ordinary'?(fest?(night?'ordFestNight':'ordFest'):(night?'ordNight':'ordinary')):(fest&&night?'extra50':(fest||night?'extra30':kind==='supplementary'?'sup25':'extra20'));
@@ -1398,15 +1398,17 @@ async function renderWeeklyHome(){
    weekly.push({badge,name:p.nome_completo||person(badge),target,gross:Math.round(gross),breaks:Math.round(breaks),net:Math.round(gross-breaks),justified:Math.round(justified),types,openShift,openPause});
   }
   const fmtSigned=m=>(m>0?'+':m<0?'−':'')+fmtMin(Math.abs(m));
-  $('weekTable').innerHTML='<table><thead><tr><th>Dipendente</th><th>Contratto</th><th>Ore timbrate</th><th>Pause</th><th>Netto indicativo</th><th>Assenze registrate</th><th>Differenza*</th><th>Stato</th></tr></thead><tbody>'+
+  $('weekTable').innerHTML='<table><thead><tr><th>Dipendente</th><th>Contratto</th><th>Ore timbrate</th><th>Pause</th><th>Netto indicativo</th><th>Ordinarie*</th><th>Supplementari*</th><th>Straordinarie*</th><th>Assenze registrate</th><th>Differenza*</th><th>Stato</th></tr></thead><tbody>'+
   weekly.map(w=>{
    const invalid=w.net<0||w.openShift||w.openPause;
    const delta=w.target==null?null:w.net+w.justified-w.target;
+   const worked=Math.max(0,w.net), ordinary=Math.min(worked,w.target??0), supplementary=Math.max(0,Math.min(worked,2280)-(w.target??2280)), overtime=Math.max(0,worked-2280);
+   const showHours=m=>invalid||w.target==null?'—':fmtMin(m);
    const status=invalid?'Da verificare':!completed?'Settimana in corso':w.justified&&w.types.length?'Assenze da validare':'Da verificare con turni';
    const clazz=invalid?'warn':!completed?'wait':'';
-   return '<tr><td><b>'+esc(w.name)+'</b></td><td>'+ (w.target==null?'Da impostare':fmtMin(w.target)) +'</td><td>'+fmtMin(w.gross)+'</td><td>'+fmtMin(w.breaks)+'</td><td><b>'+fmtMin(Math.max(0,w.net))+'</b></td><td>'+fmtMin(w.justified)+(w.types.length?'<small style="display:block">'+esc(w.types.join(', '))+'</small>':'')+'</td><td>'+(!completed||invalid||delta==null?'—':fmtSigned(delta))+'</td><td><span class="wkStatus '+clazz+'">'+esc(status)+'</span></td></tr>';
+   return '<tr><td><b>'+esc(w.name)+'</b></td><td>'+ (w.target==null?'Da impostare':fmtMin(w.target)) +'</td><td>'+fmtMin(w.gross)+'</td><td>'+fmtMin(w.breaks)+'</td><td><b>'+fmtMin(Math.max(0,w.net))+'</b></td><td>'+showHours(ordinary)+'</td><td>'+showHours(supplementary)+'</td><td>'+showHours(overtime)+'</td><td>'+fmtMin(w.justified)+(w.types.length?'<small style="display:block">'+esc(w.types.join(', '))+'</small>':'')+'</td><td>'+(!completed||invalid||delta==null?'—':fmtSigned(delta))+'</td><td><span class="wkStatus '+clazz+'">'+esc(status)+'</span></td></tr>';
   }).join('')+'</tbody></table>';
-  $('weekMessage').textContent=(completed?'Settimana conclusa':'Settimana non ancora conclusa')+' · '+(weekly.length)+' dipendenti · aggiornamento su dati salvati.';
+  $('weekMessage').textContent=(completed?'Settimana conclusa':'Settimana non ancora conclusa')+' · '+(weekly.length)+' dipendenti · *Classificazione indicativa sulle ore nette timbrate: assenze, flessibilità, pause e autorizzazioni da verificare prima delle paghe.';
  }catch(e){if(seq!==weekSequence)return;$('weekMessage').textContent='Riepilogo non disponibile: '+(e.message||String(e));$('weekTable').innerHTML=''}
 }
 $('weekPrev').onclick=()=>{if(!weekStartDate)weekStartDate=weeklyMonday(new Date());weekStartDate.setDate(weekStartDate.getDate()-7);renderWeeklyHome()};
