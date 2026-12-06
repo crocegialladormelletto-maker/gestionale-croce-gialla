@@ -5832,9 +5832,12 @@ async function correctClosedSheetAccounting(){
  if(mode===null)return;
  const paymentMode=mode.trim().toUpperCase();
  if(!['POS','CONTANTI','BONIFICO','BONIFICO DIFFERITO','ALTRO'].includes(paymentMode))return msg('fvDetailMsg','Metodo pagamento non riconosciuto.','warn');
- const day=paymentMode==='BONIFICO DIFFERITO'?'':prompt('Data effettiva pagamento (AAAA-MM-GG):',f.data_pagamento||'');
+ const rawDay=paymentMode==='BONIFICO DIFFERITO'?'':prompt('Data effettiva pagamento (GG/MM/AAAA):',f.data_pagamento?String(f.data_pagamento).slice(0,10).split('-').reverse().join('/'):new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+ const italianDay=rawDay===null?null:rawDay.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ const day=italianDay?italianDay[3]+'-'+italianDay[2]+'-'+italianDay[1]:rawDay;
  if(day===null)return;
- if(paymentMode!=='BONIFICO DIFFERITO'&&!/^\d{4}-\d{2}-\d{2}$/.test(day.trim()))return msg('fvDetailMsg','Data non valida.','warn');
+ const parsedDay=new Date(day.trim()+'T12:00:00Z');
+ if(paymentMode!=='BONIFICO DIFFERITO'&&(!/^\d{4}-\d{2}-\d{2}$/.test(day.trim())||!Number.isFinite(parsedDay.getTime())||parsedDay.toISOString().slice(0,10)!==day.trim()))return msg('fvDetailMsg','Data non valida. Usa GG/MM/AAAA.','warn');
  const reason=prompt('Motivazione amministrativa obbligatoria della correzione (minimo 12 caratteri):','Allineamento ricevuta, incasso e foglio viaggio');
  if(reason===null)return;
  if(reason.trim().length<12)return msg('fvDetailMsg','Specifica una motivazione dettagliata.','warn');
@@ -12719,11 +12722,16 @@ async function accConfirmSuggestedPayment(id,button){
  if(raw===null)return;
  const amount=Number(String(raw).trim().replace(',','.'));
  if(!/^\d+(?:[.,]\d{1,2})?$/.test(String(raw).trim())||!Number.isFinite(amount)||amount<=0||amount>left+0.001)return fail('importo non valido o superiore al residuo.');
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- const payDate=prompt('Data effettiva di incasso (AAAA-MM-GG):',today);
- if(payDate===null)return;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(payDate)||new Date(payDate+'T12:00:00').toString()==='Invalid Date')return fail('data non valida.');
- if(!confirm('CONFERMA INCASSO\nServizio: '+x.data_servizio+' · mezzo '+x.mezzo+'\nImporto: '+euro(amount)+'\nMetodo: '+mode+'\nData: '+payDate+'\n\nProcedere alla registrazione?'))return;
+ const today=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const rawDate=prompt('Data effettiva di incasso (GG/MM/AAAA):',today);
+ if(rawDate===null)return;
+ const dateText=rawDate.trim();
+ const italian=dateText.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ const payDate=italian?italian[3]+'-'+italian[2]+'-'+italian[1]:dateText;
+ const parsedDate=new Date(payDate+'T12:00:00Z');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(payDate)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==payDate)return fail('data non valida. Usa GG/MM/AAAA.');
+ const displayDate=payDate.split('-').reverse().join('/');
+ if(!confirm('CONFERMA INCASSO\nServizio: '+x.data_servizio+' · mezzo '+x.mezzo+'\nImporto: '+euro(amount)+'\nMetodo: '+mode+'\nData: '+displayDate+'\n\nProcedere alla registrazione?'))return;
  button.disabled=true;button.textContent='Registrazione...';
  let insertedId=null;
  try{
