@@ -2040,7 +2040,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </dialog>
 
 <section id="new" class="surface hidden"><div class="hero"><h2>Nuovo servizio ordinario</h2><p id="newServiceTimesHelp">Orari distinti: partenza, carico paziente, arrivo a destinazione e rientro previsto.</p></div><div class="pad"><div id="duplicatePreparedNotice" class="notice ok hidden"></div><form id="form">
-<div class="section"><h3>Servizio e orari</h3><div class="grid3"><div class="field"><label>Data servizio *</label><input id="d" type="date" required></div><div class="field"><label>Mezzo *</label><select id="m" required></select></div><div class="field"><label>Tipo servizio *</label><select id="t" required><option value="">—</option><option>Dimissione</option><option>Trasferimento</option><option>Visita</option><option>Day Hospital</option><option>Ricovero</option><option>Assistenza manifestazione</option><option>Servizio interno</option><option>Altro</option></select></div><div class="field"><label id="newDepartureLabel">Partenza prevista *</label><input id="op" type="time" required></div><div class="field hidden" id="newPatientLoadTime"><label>Carico paziente</label><input id="oc" type="time"></div><div class="field" id="newDestinationTime"><label>Arrivo a destinazione previsto</label><input id="odest" type="time"></div><div class="field hidden" id="newAssistanceStartTime"><label>Arrivo sul posto / inizio assistenza</label><input id="asStart" type="time"></div><div class="field hidden" id="newAssistanceEndTime"><label>Fine assistenza</label><input id="asEnd" type="time"></div><div class="field"><label id="newReturnLabel">Rientro previsto</label><input id="or" type="time"></div></div></div>
+<div class="section"><h3>Servizio e orari</h3><div class="grid3"><div class="field"><label>Data servizio *</label><input id="d" type="date" required></div><div class="field"><label>Mezzo *</label><select id="m" required></select></div><div class="field"><label>Tipo servizio *</label><select id="t" required></select></div><div class="field"><label id="newDepartureLabel">Partenza prevista *</label><input id="op" type="time" required></div><div class="field hidden" id="newPatientLoadTime"><label>Carico paziente</label><input id="oc" type="time"></div><div class="field" id="newDestinationTime"><label>Arrivo a destinazione previsto</label><input id="odest" type="time"></div><div class="field hidden" id="newAssistanceStartTime"><label>Arrivo sul posto / inizio assistenza</label><input id="asStart" type="time"></div><div class="field hidden" id="newAssistanceEndTime"><label>Fine assistenza</label><input id="asEnd" type="time"></div><div class="field"><label id="newReturnLabel">Rientro previsto</label><input id="or" type="time"></div></div></div>
 <div class="section" id="newManagementData"><h3>Dati gestionali</h3><div class="grid3"><div class="field"><label>Data presa servizio *</label><input id="presaServizio" type="date" required></div></div></div>
 <div class="section" id="newPatientSection"><h3>Paziente / utente</h3>
 <div class="box" style="margin-bottom:12px">
@@ -2979,7 +2979,7 @@ Causale: numero preventivo</textarea>
   <div class="pad"><div class="notice warn">Seleziona i nominativi degli operatori presenti sul mezzo. I nominativi sono filtrati automaticamente in base alla qualifica del ruolo. Prima di creare il servizio verifica che partenza, destinazione e importo siano corretti.</div>
    <form id="tabletImmediateForm" novalidate>
    <div class="grid2">
-    <div class="field"><label>Tipo servizio *</label><select id="tabletAdType" required><option value="">—</option><option>Dimissione</option><option>Trasferimento</option><option>Visita</option><option>Day Hospital</option><option>Ricovero</option><option>Assistenza manifestazione</option><option>Servizio interno</option><option>Altro</option></select></div>
+    <div class="field"><label>Tipo servizio *</label><select id="tabletAdType" required></select></div>
     <div class="field"><label>Luogo partenza *</label><input id="tabletAdOrigin" required maxlength="250" placeholder="Es. DEA Borgomanero"></div>
     <div class="field"><label>Destinazione *</label><input id="tabletAdDestination" required maxlength="250" placeholder="Es. Dormelletto – domicilio"></div>
     <div class="field"><label>KM partenza</label><input id="tabletAdKmStart" type="number" min="0" step="1" inputmode="numeric"></div>
@@ -3007,15 +3007,15 @@ Causale: numero preventivo</textarea>
     </div>
     <div class="muted" style="margin:6px 0 12px">Puoi lasciare vuoti nome e cognome all’apertura. Dopo la partenza completa i dati reali nel Foglio Viaggio, usando Salva dati; prima della chiusura saranno richiesti. Non usare nomi fittizi.</div>
    </div>
-   <h3>Tariffa e note</h3>
+   <h3>Importo del servizio</h3>
    <div class="grid2">
-    <div class="field"><label>Tariffario</label><select id="tabletAdTariffGroup"><option value="">Nessuno / concordata</option></select></div>
-    <div class="field"><label>Destinazione tariffaria</label><select id="tabletAdTariffDest"><option value="">—</option></select></div>
-    <div class="field"><label>Fascia</label><select id="tabletAdNight"><option value="false">Diurno</option><option value="true">Notturno</option></select></div>
-    <div class="field"><label>Importo servizio € (solo senza tariffario)</label><input id="tabletAdAmount" type="number" step="0.01" min="0" max="10000" placeholder="Vuoto = da concordare"></div>
-    <div class="field" id="tabletAdPaymentBox"><label>Il paziente ha pagato?</label><select id="tabletAdPaymentSignal" onchange="tabletToggleImmediatePaymentSignal()"><option value="">Non indicato</option><option value="yes">Sì</option><option value="no">No</option></select></div><div class="field hidden" id="tabletAdPaymentMethodBox"><label>Con quale metodo?</label><select id="tabletAdPaymentMethod"><option value="">Seleziona</option><option value="CONTANTI">Contanti</option><option value="POS">POS</option><option value="BONIFICO">Bonifico già effettuato</option></select></div><p class="muted">Solo segnalazione; nessun incasso registrato.</p><div class="field"><label>Note operative</label><textarea id="tabletAdNotes" maxlength="2000"></textarea></div>
+    <div style="display:none!important" aria-hidden="true">    <div class="field"><label>Tariffario</label><select id="tabletAdTariffGroup"><option value="">Nessuno / concordata</option></select></div></div>
+    <div style="display:none!important" aria-hidden="true">    <div class="field"><label>Destinazione tariffaria</label><select id="tabletAdTariffDest"><option value="">—</option></select></div></div>
+    <div style="display:none!important" aria-hidden="true">    <div class="field"><label>Fascia</label><select id="tabletAdNight"><option value="false">Diurno</option><option value="true">Notturno</option></select></div></div>
+    <div class="field"><label>Importo del servizio (€)</label><input id="tabletAdAmount" type="number" step="0.01" min="0" max="10000" placeholder="Vuoto = da concordare"></div>
+    <div style="display:none!important" aria-hidden="true">    <div class="field" id="tabletAdPaymentBox"><label>Il paziente ha pagato?</label><select id="tabletAdPaymentSignal" onchange="tabletToggleImmediatePaymentSignal()"><option value="">Non indicato</option><option value="yes">Sì</option><option value="no">No</option></select></div><div class="field hidden" id="tabletAdPaymentMethodBox"><label>Con quale metodo?</label><select id="tabletAdPaymentMethod"><option value="">Seleziona</option><option value="CONTANTI">Contanti</option><option value="POS">POS</option><option value="BONIFICO">Bonifico già effettuato</option></select></div><p class="muted">Solo segnalazione; nessun incasso registrato.</p><div class="field"><label>Note operative</label><textarea id="tabletAdNotes" maxlength="2000"></textarea></div></div>
    </div>
-   <div id="tabletAdQuote" class="notice">Seleziona un tariffario oppure lascia il prezzo da concordare con il Centralino.</div>
+   <div id="tabletAdQuote" class="notice" style="display:none!important">Seleziona un tariffario oppure lascia il prezzo da concordare con il Centralino.</div>
    <div class="actions"><button id="tabletAdDraftSave" type="button" class="btn secondary">💾 Salva dati</button><button id="tabletAdSubmit" type="submit" class="btn yellow">Crea servizio e Foglio Viaggio</button></div><div class="muted" style="margin-top:6px">Salva dati conserva la compilazione sul tablet senza creare ancora il servizio. Potrai riaprirla e completarla successivamente.</div>
    <div id="tabletAdMsg"></div>
    </form>
@@ -3439,6 +3439,14 @@ Causale: numero preventivo</textarea>
 </div>
 <div id="printSheet" class="hidden"></div>
 
+<script id="cge-service-types">
+const CGE_SERVICE_TYPES=Object.freeze(['Dimissione','Trasferimento','Visita','Day Hospital','Ricovero','Assistenza manifestazione','Servizio interno','Altro']);
+for(const id of ['t','tabletAdType']){
+ const select=document.getElementById(id);
+ select.add(new Option('—',''));
+ for(const type of CGE_SERVICE_TYPES)select.add(new Option(type,type));
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script>
 /* Diagnostica temporanea navigazione: attiva solo con ?diagnostica=1 */
@@ -13458,7 +13466,7 @@ function tabletApplyImmediateTypeRules(){
 function tabletUpdateImmediateQuote(){
  const code=$('tabletAdTariffGroup').value;
  const x=tabletTariffRows.find(r=>r.tariffa_destinazione_id===$('tabletAdTariffDest').value&&r.tariffario_codice===code);
- const night=$('tabletAdNight').value==='true',manual=tabletMezzo==='08'?'':$('tabletAdAmount').value;
+ const night=$('tabletAdNight').value==='true',manual=$('tabletAdAmount').value;
  const internal=$('tabletAdType').value==='Servizio interno';
  if(!internal){
   const cf=$('tabletAdCf')?.value.trim()||'';
@@ -13541,6 +13549,7 @@ function tabletPrepareNewImmediateForm(){
   'tabletAdKmClose','tabletAdNotes','tabletAdAmount'].some(id=>$(id)?.value?.trim());
  if(edited&&!confirm('Ci sono dati ancora nel modulo. Iniziare un servizio NUOVO e azzerare solo questi campi? Le bozze salvate resteranno disponibili.'))return false;
  form.reset();
+ ['tabletAdTariffGroup','tabletAdTariffDest','tabletAdNight','tabletAdPaymentBox'].forEach(id=>{const el=$(id);const wrap=el?.closest('div[style]')||el?.closest('.field')?.parentElement;if(wrap&&wrap!==form){wrap.style.setProperty('display','none','important');wrap.setAttribute('aria-hidden','true');}});
  tabletImmediateRestoredDraft=false;
  tabletImmediateAutoKm=null;
  if($('tabletAdKmStart'))$('tabletAdKmStart').value='';
@@ -13576,6 +13585,10 @@ function tabletRestoreImmediateDraft(){
  simple.forEach(id=>{if($(id)&&data[id]!=null)$(id).value=data[id];});
  if(data.tabletAdTariffGroup!=null&&$('tabletAdTariffGroup')){$('tabletAdTariffGroup').value=data.tabletAdTariffGroup;tabletUpdateImmediateTariff();}
  if(data.tabletAdTariffDest!=null&&$('tabletAdTariffDest'))$('tabletAdTariffDest').value=data.tabletAdTariffDest;
+ // Le bozze precedenti possono contenere dati non più visibili: ripristina i campi legacy solo per queste bozze.
+ if(data.tabletAdTariffGroup||data.tabletAdPaymentSignal||data.tabletAdNotes){
+  ['tabletAdTariffGroup','tabletAdTariffDest','tabletAdNight','tabletAdPaymentBox'].forEach(id=>{const el=$(id);const wrap=el?.closest('[aria-hidden="true"]');if(wrap){wrap.style.removeProperty('display');wrap.removeAttribute('aria-hidden');}});
+ }
  ['tabletAdDriver','tabletAdLeader','tabletAdRescuer','tabletAdSecond'].forEach(id=>{if($(id)&&data[id]!=null)$(id).value=data[id];});
  tabletApplyImmediateTypeRules();tabletUpdateImmediateQuote();
  tabletImmediateAutoKm=null;
@@ -13586,10 +13599,10 @@ function tabletRestoreImmediateDraft(){
 function tabletClearImmediateDraft(){try{localStorage.removeItem(tabletImmediateDraftKey())}catch(_){}tabletUpdateImmediateDraftButton();}
 function tabletPilot08Prepare(){
  if(tabletMezzo!=='08')return;
- const ids=['tabletAdKmStart','tabletAdKmClose','tabletAdTariffGroup','tabletAdTariffDest','tabletAdNight','tabletAdAmount','tabletAdPaymentSignal','tabletAdPaymentMethod'];
+ const ids=['tabletAdKmStart','tabletAdKmClose','tabletAdTariffGroup','tabletAdTariffDest','tabletAdNight','tabletAdPaymentSignal','tabletAdPaymentMethod'];
  ids.forEach(id=>{const el=$(id);if(el){const field=el.closest('.field');if(field)field.classList.add('hidden');}});
  const form=$('tabletImmediateForm');
- if(form&&!$('tabletPilot08Notice'))form.insertAdjacentHTML('afterbegin','<div id="tabletPilot08Notice" class="notice"><b>PROVA MEZZO 08:</b> prima vengono creati e verificati il servizio e il foglio viaggio. KM, prezzo e pagamento si inseriscono <b>solo nel foglio</b>, dopo l’apertura. Se la creazione segnala un errore, controlla l’elenco prima di riprovare.</div>');
+ if(form&&!$('tabletPilot08Notice'))form.insertAdjacentHTML('afterbegin','<div id="tabletPilot08Notice" class="notice"><b>PROVA MEZZO 08:</b> prima vengono creati e verificati il servizio e il foglio viaggio. KM e pagamento si inseriscono nel foglio dopo l’apertura; l’importo può essere indicato subito. Se la creazione segnala un errore, controlla l’elenco prima di riprovare.</div>');
 }
 tabletPilot08Prepare();
 async function tabletCreateImmediate(){
@@ -13597,9 +13610,10 @@ async function tabletCreateImmediate(){
  if(!$('tabletAdType').value)return msg('tabletAdMsg','Seleziona il tipo di servizio.','warn');
  if(!$('tabletAdOrigin').value.trim())return msg('tabletAdMsg','Inserisci il luogo di partenza.','warn');
  if(!$('tabletAdDestination').value.trim())return msg('tabletAdMsg','Inserisci la destinazione.','warn');
- const code=tabletMezzo==='08'?'':$('tabletAdTariffGroup').value;
+ const code=$('tabletAdTariffGroup').value;
  const tariff=tabletTariffRows.find(r=>r.tariffa_destinazione_id===$('tabletAdTariffDest').value&&r.tariffario_codice===code);
  const night=$('tabletAdNight').value==='true',manual=$('tabletAdAmount').value;
+ if(manual!==''&&(!Number.isFinite(Number(manual))||Number(manual)<0||Number(manual)>10000))return msg('tabletAdMsg','Inserisci un importo valido da 0 a 10000 euro.','warn');
  const immediateKmStart=tabletMezzo==='08'?'':($('tabletAdKmStart')?.value??'');
  const immediateKmClose=tabletMezzo==='08'?'':($('tabletAdKmClose')?.value??'');
  if(immediateKmStart!==''&&immediateKmClose!==''&&Number(immediateKmClose)<Number(immediateKmStart))
