@@ -1478,7 +1478,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div></div>
 <div class="field" style="max-width:320px;margin:8px 0"><label for="ordTypeFilter">Tipo servizio</label>
 <select id="ordTypeFilter"><option value="">Tutti i servizi ordinari</option><option value="VISITA">Visita</option>
-<option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice</option><option value="DIMISSIONE">Dimissione</option></select></div>
+<option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice</option><option value="DIMISSIONE">Dimissione</option><option value="SERVIZIO PENITENZIARIA">Servizio Penitenziaria</option></select></div>
 <div id="ordMsg"></div><div class="dim-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
 <div id="ordGrid" class="dim-month-grid ordinary-month-grid"></div>
 <h3 id="ordDayTitle" style="margin-top:14px"></h3><div id="ordDayList"></div>
@@ -1491,7 +1491,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  <div class="field"><label>Ricerca generale</label><input id="fq" placeholder="Nome, luogo, destinazione…" autocomplete="off"></div>
 <div class="field"><label>Dal</label><input id="fd" type="date"></div>
 <div class="field"><label>Al</label><input id="fdTo" type="date"></div>
-<div class="field"><label>Tipo servizio</label><select id="fType"><option value="">Tutti</option><option value="EMERGENZA">Emergenza / Urgenza</option><option value="VISITA">Visita</option><option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice (storico)</option><option value="ASSISTENZA">Assistenza manifestazione</option><option value="SOCIALE">Servizi sociali</option><option value="DIMISSIONE">Dimissione</option><option value="DAY HOSPITAL">Day Hospital</option><option value="RICOVERO">Ricovero</option><option value="SERVIZIO INTERNO">Servizio interno</option><option value="ALTRO">Altro</option><option value="RSA">RSA (storico)</option></select></div>
+<div class="field"><label>Tipo servizio</label><select id="fType"><option value="">Tutti</option><option value="EMERGENZA">Emergenza / Urgenza</option><option value="VISITA">Visita</option><option value="TRASFERIMENTO">Trasferimento</option><option value="TRASPORTO SEMPLICE">Trasporto semplice (storico)</option><option value="ASSISTENZA">Assistenza manifestazione</option><option value="SOCIALE">Servizi sociali</option><option value="DIMISSIONE">Dimissione</option><option value="DAY HOSPITAL">Day Hospital</option><option value="RICOVERO">Ricovero</option><option value="SERVIZIO PENITENZIARIA">Servizio Penitenziaria</option><option value="SERVIZIO INTERNO">Servizio interno</option><option value="ALTRO">Altro</option><option value="RSA">RSA (storico)</option></select></div>
 </div><details id="serviceAdvancedFilters" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Filtri avanzati</summary><div class="grid4" style="margin-top:10px"><div class="field"><label>Paziente</label><input id="fPatient" placeholder="Nome o cognome" autocomplete="off"></div>
 <div class="field"><label>Stato servizio</label><select id="fs"><option value="">Tutti</option><option>DA ASSEGNARE</option><option>CONFERMATO</option><option>IN CORSO</option><option>TERMINATO</option><option>DA CONTABILIZZARE</option><option>CHIUSO</option><option>ANNULLATO</option></select></div>
 <div class="field"><label>Mezzo</label><select id="fm"><option value="">Tutti</option></select></div>
@@ -3444,7 +3444,10 @@ const CGE_SERVICE_TYPES=Object.freeze(['Dimissione','Trasferimento','Visita','Da
 for(const id of ['t','tabletAdType']){
  const select=document.getElementById(id);
  select.add(new Option('—',''));
- for(const type of CGE_SERVICE_TYPES)select.add(new Option(type,type));
+ for(const type of CGE_SERVICE_TYPES){
+  if(id==='t'&&type==='Altro')select.add(new Option('Servizio Penitenziaria','Servizio Penitenziaria'));
+  select.add(new Option(type,type));
+ }
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
@@ -6969,6 +6972,7 @@ function statsTypeLabel(row){
  if(/DIMISSION/.test(s))return 'Dimissioni';
  if(/TRASFER/.test(s))return 'Trasferimenti';
  if(/VISITA/.test(s))return 'Visite';
+ if(/SERVIZIO PENITENZIARIA/.test(s))return 'Servizio Penitenziaria';
  if(/SOCIAL/.test(s))return 'Servizi sociali';
  if(/TRASPORTO SEMPLICE/.test(s))return 'Trasporto semplice';
  return 'Altri servizi';
@@ -15209,7 +15213,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
   document.body.classList.add('cge-auth-ready');
  }
 })();
-</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261109-personale1"></script><!-- Calendario ordinario volontari già definito nello script principale: caricamento duplicato disattivato. --><script src="agenda.js?v=6"></script><script src="turni-disponibilita.js?v=20261130-interni1"></script><script src="stampa-riepiloghi-mensili.js?v=20261101-fix-finemese"></script>
+</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261211-penitenziaria1"></script><!-- Calendario ordinario volontari già definito nello script principale: caricamento duplicato disattivato. --><script src="agenda.js?v=6"></script><script src="turni-disponibilita.js?v=20261130-interni1"></script><script src="stampa-riepiloghi-mensili.js?v=20261101-fix-finemese"></script>
 <script src="anagrafica-pazienti-indirizzi-visibili-20261115.js?v=20261115-address-migration-2"></script>
 
 <script id="cge-preventivi-aziende-menu-20261123">
