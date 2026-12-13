@@ -4,7 +4,7 @@
 <section id="login" class="panel hidden"><h2>Accesso amministrazione</h2><div class="field"><label>Email</label><input id="email" type="email"></div><div class="field"><label>Password</label><input id="password" type="password"></div><div class="actions"><button id="signIn">Accedi</button></div><div id="loginMsg"></div></section>
 <main id="app" class="hidden">
 <div class="panel"><h2>Situazione attuale</h2><p class="muted">Un pagamento viene contabilizzato soltanto dopo conferma dell'amministrazione. I dati del tablet sono segnalazioni.</p><div class="stats"><div class="stat"><small>Servizi con residuo</small><b id="due">—</b></div><div class="stat"><small>Incassi registrati</small><b id="count">—</b></div><div class="stat"><small>Tablet: pagato segnalato</small><b id="signalsCount">—</b></div></div></div>
-<div class="panel"><h2>Situazione pagamenti per servizio</h2><p class="muted">Elenco consultabile anche per i servizi già pagati. I dati provengono dalla contabilità; la chiusura del foglio viaggio non viene modificata.</p><div class="grid" style="margin:12px 0"><div class="field" style="grid-column:span 3"><label>Cerca paziente, foglio viaggio o nota di debito</label><input id="overviewSearch" placeholder="Cerca in tutti i servizi"></div><div class="field"><label>Stato pagamento</label><select id="overviewFilter"><option value="all">Tutti</option><option value="due">Da incassare</option><option value="partial">Parzialmente pagati</option><option value="paid">Pagati / anticipi</option><option value="unknown">Importo da verificare</option></select></div></div><div class="field" style="margin:10px 0"><label>Documento collegato</label><select id="overviewDocFilter"><option value="all">Tutti: fogli viaggio e note di debito</option><option value="sheet">Fogli viaggio senza nota di debito</option><option value="draft">Note di debito in bozza</option><option value="issued">Note di debito emesse</option></select></div><div class="field" style="margin:13px 0"><label>Scegli il mese dei servizi</label><div id="monthButtons" class="actions" style="margin:7px 0;gap:7px"></div></div><div id="overviewCount" class="muted" aria-live="polite"></div><div class="table"><table><thead><tr><th>Data / Foglio</th><th>Paziente</th><th>Tipo documento / Nota</th><th>Importo</th><th>Incassato</th><th>Residuo</th><th>Stato</th><th>Ultimo pagamento</th><th>Azione</th></tr></thead><tbody id="overviewRows"></tbody></table></div></div>
+<div class="panel"><h2>Situazione pagamenti per servizio</h2><p class="muted">Elenco consultabile anche per i servizi già pagati. I dati provengono dalla contabilità; la chiusura del foglio viaggio non viene modificata.</p><div class="grid" style="margin:12px 0"><div class="field" style="grid-column:span 3"><label>Cerca paziente, foglio viaggio o nota di debito</label><input id="overviewSearch" placeholder="Cerca in tutti i servizi"></div><div class="field"><label>Stato pagamento</label><select id="overviewFilter"><option value="all">Tutti</option><option value="due">Da incassare</option><option value="partial">Parzialmente pagati</option><option value="paid">Pagati / anticipi</option><option value="unknown">Importo da verificare</option></select></div></div><div class="field" style="margin:10px 0"><label>Documento collegato</label><select id="overviewDocFilter"><option value="all">Tutti i documenti</option><option value="sheet">Fogli viaggio senza documento collegato</option><option value="aruba_issued">Fatture elettroniche Aruba emesse</option><option value="aruba_pending">Fatture elettroniche Aruba da emettere</option><option value="draft">Note di debito in bozza</option><option value="issued">Note di debito emesse</option></select></div><div class="field" style="margin:13px 0"><label>Scegli il mese dei servizi</label><div id="monthButtons" class="actions" style="margin:7px 0;gap:7px"></div></div><div id="overviewCount" class="muted" aria-live="polite"></div><div class="table"><table><thead><tr><th>Data / Foglio</th><th>Paziente</th><th>Tipo documento / Nota</th><th>Importo</th><th>Incassato</th><th>Residuo</th><th>Stato</th><th>Ultimo pagamento</th><th>Azione</th></tr></thead><tbody id="overviewRows"></tbody></table></div></div>
 <div class="panel"><h2>Registra incasso</h2><p class="muted">Seleziona l'origine. I pagamenti delle Note di Debito usano la procedura di riconciliazione già esistente. Per i bonifici registra soltanto accrediti effettivi.</p><div class="grid"><div class="field"><label>Tipo documento</label><select id="origin"><option value="service">Servizio / fattura Aruba</option><option value="note">Nota di Debito</option></select></div><div class="field" style="grid-column:span 3"><label>Ricerca per numero foglio, nota di debito o paziente</label><div style="display:flex;gap:8px"><input id="search" placeholder="Es. CGE_559_2026 oppure FV-2026-06-000146" style="flex:1;min-width:0"><button id="searchBtn" type="button" class="secondary">🔎 Cerca</button></div></div></div>
 <div id="searchResults" class="notice" aria-live="polite">Scrivi il numero del foglio, la nota di debito oppure il cognome e premi Cerca.</div>
 <div class="field" style="margin-top:10px"><label>Servizio o documento da incassare</label><select id="target"></select></div><div class="field hidden" id="sheetField" style="margin-top:10px"><label>Foglio viaggio collegato (per note multiple)</label><select id="sheet"></select></div><div id="info" class="notice">Seleziona un servizio o una nota.</div>
@@ -17,7 +17,7 @@ const dateIT=value=>{const v=String(value||'').slice(0,10);return /^\d{4}-\d{2}-
 const parseIT=value=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(value||'').trim());if(!m)return null;const d=new Date(Date.UTC(Number(m[3]),Number(m[2])-1,Number(m[1])));if(d.getUTCFullYear()!==Number(m[3])||d.getUTCMonth()!==Number(m[2])-1||d.getUTCDate()!==Number(m[1]))return null;return m[3]+'-'+m[2]+'-'+m[1]};
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),money=n=>Number(n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'}),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 const notice=(value,kind='')=>{$('status').innerHTML=value?'<div class="notice '+kind+'">'+esc(value)+'</div>':''};
-let authorized=false,busy=false,services=[],notes=[],links=[],sheets=[],payments=[],signals=[];
+let authorized=false,busy=false,services=[],notes=[],links=[],sheets=[],payments=[],signals=[],serviceDocuments=new Map();
 function login(){authorized=false;$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden')}
 async function enter(){
  const u=await sb.auth.getUser();if(!u.data.user)return login();
@@ -188,6 +188,15 @@ function servicePerson(x){
  const n=notes.find(n=>noteSheetIds(n).some(id=>sheets.some(f=>f.id===id&&(f.servizio_giornaliero_id===x.servizio_id||(x.numero_foglio&&String(f.numero_foglio)===String(x.numero_foglio))))));
  return n?.intestatario?String(n.intestatario)+' (intestatario)':'Nominativo non presente';
 }
+function overviewDocument(x,note){
+ if(note)return {kind:note.stato==='BOZZA'?'draft':'issued',label:note.numero||'Nota di debito',detail:note.stato==='BOZZA'?'Nota in bozza':'Nota di debito'};
+ const d=serviceDocuments.get(x.servizio_id);
+ if(d?.documento_da_emettere==='FATTURA_ARUBA')return {kind:d.fattura_aruba_emessa===true?'aruba_issued':'aruba_pending',label:'Fattura elettronica Aruba',detail:d.fattura_aruba_emessa===true?'Emessa':'Da emettere'};
+ return {kind:'sheet',label:'—',detail:''};
+}
+function overviewSheetNumber(x){
+ return x.numero_foglio||serviceDocuments.get(x.servizio_id)?.numero_foglio||sheets.find(f=>f.servizio_giornaliero_id===x.servizio_id)?.numero_foglio||'';
+}
 function renderOverview(){
  renderMonthButtons();
  const q=$('overviewSearch').value.trim().toLowerCase(),filter=$('overviewFilter').value,docFilter=$('overviewDocFilter').value;
@@ -199,13 +208,13 @@ function renderOverview(){
   const isFuture=normalizedDate(x.data_servizio)>today();
   const status=due<=.005&&paid<=.005?'unknown':remaining<=.005&&paid>.005?'paid':paid>.005?'partial':'due';
   const related=payments.filter(p=>p.stato==='REGISTRATO'&&(p.servizio_id===x.servizio_id||associated.some(f=>f.id===p.foglio_viaggio_id))).sort((a,b)=>String(b.data_pagamento||'').localeCompare(String(a.data_pagamento||'')));
-  return {x,note,due,paid,remaining,status,related};
+  return {x,note,due,paid,remaining,status,related,document:overviewDocument(x,note)};
  }).filter(r=>{
   if(filter!=='all'&&r.status!==filter)return false;
-  const doc=r.note?(r.note.stato==='BOZZA'?'draft':'issued'):'sheet';
+  const doc=r.document.kind;
   if(docFilter!=='all'&&doc!==docFilter)return false;
   if(normalizedDate(r.x.data_servizio).slice(0,7)!==selectedOverviewMonth)return false;
-  const x=r.x,needle=[x.numero_foglio,x.data_servizio,x.paziente_nome,x.paziente_cognome,displayServicePerson(x),r.note?.numero,r.note?.intestatario].join(' ').toLowerCase();
+  const x=r.x,needle=[overviewSheetNumber(x),x.data_servizio,x.paziente_nome,x.paziente_cognome,displayServicePerson(x),r.note?.numero,r.note?.intestatario,r.document.label,r.document.detail].join(' ').toLowerCase();
   return !q||needle.includes(q);
  }).sort((a,b)=>{
   // Date passate: dalla più recente alla più vecchia. Date future: per ultime, dalla più vicina.
@@ -218,11 +227,11 @@ function renderOverview(){
  $('overviewCount').textContent=(selectedOverviewMonth?monthNames[Number(selectedOverviewMonth.slice(5,7))-1]+' '+selectedOverviewMonth.slice(0,4)+' · ':'')+records.length+' servizi trovati (massimo 500 righe visibili)';
  $('overviewRows').innerHTML=records.slice(0,500).map(r=>{
   const x=r.x,p=r.related[0],note=r.note;
-  const documentLabel=note?(note.stato==='BOZZA'?'📝 Nota in bozza':'📄 Nota emessa'):'📋 Foglio viaggio';
+  const documentLabel=esc(r.document.label)+(r.document.detail?'<div class="muted">'+esc(r.document.detail)+'</div>':'');
   const future=normalizedDate(x.data_servizio)>today();
   const state=r.status==='unknown'?(future?'📅 Futuro · importo da verificare':'⚪ Importo da verificare'):future&&r.status==='paid'?'🔵 Anticipo registrato':future&&r.status==='partial'?'🔵 Anticipo parziale':future?'📅 Servizio futuro':r.status==='paid'?'✅ Pagato':r.status==='partial'?'🟡 Parziale':'🔴 Da incassare';
   const canPay=r.remaining>.005&&!future;
-  return '<tr><td>'+esc(dateIT(x.data_servizio))+'<div><strong>'+esc(x.numero_foglio||'—')+'</strong></div></td><td>'+esc(displayServicePerson(x))+'</td><td>'+esc(note?.numero||'—')+'</td><td>'+esc(money(r.due))+'</td><td>'+esc(money(r.paid))+'</td><td>'+esc(money(r.remaining))+'</td><td><strong>'+state+'</strong></td><td>'+esc(p?dateIT(p.data_pagamento)+' · '+p.modalita:'—')+'</td><td>'+(canPay?'<button type="button" class="secondary" data-overview-pay="'+esc(note&&note.stato==='EMESSA'?'note':'service')+'" data-overview-id="'+esc(note&&note.stato==='EMESSA'?note.id:x.servizio_id)+'">Registra pagamento</button>':'<span class="muted">Saldo completo</span>')+'</td></tr>';
+  return '<tr><td>'+esc(dateIT(x.data_servizio))+'<div><strong>'+esc(overviewSheetNumber(x)||'—')+'</strong></div></td><td>'+esc(displayServicePerson(x))+'</td><td>'+documentLabel+'</td><td>'+esc(money(r.due))+'</td><td>'+esc(money(r.paid))+'</td><td>'+esc(money(r.remaining))+'</td><td><strong>'+state+'</strong></td><td>'+esc(p?dateIT(p.data_pagamento)+' · '+p.modalita:'—')+'</td><td>'+(canPay?'<button type="button" class="secondary" data-overview-pay="'+esc(note&&note.stato==='EMESSA'?'note':'service')+'" data-overview-id="'+esc(note&&note.stato==='EMESSA'?note.id:x.servizio_id)+'">Registra pagamento</button>':'<span class="muted">Saldo completo</span>')+'</td></tr>';
  }).join('')||'<tr><td colspan="9">Nessun servizio corrispondente</td></tr>';
  $('overviewRows').querySelectorAll('[data-overview-pay]').forEach(b=>b.onclick=()=>{
   $('origin').value=b.dataset.overviewPay;$('search').value='';targets();$('target').value=b.dataset.overviewId;selected();
@@ -268,6 +277,13 @@ async function reload(){
   for(let i=0;i<rs.length;i++)if(rs[i].error)throw rs[i].error;
   [services,notes,links,sheets,payments,signals]=rs.map(x=>x.data||[]);
   services=services.filter(x=>String(x.stato_gestionale||'')!=='ANNULLATO');
+  const serviceIds=[...new Set(services.map(x=>x.servizio_id).filter(Boolean))],docRows=[];
+  for(let i=0;i<serviceIds.length;i+=100){
+   const dr=await sb.from('servizi_giornalieri').select('id,numero_foglio,documento_da_emettere,fattura_aruba_emessa').in('id',serviceIds.slice(i,i+100));
+   if(dr.error)throw new Error('Lettura tipo documento: '+dr.error.message);
+   docRows.push(...(dr.data||[]));
+  }
+  serviceDocuments=new Map(docRows.map(d=>[d.id,d]));
   targets();const params=new URLSearchParams(location.search),n=params.get('nota'),service=params.get('servizio');if(n&&notes.some(x=>x.id===n&&isEligibleNote(x))){$('origin').value='note';$('search').value='';targets();$('target').value=n;selected();}else if(service&&services.some(x=>x.servizio_id===service&&!isInternalService(x))){$('origin').value='service';$('search').value='';targets();$('target').value=service;selected();}
   render();notice('');$('save').disabled=false;
  }catch(e){notice('Dati incompleti: '+(e.message||String(e))+'. Nessun incasso consentito.','error')}
