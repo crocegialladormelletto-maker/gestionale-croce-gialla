@@ -2651,6 +2651,7 @@ Causale: numero preventivo</textarea>
  <div id="tabletImmediatePanel" class="surface hidden" style="margin:12px 0">
   <div class="hero"><h2>Nuovo servizio non programmato · mezzo <span id="tabletImmediateVehicle"></span></h2><p>Per una dimissione o un trasporto deciso al momento. Il servizio e il Foglio Viaggio saranno creati e collegati automaticamente.</p></div>
   <div class="pad"><div class="notice warn">Seleziona i nominativi degli operatori presenti sul mezzo. I nominativi sono filtrati automaticamente in base alla qualifica del ruolo. Prima di creare il servizio verifica che partenza, destinazione e importo siano corretti.</div>
+   <div id="tabletImmediateStatus" role="status" aria-live="polite"></div>
    <form id="tabletImmediateForm" novalidate>
    <div class="grid2">
     <div class="field"><label>Tipo servizio *</label><select id="tabletAdType" required><option value="">—</option><option>Dimissione</option><option>Trasferimento</option><option>Visita</option><option>Day Hospital</option><option>Ricovero</option><option>Assistenza manifestazione</option><option>Servizio interno</option><option>Altro</option></select></div>
@@ -11566,6 +11567,8 @@ tabletUpdateImmediateDraftButton();
 $('tabletResumeDraft').onclick=async()=>{
  const panel=$('tabletImmediatePanel');
  panel.classList.remove('hidden');
+ msg('tabletImmediateStatus','');
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
  if($('tabletResumeDraft').dataset.hasDraft!=='yes'){
   msg('tabletAdMsg','Nessuna bozza in questa sessione del browser. Se i dati sono nell’app installata, apri quell’app originale: le bozze locali possono essere separate fra app e browser. Non cancellare dati o cache.','warn');
   panel.scrollIntoView({behavior:'smooth',block:'start'});
@@ -11577,13 +11580,22 @@ $('tabletResumeDraft').onclick=async()=>{
 };
 $('tabletImmediateToggle').onclick=async()=>{
  tabletUpdateImmediateDraftButton();
- if($('tabletResumeDraft').dataset.hasDraft==='yes'){
-  return msg('tabletAdMsg','Hai già una bozza salvata. Usa «Riprendi bozza salvata» prima di iniziare un nuovo servizio, per non sovrascriverla.','warn');
- }
-
  const panel=$('tabletImmediatePanel');
+ if($('tabletResumeDraft').dataset.hasDraft==='yes'){
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  msg('tabletImmediateStatus','Hai già una bozza salvata. Premi «Riprendi bozza salvata» per recuperarla prima di iniziare un nuovo servizio. I dati non saranno cancellati.','warn');
+  return;
+ }
+ msg('tabletImmediateStatus','');
  panel.classList.toggle('hidden');
- if(!panel.classList.contains('hidden')){await tabletLoadCrewPeople();tabletApplyImmediateTypeRules();await tabletPrefillImmediateKm();}
+ if(!panel.classList.contains('hidden')){
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+   tabletApplyImmediateTypeRules();
+   await Promise.all([tabletLoadCrewPeople(),tabletPrefillImmediateKm()]);
+  }catch(e){msg('tabletImmediateStatus','Impossibile caricare alcuni dati: '+(e.message||String(e))+'. Riprova ad aprire il servizio.','warn');}
+ }
 };
 if($('tabletReceiptUpload'))$('tabletReceiptUpload').onclick=()=>uploadPaymentReceipt(tabletCurrentSheet,'tabletReceiptFile','tablet');
 $('tabletPriceGroup').onchange=tabletRenderTariffPrices;
