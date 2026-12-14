@@ -2652,6 +2652,10 @@ Causale: numero preventivo</textarea>
   <div class="hero"><h2>Nuovo servizio non programmato · mezzo <span id="tabletImmediateVehicle"></span></h2><p>Per una dimissione o un trasporto deciso al momento. Il servizio e il Foglio Viaggio saranno creati e collegati automaticamente.</p></div>
   <div class="pad"><div class="notice warn">Seleziona i nominativi degli operatori presenti sul mezzo. I nominativi sono filtrati automaticamente in base alla qualifica del ruolo. Prima di creare il servizio verifica che partenza, destinazione e importo siano corretti.</div>
    <div id="tabletImmediateStatus" role="status" aria-live="polite"></div>
+   <div id="tabletImmediateDraftChoice" class="actions hidden" style="margin:10px 0">
+    <button id="tabletImmediateContinueDraft" type="button" class="btn blue">Riprendi bozza salvata</button>
+    <button id="tabletImmediateDiscardDraft" type="button" class="btn secondary">Bozza già utilizzata · Nuovo servizio</button>
+   </div>
    <form id="tabletImmediateForm" novalidate>
    <div class="grid2">
     <div class="field"><label>Tipo servizio *</label><select id="tabletAdType" required><option value="">—</option><option>Dimissione</option><option>Trasferimento</option><option>Visita</option><option>Day Hospital</option><option>Ricovero</option><option>Assistenza manifestazione</option><option>Servizio interno</option><option>Altro</option></select></div>
@@ -11509,7 +11513,7 @@ async function tabletCreateImmediate(){
  if(crew.length<minCrew)return msg('tabletAdMsg',minCrew===1?'Inserisci almeno un operatore in equipaggio.':'Inserisci almeno due operatori in equipaggio.','warn');
  if(!confirm('Creare ORA un servizio non programmato per il mezzo '+tabletMezzo+' e il relativo Foglio Viaggio?'))return;
  tabletBusy=true;msg('tabletAdMsg','Creazione servizio e Foglio Viaggio...');
- let created=null;
+ let created=null,creationWarning='';
  try{
   const args={
    p_tipo:$('tabletAdType').value,p_luogo_partenza:$('tabletAdOrigin').value.trim(),
@@ -11527,36 +11531,36 @@ async function tabletCreateImmediate(){
   if(r.error)throw r.error;
   if(!r.data?.servizio_id||!r.data?.foglio_id)throw new Error('Risposta incompleta: aggiorna e verifica il servizio.');
   created=r.data;
+  // Il servizio e il foglio esistono già: non lasciare una bozza duplicabile.
+  tabletClearImmediateDraft();
   tabletRememberImmediateService(created.servizio_id);
   const kmStart=$('tabletAdKmStart')?.value===''?null:Number($('tabletAdKmStart').value);
   const kmClose=$('tabletAdKmClose')?.value===''?null:Number($('tabletAdKmClose').value);
   const kmUpdate={};
   if(Number.isFinite(kmStart))kmUpdate.km_partenza=kmStart;
   if(Number.isFinite(kmClose))kmUpdate.km_arrivo=kmClose;
-  const immediateInternal=$('tabletAdType').value==='Servizio interno';
   // Non trasmettere metodo e data di pagamento dal tablet.
-  const payMode=null;
-  const ku=await sb.from('fogli_viaggio').update(kmUpdate).eq('id',created.foglio_id).eq('mezzo',tabletMezzo).eq('stato','APERTO');
-  if(ku.error)throw ku.error;
+  if(Object.keys(kmUpdate).length){
+   const ku=await sb.from('fogli_viaggio').update(kmUpdate).eq('id',created.foglio_id).eq('mezzo',tabletMezzo).eq('stato','APERTO');
+   if(ku.error)throw ku.error;
+  }
 
   msg('tabletAdMsg','Servizio creato. Foglio Viaggio '+created.numero_foglio+' collegato.','ok');
-  tabletClearImmediateDraft();
-  $('tabletImmediateForm').reset();
-  tabletApplyImmediateTypeRules();
- }catch(e){msg('tabletAdMsg','Impossibile creare il servizio: '+(e.message||String(e)),'err')}
+ }catch(e){
+  if(created)creationWarning='Servizio già creato: verifica i dati del Foglio Viaggio '+(created.numero_foglio||'')+'. '+(e.message||String(e));
+  else msg('tabletAdMsg','Impossibile creare il servizio: '+(e.message||String(e)),'err');
+ }
  finally{tabletBusy=false}
  if(created){
+  $('tabletImmediateForm').reset();
+  tabletApplyImmediateTypeRules();
   $('tabletImmediatePanel').classList.add('hidden');
   tabletSetListMode('today');
   await tabletRefreshList();
   if(tabletServices.some(x=>x.id===created.servizio_id)){
    await openTabletService(created.servizio_id);
-   if(['POS','CONTANTI'].includes(payMode)){
-    tabletToggleReceiptSection();
-    msg('tabletReceiptMsg','Pagamento '+payMode+': carica ora la foto o il PDF della ricevuta prima di chiudere il Foglio Viaggio.','warn');
-    if($('tabletReceiptSection'))$('tabletReceiptSection').scrollIntoView({behavior:'smooth',block:'center'});
-   }
   }
+  if(creationWarning)msg('tabletMsg',creationWarning,'warn');
  }
 }
 $('tabletTariffToggle').onclick=()=>{
@@ -11564,38 +11568,59 @@ $('tabletTariffToggle').onclick=()=>{
  if(!$('tabletPricePanel').classList.contains('hidden'))tabletRenderTariffPrices();
 };
 tabletUpdateImmediateDraftButton();
+function tabletImmediateShowDraftChoice(show){
+ $('tabletImmediateDraftChoice').classList.toggle('hidden',!show);
+ $('tabletImmediateForm').classList.toggle('hidden',show);
+}
+async function tabletOpenFreshImmediate(){
+ tabletImmediateShowDraftChoice(false);
+ msg('tabletImmediateStatus','');
+ msg('tabletAdMsg','');
+ $('tabletImmediatePanel').classList.remove('hidden');
+ $('tabletImmediatePanel').scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  tabletApplyImmediateTypeRules();
+  await Promise.all([tabletLoadCrewPeople(),tabletPrefillImmediateKm()]);
+ }catch(e){msg('tabletImmediateStatus','Impossibile caricare alcuni dati: '+(e.message||String(e))+'. Riprova ad aprire il servizio.','warn');}
+}
 $('tabletResumeDraft').onclick=async()=>{
+ tabletUpdateImmediateDraftButton();
  const panel=$('tabletImmediatePanel');
  panel.classList.remove('hidden');
  msg('tabletImmediateStatus','');
  panel.scrollIntoView({behavior:'smooth',block:'start'});
  if($('tabletResumeDraft').dataset.hasDraft!=='yes'){
-  msg('tabletAdMsg','Nessuna bozza in questa sessione del browser. Se i dati sono nell’app installata, apri quell’app originale: le bozze locali possono essere separate fra app e browser. Non cancellare dati o cache.','warn');
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  tabletImmediateShowDraftChoice(false);
+  msg('tabletImmediateStatus','Nessuna bozza in questa sessione del browser. Se i dati sono nell’app installata, apri quell’app originale. Non cancellare dati o cache.','warn');
   return;
  }
- await tabletLoadCrewPeople();
- if(!tabletRestoreImmediateDraft())return msg('tabletAdMsg','Nessuna bozza trovata in questa sessione. Apri l’app originale dove hai salvato i dati.','warn');
- panel.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  await tabletLoadCrewPeople();
+  if(!tabletRestoreImmediateDraft())return msg('tabletImmediateStatus','Nessuna bozza trovata in questa sessione.','warn');
+  tabletImmediateShowDraftChoice(false);
+ }catch(e){msg('tabletImmediateStatus','Impossibile riprendere la bozza: '+(e.message||String(e)),'warn');}
+};
+$('tabletImmediateContinueDraft').onclick=()=>$('tabletResumeDraft').click();
+$('tabletImmediateDiscardDraft').onclick=async()=>{
+ if(tabletBusy)return;
+ if(!confirm('Confermi che la vecchia bozza è già stata utilizzata o non serve più? Sarà eliminata solo la bozza locale, senza modificare servizi e Fogli Viaggio registrati.'))return;
+ tabletClearImmediateDraft();
+ if($('tabletResumeDraft').dataset.hasDraft==='yes')return msg('tabletImmediateStatus','Impossibile eliminare la bozza locale.','warn');
+ $('tabletImmediateForm').reset();
+ await tabletOpenFreshImmediate();
 };
 $('tabletImmediateToggle').onclick=async()=>{
  tabletUpdateImmediateDraftButton();
  const panel=$('tabletImmediatePanel');
  if($('tabletResumeDraft').dataset.hasDraft==='yes'){
+  tabletImmediateShowDraftChoice(true);
   panel.classList.remove('hidden');
+  msg('tabletImmediateStatus','È presente una bozza locale. Se il relativo servizio è già stato effettuato e chiuso, premi «Bozza già utilizzata · Nuovo servizio». Altrimenti riprendi la bozza.','warn');
   panel.scrollIntoView({behavior:'smooth',block:'start'});
-  msg('tabletImmediateStatus','Hai già una bozza salvata. Premi «Riprendi bozza salvata» per recuperarla prima di iniziare un nuovo servizio. I dati non saranno cancellati.','warn');
   return;
  }
- msg('tabletImmediateStatus','');
- panel.classList.toggle('hidden');
- if(!panel.classList.contains('hidden')){
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
-  try{
-   tabletApplyImmediateTypeRules();
-   await Promise.all([tabletLoadCrewPeople(),tabletPrefillImmediateKm()]);
-  }catch(e){msg('tabletImmediateStatus','Impossibile caricare alcuni dati: '+(e.message||String(e))+'. Riprova ad aprire il servizio.','warn');}
- }
+ if(!panel.classList.contains('hidden')){panel.classList.add('hidden');return;}
+ await tabletOpenFreshImmediate();
 };
 if($('tabletReceiptUpload'))$('tabletReceiptUpload').onclick=()=>uploadPaymentReceipt(tabletCurrentSheet,'tabletReceiptFile','tablet');
 $('tabletPriceGroup').onchange=tabletRenderTariffPrices;
