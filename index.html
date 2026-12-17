@@ -3276,11 +3276,12 @@ Causale: numero preventivo</textarea>
   <div class="vol-home-turn-head"><h2>I miei turni</h2><button type="button" class="vol-home-all" data-vol-home-target="volShiftsSection">Vedi tutti →</button></div>
   <div id="volHomeTurns" class="vol-home-turns"><div class="notice">Caricamento dei tuoi prossimi turni...</div></div>
   <div class="vol-home-summary">
-   <div class="stat"><small>ORE MESE</small><b id="volHoursM">0</b><span class="muted" id="volHoursMMin"></span></div>
-   <div class="stat"><small>ORE TRIMESTRE</small><b id="volHoursT">0</b><span class="muted" id="volHoursTMin"></span></div>
+   <div class="stat"><small>ORE MESE</small><b id="volHoursM">—</b><span class="muted" id="volHoursMMin"></span></div>
+   <div class="stat"><small>ORE TRIMESTRE</small><b id="volHoursT">—</b><span class="muted" id="volHoursTMin"></span></div>
    <div class="stat"><small>TURNI PROSSIMI</small><b id="volTurnCount">0</b></div>
    <div class="stat"><small>SERVIZI ASSEGNATI</small><b id="volServiceCount">0</b></div>
   </div>
+  <div id="volHoursStatus" class="muted" role="status" aria-live="polite"></div>
   <div class="actions vol-home-footer"><button id="vrefresh" type="button" class="btn secondary">↻ Aggiorna la Home</button><button type="button" class="btn secondary" data-vol-home-target="volProfileSection">👤 Profilo</button></div>
  </div>
 </section>
@@ -8836,7 +8837,7 @@ function renderPeopleTable(){
   const mh=peopleHoursCache.find(x=>x.badge===p.badge)||{};
   const mese=Number(mh.ore_mese||0), trim=Number(mh.ore_trimestre||0);
   const minM=Number(mh.ore_minime_mensili||p.ore_minime_mensili||28), minT=Number(mh.ore_minime_trimestrali||p.ore_minime_trimestrali||84);
-  return '<tr><td>'+esc(p.badge)+'</td><td><b>'+esc(p.nome_completo)+'</b></td><td><b>'+esc(p.dipendente?'DIPENDENTE':'VOLONTARIO')+'</b></td><td>'+esc(p.stato_anagrafico||'ATTIVO')+'</td><td>'+esc(qs||'—')+'</td>'+(hideVolunteerHours?'':'<td>'+(p.dipendente?'—':'<b>'+esc(mese.toFixed(2))+'</b> / '+esc(minM))+'</td><td>'+(p.dipendente?'—':'<b>'+esc(trim.toFixed(2))+'</b> / '+esc(minT))+'</td>')+'<td>'+esc(p.telefono||'—')+'</td><td>'+volunteerAppStatusMarkup(p)+'</td><td><button class="btn secondary" data-edit-person="'+esc(p.badge)+'">Apri / modifica</button> <button class="btn blue" type="button" data-person-documents="'+esc(p.badge)+'">📁 Documenti</button></td></tr>';
+  return '<tr><td>'+esc(p.badge)+'</td><td><b>'+esc(p.nome_completo)+'</b></td><td><b>'+esc(p.dipendente?'DIPENDENTE':'VOLONTARIO')+'</b></td><td>'+esc(p.stato_anagrafico||'ATTIVO')+'</td><td>'+esc(qs||'—')+'</td>'+(hideVolunteerHours?'':'<td>'+(p.dipendente?'—':'<b>'+esc(cgeFormatMonteOre(mese))+'</b> / '+esc(minM))+'</td><td>'+(p.dipendente?'—':'<b>'+esc(cgeFormatMonteOre(trim))+'</b> / '+esc(minT))+'</td>')+'<td>'+esc(p.telefono||'—')+'</td><td>'+volunteerAppStatusMarkup(p)+'</td><td><button class="btn secondary" data-edit-person="'+esc(p.badge)+'">Apri / modifica</button> <button class="btn blue" type="button" data-person-documents="'+esc(p.badge)+'">📁 Documenti</button></td></tr>';
  }).join(''):'<tr><td colspan="'+(hideVolunteerHours?8:10)+'">Nessuna persona corrisponde al filtro selezionato.</td></tr>';
 
  $('ptbody').querySelectorAll('[data-edit-person]').forEach(b=>b.onclick=()=>window.editPerson(b.dataset.editPerson));
@@ -15026,23 +15027,61 @@ $('volOrdNext').onclick=()=>{volOrdCursor=new Date(volOrdCursor.getFullYear(),vo
 $('volOrdToday').onclick=()=>{volOrdCursor=new Date();volOrdSelected=todaySafe();loadVolOrd()};
 $('volOrdRefresh').onclick=loadVolOrd;
 
+function cgeFormatMonteOre(hours){
+ const minutes=Math.max(0,Math.round(Number(hours||0)*60));
+ return Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min';
+}
+let cgeHoursRequest=null,cgeHoursBadge=null;
+function cgeVolunteerAreaVisible(){return !!volunteerBadge&&$('volApp')&&!$('volApp').classList.contains('hidden')&&document.visibilityState==='visible'}
+async function refreshVolunteerHours(){
+ if(!cgeVolunteerAreaVisible())return;
+ const badge=volunteerBadge;
+ if(cgeHoursBadge!==badge){
+  cgeHoursBadge=badge;
+  $('volHoursM').textContent='—';$('volHoursT').textContent='—';
+  $('volHoursMMin').textContent='';$('volHoursTMin').textContent='';
+ }
+ if(cgeHoursRequest?.badge===badge)return cgeHoursRequest.promise;
+ const token={badge,promise:null};cgeHoursRequest=token;
+ token.promise=(async()=>{
+  $('volHoursStatus').textContent='Aggiornamento ore…';
+  try{
+   const r=await sb.from('v_personale_monte_ore').select('badge,ore_mese,ore_trimestre,ore_minime_mensili,ore_minime_trimestrali').eq('badge',badge).maybeSingle();
+   if(cgeHoursRequest!==token||volunteerBadge!==badge||!cgeVolunteerAreaVisible())return;
+   if(r.error||!r.data)throw (r.error||new Error('Monte ore non disponibile'));
+   const h=r.data;
+   $('volHoursM').textContent=cgeFormatMonteOre(h.ore_mese);
+   $('volHoursT').textContent=cgeFormatMonteOre(h.ore_trimestre);
+   $('volHoursMMin').textContent=' / '+Number(h.ore_minime_mensili??28)+' h';
+   $('volHoursTMin').textContent=' / '+Number(h.ore_minime_trimestrali??84)+' h';
+   $('volHoursStatus').textContent='Ore aggiornate alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date());
+  }catch(e){
+   if(cgeHoursRequest===token&&volunteerBadge===badge&&cgeVolunteerAreaVisible())$('volHoursStatus').textContent='Ore non aggiornate. Riprova con Aggiorna la Home.';
+  }finally{if(cgeHoursRequest===token)cgeHoursRequest=null}
+ })();
+ return token.promise;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshVolunteerHours()});
+window.addEventListener('focus',()=>{void refreshVolunteerHours()});
+window.addEventListener('online',()=>{void refreshVolunteerHours()});
+setInterval(()=>{if(cgeVolunteerAreaVisible())void refreshVolunteerHours()},60000);
 async function loadVolunteerArea(){
  if(!volunteerBadge)return;
+ void refreshVolunteerHours();
  msg('volmsg','Aggiornamento dati...');
  try{
-  const [pr,qr,qd,hr,tpr,avr,srv,dr,nr]=await Promise.all([
+  const [pr,qr,qd,tpr,avr,srv,dr,nr]=await Promise.all([
    sb.from('personale').select('badge,nome_completo,stato_anagrafico,telefono,email,data_ingresso,data_nascita,codice_fiscale,indirizzo,comune,provincia,cap').eq('badge',volunteerBadge).maybeSingle(),
    sb.from('personale_qualifiche').select('codice_qualifica,valida_dal,valida_al').eq('badge_personale',volunteerBadge).eq('attiva',true),
    sb.from('qualifiche').select('codice,nome').eq('attiva',true).order('ordine'),
-   sb.from('v_personale_monte_ore').select('*').eq('badge',volunteerBadge).maybeSingle(),
    sb.from('turni_personale').select('id,turno_id,ruolo,risposta,risposto_il,nota_risposta_volontario').eq('badge_personale',volunteerBadge),
    sb.from('disponibilita_personale').select('*').eq('badge_personale',volunteerBadge).gte('fine',new Date().toISOString()).order('inizio'),
    sb.rpc('cge_volontario_servizi'),
    sb.from('documenti_personale').select('*').eq('badge_personale',volunteerBadge).order('created_at',{ascending:false}),
    sb.from('notifiche_volontari').select('id,badge_personale,servizio_id,tipo,titolo,messaggio,created_at,letta_il').eq('badge_personale',volunteerBadge).order('created_at',{ascending:false}).limit(30)
   ]);
-  const err=[pr.error,qr.error,qd.error,hr.error,tpr.error,avr.error,srv.error,dr.error,nr.error].find(Boolean);if(err)throw err;
-  const person=pr.data||{},hours=hr.data||{},quals=qr.data||[],qdefs=qd.data||[],tp=tpr.data||[],availability=avr.data||[],services=(srv.data||[]).filter(x=>!['COMPLETATO','CHIUSO','TERMINATO','CONTABILIZZATO','DA CONTABILIZZARE','ANNULLATO'].includes(String(x.stato||'').trim().toUpperCase())&&!['CHIUSO','TERMINATO','COMPLETATO','CONTABILIZZATO','DA CONTABILIZZARE','ANNULLATO'].includes(String(x.stato_gestionale||'').trim().toUpperCase())),documents=dr.data||[];
+  const err=[pr.error,qr.error,qd.error,tpr.error,avr.error,srv.error,dr.error,nr.error].find(Boolean);if(err)throw err;
+  const person=pr.data||{},quals=qr.data||[],qdefs=qd.data||[],tp=tpr.data||[],availability=avr.data||[],services=(srv.data||[]).filter(x=>!['COMPLETATO','CHIUSO','TERMINATO','CONTABILIZZATO','DA CONTABILIZZARE','ANNULLATO'].includes(String(x.stato||'').trim().toUpperCase())&&!['CHIUSO','TERMINATO','COMPLETATO','CONTABILIZZATO','DA CONTABILIZZARE','ANNULLATO'].includes(String(x.stato_gestionale||'').trim().toUpperCase())),documents=dr.data||[];
   volNotifications=nr.data||[];renderVolunteerNotifications();
    vfcalQualificationRows=quals;
   let turns=[];
@@ -15050,8 +15089,6 @@ async function loadVolunteerArea(){
   if(ids.length){const tr=await sb.from('turni').select('id,data_turno,ora_inizio,ora_fine,tipo_turno,mezzo,stato,note').in('id',ids).gte('data_turno',today()).order('data_turno').order('ora_inizio');if(tr.error)throw tr.error;turns=tr.data||[]}
   const tmap=Object.fromEntries(turns.map(x=>[x.id,x]));
   const futureAssignments=tp.map(a=>({...a,turno:tmap[a.turno_id]})).filter(x=>x.turno);
-  $('volHoursM').textContent=Number(hours.ore_mese||0).toFixed(1);$('volHoursT').textContent=Number(hours.ore_trimestre||0).toFixed(1);
-  $('volHoursMMin').textContent=' / '+Number(hours.ore_minime_mensili||28)+' h';$('volHoursTMin').textContent=' / '+Number(hours.ore_minime_trimestrali||84)+' h';
   $('volTurnCount').textContent=futureAssignments.length;$('volServiceCount').textContent=services.filter(x=>x.data_servizio>=today()).length;
   $('volProfile').innerHTML='<b>'+esc(person.nome_completo||prof?.nome||'Volontario')+'</b><br>Badge '+esc(person.badge||volunteerBadge)+' · Stato: <span class="pill g">'+esc(person.stato_anagrafico||'ATTIVO')+'</span><br>Ingresso: '+esc(person.data_ingresso||'—');$('volAccessBadge').value=person.badge||volunteerBadge;
   $('volPhone').value=person.telefono||'';$('volEmail').value=person.email||'';$('volBirth').value=person.data_nascita||'';$('volCF').value=person.codice_fiscale||'';$('volAddress').value=person.indirizzo||'';$('volCity').value=person.comune||'';$('volProvince').value=person.provincia||'';$('volCap').value=person.cap||'';
@@ -15181,7 +15218,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshPwaInstallUI()});
 if($('pwaInstallBtn'))$('pwaInstallBtn').onclick=requestPwaInstall;
 if($('pwaInstallShort'))$('pwaInstallShort').onclick=requestPwaInstall;
-const CGE_APP_BUILD='14.87-session-recovery';
+const CGE_APP_BUILD='14.88-monte-ore-20261217';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
