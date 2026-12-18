@@ -8137,6 +8137,12 @@ function updateDetailEquipmentAmount(){
   $('dFinal').value=Math.max(0,Math.round((Number(currentService.importo_finale)+diff)*100)/100).toFixed(2);
 }
 ['dSediaMotorizzata','dBarellaBariatrica'].forEach(id=>$(id).onchange=updateDetailEquipmentAmount);
+function cgePreviewDetailFinalAmount(){
+ const amount=$('dAmount').value,discount=Number($('dDiscount').value||0);
+ $('dFinal').value=amount===''?'':Math.max(0,Math.round((Number(amount)-discount)*100)/100).toFixed(2);
+}
+$('dAmount').addEventListener('input',cgePreviewDetailFinalAmount);
+$('dDiscount').addEventListener('input',cgePreviewDetailFinalAmount);
 $('dDocumentSave').onclick=async()=>{
  if(!currentServiceId||prof?.ruolo!=='AMMINISTRATORE')return;
  const documento=$('dDocumentType').value;
@@ -8233,18 +8239,18 @@ $('detailForm').onsubmit=async e=>{
  };
  if(isEvent)row.paziente_id=null;
  if(prof?.ruolo!=='CENTRALINO')row.note_amministrazione=$('dAdminNotes').value.trim()||null;
- const r=await sb.from('servizi_giornalieri').update(row).eq('id',currentServiceId);
+ const r=await sb.from('servizi_giornalieri').update(row).eq('id',currentServiceId).select('id,importo_finale').single();
  if(r.error)return msg('dSaveMsg',r.error.message,'err');
- const existingSheet=await sb.from('fogli_viaggio').select('id,stato').eq('servizio_giornaliero_id',currentServiceId).maybeSingle();
+ const existingSheet=await sb.from('fogli_viaggio').select('id,stato,totale_servizio').eq('servizio_giornaliero_id',currentServiceId).maybeSingle();
  if(existingSheet.error)return msg('dSaveMsg','Servizio salvato, ma controllo Foglio Viaggio non riuscito: '+existingSheet.error.message,'warn');
  if(existingSheet.data&&existingSheet.data.stato!=='CHIUSO'){
   const sync=await sb.rpc('cge_sincronizza_foglio_viaggio',{p_servizio:currentServiceId});
   if(sync.error)return msg('dSaveMsg','Servizio salvato, ma sincronizzazione Foglio Viaggio non riuscita: '+sync.error.message,'warn');
-  msg('dSaveMsg','Modifiche salvate e Foglio Viaggio esistente sincronizzato, mezzo compreso.','ok');
- }else{
-  msg('dSaveMsg',existingSheet.data?'Modifiche salvate. Il Foglio Viaggio è chiuso e non è stato modificato.':'Modifiche salvate. Nessun Foglio Viaggio è stato creato automaticamente.','ok');
  }
+ const verifiedFinal=r.data.importo_finale;
+ const hasAlignedSheet=existingSheet.data&&verifiedFinal!==null&&Math.abs(Number(existingSheet.data.totale_servizio)-Number(verifiedFinal))<.005;
  await loadServiceDetail();
+ msg('dSaveMsg',hasAlignedSheet?'Modifiche salvate. Importo allineato al Foglio Viaggio e al Registro Incassi: '+euro(verifiedFinal)+'.':existingSheet.data&&existingSheet.data.stato!=='CHIUSO'?'Modifiche salvate e Foglio Viaggio sincronizzato.':existingSheet.data?'Modifiche salvate. Foglio Viaggio chiuso.':'Modifiche salvate. Nessun Foglio Viaggio è stato creato automaticamente.','ok');
 };
 
 async function detailAction(action,motivo=null){
@@ -15218,7 +15224,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshPwaInstallUI()});
 if($('pwaInstallBtn'))$('pwaInstallBtn').onclick=requestPwaInstall;
 if($('pwaInstallShort'))$('pwaInstallShort').onclick=requestPwaInstall;
-const CGE_APP_BUILD='14.88-monte-ore-20261217';
+const CGE_APP_BUILD='14.89-allineamento-importi-20261218';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
