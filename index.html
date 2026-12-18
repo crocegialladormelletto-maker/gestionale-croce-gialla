@@ -333,6 +333,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  body.print-roster #emergency .hero,body.print-roster #assistance .hero{padding:0 0 8px!important;border:0!important;background:#fff!important}
 }
 .as-candidate-target{outline:3px solid #deb721;outline-offset:2px;background:#fff7d6!important;scroll-margin-top:115px}
+.nav[data-v="dimissioni"]{background:#087e8b;border-color:#076674;color:#fff}
+.dim-planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.dim-planner .section{min-width:0;margin:0}.dim-planner .dim-date{min-height:72px}.dim-planner .dim-date b{font-size:15px}.dim-planner .dim-person{font-size:14px}.dim-planner .dim-admin-assign select{max-width:100%}.dim-planner .dim-admin-assign .actions{flex-wrap:wrap}
+@media(max-width:1050px){.dim-planner{grid-template-columns:1fr}}
 .dim-dash-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,360px);gap:14px;align-items:start}
 .dim-dash-main{min-width:0}.dim-dash-side{margin:11px 0;min-width:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .dim-weekdays,.dim-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
@@ -881,7 +885,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.87</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.88</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -935,7 +939,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.87</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.88</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -944,6 +948,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button class="nav" data-v="calendar">📅 Calendario servizi</button>
 <button class="nav" data-v="patients">🪪 Anagrafica pazienti</button>
 <button class="nav" data-v="emergency">🚨 Emergenza 118</button>
+<button class="nav" data-v="dimissioni">🚑 Turni Dimissioni</button>
 <button class="nav" type="button" data-admin-only="true" data-href="pedemontana/?v=20261212-preview1">🚑 Turni Pedemontana</button>
 <button class="nav" data-v="assistance">🎪 Manifestazioni e assistenze</button>
 <button class="nav" type="button" data-v="agendaPres" data-admin-only="true">📅 Appuntamenti Presidente</button>
@@ -977,7 +982,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
 <section id="agendaEvents" class="surface hidden" style="padding:22px"><h2>Eventi e manifestazioni</h2><div id="agendaEventsMsg"></div></section>
-<section id="dash" class="surface dash-essential"><div class="hero"><h1>Dashboard operativa</h1><p>Situazione immediata di equipaggi, mezzi e criticità. I servizi si consultano nei calendari.</p><div class="actions"><button class="btn yellow jump" data-v="calendar">📅 Calendario servizi</button><button class="btn secondary jump" data-v="emergency">🚨 Emergenza 118</button><button class="btn secondary jump" data-v="assistance">🎪 Assistenze</button><button class="btn secondary jump" data-v="shifts">👥 Turni</button><button class="btn secondary jump" data-v="new">✚ Nuovo servizio</button><button class="btn secondary" id="dashDuplicateService" type="button">📑 Duplica</button><button class="btn secondary jump" data-v="communications">📣 Comunicazioni</button></div></div><div class="pad">
+<section id="dash" class="surface dash-essential"><div class="hero"><h1>Dashboard operativa</h1><p>Situazione immediata di equipaggi, mezzi e criticità. I servizi si consultano nei calendari.</p><div class="actions"><button class="btn yellow jump" data-v="calendar">📅 Calendario servizi</button><button class="btn secondary jump" data-v="emergency">🚨 Emergenza 118</button><button class="btn secondary jump" data-v="dimissioni">🚑 Turni Dimissioni</button><button class="btn secondary jump" data-v="assistance">🎪 Assistenze</button><button class="btn secondary jump" data-v="shifts">👥 Turni</button><button class="btn secondary jump" data-v="new">✚ Nuovo servizio</button><button class="btn secondary" id="dashDuplicateService" type="button">📑 Duplica</button><button class="btn secondary jump" data-v="communications">📣 Comunicazioni</button></div></div><div class="pad">
 <div id="cgeDashboardAgendas" class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:16px">
  <div id="cgeDashPresidentBox" data-admin-only="true" class="card" style="padding:16px;border-top:5px solid #ffdb17">
   <h3>📅 Appuntamenti Presidente</h3><div id="cgeDashPresidentList">Caricamento appuntamenti...</div>
@@ -1067,19 +1072,28 @@ document.addEventListener('DOMContentLoaded',()=>{
  <div id="dashCriticalAssistanceList" style="margin-top:8px"></div>
 </div>
 <div class="section"><h3>🔎 Cerca un servizio</h3><p class="muted">Trova servizi futuri o passati per paziente, manifestazione, destinazione, tipo servizio, mezzo o numero Foglio Viaggio.</p><div class="grid3"><div class="field"><label>Parola da cercare</label><input id="dashServiceSearch" placeholder="Es. Borgomanero, cognome, manifestazione…" autocomplete="off"></div><div class="field"><label>Data (facoltativa)</label><input id="dashServiceDate" type="date"></div><div class="field"><label>&nbsp;</label><div class="actions"><button id="dashServiceFind" class="btn yellow" type="button">🔎 Cerca servizi</button><button id="dashServiceAll" class="btn secondary" type="button">Tutti i servizi</button></div></div></div><div id="dashServiceMsg"></div></div><div class="grid2"><div class="section"><h3>Prossimi servizi</h3><div id="next"></div></div><div class="section"><h3>Scadenze mezzi</h3><div id="nextExp"></div></div></div>
-</div><aside class="dim-dash-side section">
- <h3>🚑 Turni DIMISSIONI</h3><div class="muted">Iscrizioni definitive dei volontari: l’equipaggio base è completo con un autista e un capo servizio; possono poi essere aggiunti gli altri componenti.</div>
- <div class="actions" style="justify-content:space-between;margin-top:10px"><b id="dimAdminTitle"></b><div class="actions">
- <button id="dimAdminPrev" class="btn secondary" type="button">←</button>
- <button id="dimAdminToday" class="btn yellow" type="button">Oggi</button>
- <button id="dimAdminNext" class="btn secondary" type="button">→</button>
- <button id="dimAdminRefresh" class="btn secondary" type="button">↻</button></div></div>
- <div id="dimAdminMsg"></div>
- <div class="dim-weekdays"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
- <div id="dimAdminGrid" class="dim-month-grid dim-month-small"></div>
- <h4 id="dimAdminDayTitle" style="margin:12px 0 5px"></h4><div id="dimAdminDay"></div>
- </aside></div></div></section>
+</div><aside class="dim-dash-side section"><h3>🚑 Turni Dimissioni</h3><button type="button" class="btn secondary jump" data-v="dimissioni">Apri calendario dimissioni</button></aside></div></div></section>
 
+
+<section id="dimissioni" class="surface hidden">
+ <div class="hero"><h2>🚑 Turni Dimissioni</h2><p>Calendario delle fasce orarie e iscrizioni definitive. Le assegnazioni sono condivise con l’APP Volontari.</p></div>
+ <div class="pad">
+  <div class="dim-planner">
+   <div class="section">
+    <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><strong id="dimAdminTitle" style="font-size:18px"></strong><div class="actions">
+     <button id="dimAdminPrev" class="btn secondary" type="button" aria-label="Mese precedente">←</button><button id="dimAdminToday" class="btn yellow" type="button">Oggi</button>
+     <button id="dimAdminNext" class="btn secondary" type="button" aria-label="Mese successivo">→</button><button id="dimAdminRefresh" class="btn secondary" type="button">↻ Aggiorna</button>
+    </div></div>
+    <div id="dimAdminMsg" role="status" aria-live="polite"></div>
+    <div class="dim-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+    <div id="dimAdminGrid" class="dim-month-grid"></div>
+    <p class="muted" style="font-size:12px"><span class="dim-dot ok"></span> Completo &nbsp; <span class="dim-dot partial"></span> Da completare &nbsp; <span class="dim-dot"></span> Nessun iscritto</p>
+    <p class="muted" style="font-size:12px">In ordine: Mattino, Pomeriggio, Sera, Notte. Le ore confluiscono automaticamente nel monte ore a turno concluso; la notte termina alle 07:00 del giorno successivo.</p>
+   </div>
+   <div class="section"><h3 id="dimAdminDayTitle" style="margin:0 0 8px">Equipaggi del giorno</h3><p class="muted">Equipaggio base: autista e capo servizio. Seleziona un giorno per assegnare gli operatori e il mezzo.</p><div id="dimAdminDay"></div></div>
+  </div>
+ </div>
+</section>
 
 <section id="statistics" class="surface hidden" data-admin-only="true">
  <div class="hero"><h1>📊 Statistiche</h1><p>Andamento operativo dell’associazione, servizi, volontari, mezzi e chilometri.</p></div>
@@ -3242,8 +3256,8 @@ Causale: numero preventivo</textarea>
   <aside id="volSide" class="vol-side" aria-label="Menu APP Volontari">
    <div class="vol-side-head"><b>👋 Area volontario</b><span>Scegli una sezione</span></div>
    <button type="button" class="vol-nav active" data-vol-target="volHomeSection">⌂ Home</button>
-      <button type="button" class="vol-nav" data-vol-target="volDimSection">🚑 Turni dimissioni</button>
    <button type="button" class="vol-nav" data-vol-target="volEmgSection">🚨 Emergenza 118</button>
+    <button type="button" class="vol-nav" data-vol-target="volDimSection">🚑 Turni dimissioni</button>
    <button type="button" class="vol-nav" data-vol-target="volRosterSection">🎪 Assistenze manifestazioni</button>
 <button type="button" class="vol-nav" data-vol-target="volAgenda">🎄 Eventi e manifestazioni</button>
    <button type="button" class="vol-nav" data-vol-target="volOrdSection">🚐 Servizi ordinari</button>
@@ -3267,8 +3281,8 @@ Causale: numero preventivo</textarea>
 <a class="vol-home-tile" href="tel:0322282730" aria-label="Chiama il Centralino: 0322 282730"><span class="vol-home-icon vol-home-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h5l1 5-3 2c1.4 2.6 3.4 4.6 6 6l2-3 5 1v5c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/></svg></span><span class="vol-home-label">CENTRALINO</span></a>
 <button type="button" class="vol-home-tile" data-vol-home-target="volAvailabilitySection"><span class="vol-home-icon vol-home-black"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/><circle cx="12" cy="12" r="10"/></svg></span><span class="vol-home-label">DISPONIBILITÀ VOLONTARI</span></button>
 <button type="button" class="vol-home-tile" data-vol-home-target="volEmgSection"><span class="vol-home-icon vol-home-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-1.5-9H6.5L5 16ZM4 19h16M12 3V1M4 5 2 3M20 5l2-2M12 10v3M9 11h6"/></svg></span><span class="vol-home-label">EMERGENZA 118</span></button>
+<button type="button" class="vol-home-tile" data-vol-home-target="volDimSection"><span class="vol-home-icon vol-home-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11v10H3zM14 12h4l3 4v3h-7zM7 5h4M9 3v4"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span class="vol-home-label">TURNI DIMISSIONI</span></button>
 <button type="button" class="vol-home-tile" data-vol-home-target="volOrdSection"><span class="vol-home-icon vol-home-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11v10H3zM14 12h4l3 4v3h-7zM7 5h4M9 3v4"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span class="vol-home-label">SERVIZI ORDINARI</span></button>
-<button type="button" class="vol-home-tile" data-vol-home-target="volDimSection"><span class="vol-home-icon vol-home-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11v10H3zM14 12h4l3 4v3h-7zM7 5h4M9 3v4"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span class="vol-home-label">DIMISSIONI</span></button>
 <button type="button" class="vol-home-tile" data-vol-home-target="volShiftsSection"><span class="vol-home-icon vol-home-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="vol-home-label">I MIEI TURNI</span></button>
 <button type="button" class="vol-home-tile" data-vol-home-target="volCalendarSection"><span class="vol-home-icon vol-home-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M8 14h3M8 18h3M15 14h2"/></svg></span><span class="vol-home-label">IL MIO CALENDARIO</span></button>
 <button type="button" class="vol-home-tile" data-vol-home-target="volAlertsSection"><span class="vol-home-icon vol-home-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21h4"/></svg></span><span class="vol-home-label">AVVISI <span id="volHomeAlertCount" class="vol-home-alert-count hidden"></span></span></button></div>
@@ -3287,13 +3301,13 @@ Causale: numero preventivo</textarea>
 </section>
 
 <section id="volDimSection" class="surface vol-panel vol-panel-dimissioni">
-    <div class="hero"><h2>🚑 Turni DIMISSIONI</h2><p>Iscriviti direttamente a un turno definitivo: scegli giorno, fascia e ruolo. Ogni turno richiede almeno un autista e un soccorritore.</p></div>
+    <div class="hero"><h2>🚑 Turni DIMISSIONI</h2><p>Iscriviti direttamente a un turno definitivo: scegli giorno, fascia e ruolo. L’equipaggio base è completo con un autista e un capo servizio.</p></div>
     <div class="pad">
      <div class="actions" style="justify-content:space-between"><b id="dimVolTitle"></b><div class="actions">
       <button id="dimVolPrev" class="btn secondary" type="button">←</button><button id="dimVolToday" class="btn yellow" type="button">Oggi</button>
       <button id="dimVolNext" class="btn secondary" type="button">→</button><button id="dimVolRefresh" class="btn secondary" type="button">↻ Aggiorna</button>
      </div></div>
-     <p class="muted">Verde: autista e soccorritore presenti. Giallo: turno da completare. L'iscrizione è definitiva e non si può cancellare autonomamente.</p>
+     <p class="muted">Verde: autista e capo servizio presenti. Giallo: turno da completare. L'iscrizione è definitiva. Le ore saranno conteggiate automaticamente a turno concluso.</p>
      <div id="dimVolMsg"></div><div class="dim-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
      <div id="dimVolGrid" class="dim-month-grid"></div><h3 id="dimVolDayTitle" style="margin-top:15px"></h3><div id="dimVolDay"></div>
     </div>
@@ -4169,9 +4183,9 @@ async function view(v,options={}){
   if(options.patient)usePatientForService(options.patient);
  }
  selectView(v);
- const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:async()=>{},calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
+ const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:async()=>{},calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
  // Mantieni aperta la sezione anche se il caricamento remoto è lento o fallisce.
- const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',assistance:'asMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
+ const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',dimissioni:'dimAdminMsg',assistance:'asMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
  const statusId=calendarStatus[v];
  let timeoutId=null;
  if(statusId){
@@ -4208,6 +4222,7 @@ function volunteerGoTo(target){
  $('volMenuToggle')?.setAttribute('aria-expanded','false');
  setVolunteerNavActive(target);
  el.scrollIntoView({behavior:'smooth',block:'start'});
+ if(target==='volDimSection'&&volunteerBadge&&!dimVolBusy)void loadDimissioniVol();
 }
 if($('volMenuToggle'))$('volMenuToggle').onclick=()=>{
  const layout=$('volApp')?.querySelector('.vol-layout');
@@ -7740,7 +7755,6 @@ async function dashboard(){
   if($('s9Count'))$('s9Count').textContent=paid.length+' '+(paid.length===1?'nota pagata':'note pagate');
   if($('s10Count'))$('s10Count').textContent=due.length+' '+(due.length===1?'nota emessa':'note emesse');
  }
- await loadDimissioniAdmin();
  $('next').innerHTML=n.length?n.map(x=>'<div class="box"><b>'+esc(x.data_servizio)+' · '+esc((x.ora_partenza_prevista||'').slice(0,5))+' · Mezzo '+esc(x.mezzo)+'</b><br>'+esc(x.tipo_servizio||'Servizio')+' · '+esc(x.destinazione||'')+' <span class="pill">'+esc(x.stato_gestionale)+'</span></div>').join(''):'<div class="notice">Nessun servizio programmato.</div>';
  $('nextExp').innerHTML=exp.length?exp.map(x=>'<div class="box"><b>Mezzo '+esc(x.mezzo)+' · '+esc(x.tipo_scadenza)+'</b><br>'+esc(x.data_scadenza)+' · '+esc(x.descrizione||'')+' <span class="pill '+(x.stato_scadenza==='SCADUTA'?'r':'')+'">'+esc(x.stato_scadenza)+'</span></div>').join(''):'<div class="notice">Nessuna scadenza inserita.</div>';
 }
@@ -9389,8 +9403,8 @@ function dimRenderDay(kind){
    ' · <b>'+esc(dimRoleLabel(row.ruolo))+'</b>'+
    (admin&&prof?.ruolo==='AMMINISTRATORE'?'<button type="button" class="btn danger" style="padding:3px 7px;margin-left:4px" data-dim-remove="'+esc(row.id)+'">Rimuovi</button>':'')+
    '</div>').join(''),
-  missing=['AUTISTA','SOCCORRITORE'].filter(role=>!slot.some(x=>x.ruolo===role)).map(dimRoleLabel),
-  state=covered?'Coperto · autista e soccorritore presenti':'Da completare · mancano '+missing.join(' e '),
+  missing=['AUTISTA','CAPO_SERVIZIO'].filter(role=>!slot.some(x=>x.ruolo===role)).map(dimRoleLabel),
+  state=covered?'Coperto · autista e capo servizio presenti':'Da completare · mancano '+missing.join(' e '),
   mezzo=slot.find(x=>x.mezzo)?.mezzo||'';
   const eligible=['AUTISTA','CAPO_SERVIZIO','SOCCORRITORE','SECONDO_SOCCORRITORE'].filter(role=>!slot.some(x=>x.ruolo===role)&&vfcalQualificationRows.some(q=>
    q.codice_qualifica===role&&(!q.valida_dal||q.valida_dal<=day)&&(!q.valida_al||q.valida_al>=day)));
@@ -9400,7 +9414,7 @@ function dimRenderDay(kind){
     '<button type="button" class="btn yellow" data-dim-join="'+fascia+'">Mi segno (definitivo)</button></div>':
     '<div class="muted">Non ci sono ruoli disponibili per l’iscrizione in questa fascia.</div>'):
     (!admin&&mine?'<div class="notice ok">Sei iscritto definitivamente a questa fascia. Per variazioni contatta l’Amministrazione.</div>':'');
-  return '<div class="dim-slot '+(covered?'dim-complete':'dim-incomplete')+'"><b>'+esc(label)+' <span class="vol-fascia-hours">'+esc(volFasciaOrario(fascia))+'</span>'+'</b> <span class="pill '+(covered?'g':'')+'">'+esc(state)+'</span>'+
+  return '<div class="dim-slot '+(covered?'dim-complete':'dim-incomplete')+'"><b>'+esc(label)+' <span class="vol-fascia-hours">'+esc(volFasciaOrario(fascia))+' · '+shiftBandHours(fascia)+' h</span>'+'</b> <span class="pill '+(covered?'g':'')+'">'+esc(state)+'</span>'+
    (peopleHtml||'<div class="muted">Nessun volontario iscritto.</div>')+
    (slot.length?'<div class="muted">🚑 '+(mezzo?'Mezzo assegnato: <b>'+esc(mezzo)+'</b>':'Mezzo non ancora assegnato')+'</div>':'')+action+
    (admin&&slot.length?'<div class="dim-admin-assign"><b>Mezzo della fascia</b>'+emgMezzoEditor(day,fascia,slot).replaceAll('data-emg-mezzo-','data-dim-mezzo-')+'</div>':'')+
@@ -9423,8 +9437,8 @@ function dimAdminAssignControls(day,fascia,slot){
   remaining.map(role=>{
    const candidates=dimAdminEligible.filter(p=>p.ruolo===role&&!slot.some(x=>x.badge_personale===p.badge));
    return '<div class="actions" style="margin-top:6px"><label class="muted" style="min-width:84px">'+dimRoleLabel(role)+'</label>'+
-    '<select data-dim-assign-person="'+esc(fascia)+'-'+role+'" aria-label="Volontario '+dimRoleLabel(role)+' '+esc(fascia)+'" style="min-width:0;flex:1 1 125px">'+
-     '<option value="">Scegli volontario</option>'+
+    '<select data-dim-assign-person="'+esc(fascia)+'-'+role+'" aria-label="Operatore '+dimRoleLabel(role)+' '+esc(fascia)+'" style="min-width:0;flex:1 1 125px">'+
+     '<option value="">Scegli operatore</option>'+
      candidates.map(p=>'<option value="'+esc(p.badge)+'">'+esc(p.nome_completo+' · '+p.badge)+'</option>').join('')+
     '</select><button type="button" class="btn yellow" style="padding:8px" data-dim-assign="'+esc(fascia)+
      '" data-dim-role="'+role+'"'+(candidates.length?'':' disabled')+'>Aggiungi</button></div>';
@@ -9473,6 +9487,7 @@ async function loadDimissioniVol(){
  dimVolRows=r.data||[];dimRenderMonth('Vol');msg('dimVolMsg','');
 }
 async function loadDimissioniAdmin(){
+ if(!await checkGestionaleAuth())return;
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
  const seq=++dimAdminSeq,range=calVisibleRange(dimAdminCursor,'month');
  ++dimAdminEligibleSeq;dimAdminEligible=[];
@@ -9507,7 +9522,7 @@ async function dimJoin(day,fascia){
  try{
   const r=await sb.rpc('cge_dimissioni_segnati',{p_giorno:day,p_fascia:fascia,p_ruolo:role});
   if(r.error)throw r.error;
-  await loadVolunteerArea();msg('dimVolMsg','Turno definitivo registrato. Presentati nella fascia scelta.','ok');
+  await loadVolunteerArea();void refreshVolunteerHours();msg('dimVolMsg','Turno definitivo registrato. Presentati nella fascia scelta: le ore confluiranno nel monte ore a turno terminato.','ok');
  }catch(e){msg('dimVolMsg',e?.code==='23505'?'Questo ruolo è già occupato nella fascia selezionata. Aggiorna i turni.':(e.message||String(e)),'err')}
  finally{dimVolBusy=false}
 }
@@ -15068,7 +15083,7 @@ async function refreshVolunteerHours(){
  return token.promise;
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshVolunteerHours()});
-window.addEventListener('focus',()=>{void refreshVolunteerHours()});
+window.addEventListener('focus',()=>{void refreshVolunteerHours();if(cgeVolunteerAreaVisible()&&!dimVolBusy&&document.querySelector('.vol-nav.active')?.dataset.volTarget==='volDimSection')void loadDimissioniVol()});
 window.addEventListener('online',()=>{void refreshVolunteerHours()});
 setInterval(()=>{if(cgeVolunteerAreaVisible())void refreshVolunteerHours()},60000);
 async function loadVolunteerArea(){
