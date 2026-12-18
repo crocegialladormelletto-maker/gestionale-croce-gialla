@@ -17,7 +17,7 @@ const dateIT=value=>{const v=String(value||'').slice(0,10);return /^\d{4}-\d{2}-
 const parseIT=value=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(value||'').trim());if(!m)return null;const d=new Date(Date.UTC(Number(m[3]),Number(m[2])-1,Number(m[1])));if(d.getUTCFullYear()!==Number(m[3])||d.getUTCMonth()!==Number(m[2])-1||d.getUTCDate()!==Number(m[1]))return null;return m[3]+'-'+m[2]+'-'+m[1]};
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),money=n=>Number(n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'}),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 const notice=(value,kind='')=>{$('status').innerHTML=value?'<div class="notice '+kind+'">'+esc(value)+'</div>':''};
-let authorized=false,busy=false,services=[],notes=[],links=[],sheets=[],payments=[],signals=[],serviceDocuments=new Map();
+let authorized=false,busy=false,reloading=false,services=[],notes=[],links=[],sheets=[],payments=[],signals=[],serviceDocuments=new Map();
 function login(){authorized=false;$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden')}
 async function enter(){
  const u=await sb.auth.getUser();if(!u.data.user)return login();
@@ -264,6 +264,8 @@ async function allPages(table,fields,orderColumn){
  throw new Error('Limite di 10.000 record raggiunto per '+table+'. Registrazione bloccata per sicurezza.');
 }
 async function reload(){
+ if(reloading)return;
+ reloading=true;
  $('save').disabled=true;notice('Caricamento e verifica saldi...');
  try{
   const rs=await Promise.all([
@@ -287,6 +289,7 @@ async function reload(){
   targets();const params=new URLSearchParams(location.search),n=params.get('nota'),service=params.get('servizio');if(n&&notes.some(x=>x.id===n&&isEligibleNote(x))){$('origin').value='note';$('search').value='';targets();$('target').value=n;selected();}else if(service&&services.some(x=>x.servizio_id===service&&!isInternalService(x))){$('origin').value='service';$('search').value='';targets();$('target').value=service;selected();}
   render();notice('');$('save').disabled=false;
  }catch(e){notice('Dati incompleti: '+(e.message||String(e))+'. Nessun incasso consentito.','error')}
+ finally{reloading=false}
 }
 $('origin').onchange=()=>{targets()};
 $('search').oninput=()=>{
@@ -303,7 +306,7 @@ $('search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();remoteFind()}};
 $('searchBtn').onclick=remoteFind;
 $('target').onchange=selected;$('refresh').onclick=reload;$('date').value=dateIT(today());
 $('save').onclick=async()=>{
- if(busy||!authorized)return;
+ if(busy||reloading||!authorized)return;
  const type=$('origin').value,id=$('target').value,amount=Number($('amount').value),date=parseIT($('date').value),method=$('method').value;
  if(!id||!date||!Number.isFinite(amount)||amount<=0||Math.abs(amount*100-Math.round(amount*100))>.001)return notice('Documento, importo positivo e data nel formato GG/MM/AAAA sono obbligatori.','error');
  if(date>today())return notice('La data incasso non può essere futura.','error');
@@ -325,11 +328,11 @@ $('save').onclick=async()=>{
    if(a.error||b.error)throw Error('Controllo incassi esistenti non riuscito');
    const unique=new Map([...(a.data||[]),...(b.data||[])].map(p=>[p.id,p]));
    const fresh=Math.max(0,Number(chk.data.totale_servizio||0)-[...unique.values()].reduce((sum,p)=>sum+Number(p.importo||0),0));
-   if(amount>fresh+.005)throw Error('Residuo modificato: aggiorna senza ripetere la registrazione.');
+   if(Math.abs(fresh-due)>.005)throw Error('Il residuo è cambiato: premi Aggiorna e verifica il nuovo importo prima di registrare.');
    const result=await sb.rpc('cge_registra_incasso_da_nota',{p_nota_id:target.id,p_foglio_id:sheet.id,p_importo:amount,p_modalita:method,p_data:date});if(result.error)throw result.error;
   }else{
    const fresh=await sb.from('v_contabilita_servizi').select('residuo,importo_incassato').eq('servizio_id',id).maybeSingle();if(fresh.error||!fresh.data)throw Error('Servizio non trovato');
-   if(amount>Number(fresh.data.residuo||0)+.005)throw Error('Residuo aggiornato: riprova dopo aggiornamento.');
+   if(Math.abs(Number(fresh.data.residuo||0)-due)>.005)throw Error('Il residuo è cambiato: premi Aggiorna e verifica il nuovo importo prima di registrare.');
    if(Number(fresh.data.importo_incassato||0)>0&&!confirm('Esistono già pagamenti parziali. Confermi un ulteriore incasso?'))return;
    const p=await sb.from('pagamenti_servizi').insert({servizio_id:id,importo:amount,data_pagamento:date,modalita:method,stato:'REGISTRATO',riferimento:$('ref').value.trim()||'Registro Incassi'}).select('id').single();if(p.error||!p.data)throw Error(p.error?.message||'Registrazione non confermata');
   }
@@ -337,5 +340,14 @@ $('save').onclick=async()=>{
  }catch(e){notice(saved?'Incasso registrato ma riepilogo non aggiornato: NON ripetere.':'Incasso non confermato: '+(e.message||String(e)),'error')}
  finally{busy=false;if(saved)$('save').disabled=true;else $('save').disabled=false}
 };
+let lastAutoRefresh=0;
+function refreshRegisterOnReturn(){
+ if(!authorized||busy||reloading||document.visibilityState!=='visible'||$('target').value||$('searchBtn').disabled)return;
+ if(Date.now()-lastAutoRefresh<3000)return;
+ lastAutoRefresh=Date.now();
+ void reload();
+}
+window.addEventListener('focus',refreshRegisterOnReturn);
+document.addEventListener('visibilitychange',refreshRegisterOnReturn);
 enter().catch(e=>{login();$('loginMsg').textContent=String(e.message||e)});
 </script></body></html>
