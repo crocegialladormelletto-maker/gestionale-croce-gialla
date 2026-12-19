@@ -981,7 +981,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.90</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.91</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -989,14 +989,23 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 <div id="centralinoLoginBlock">
 <div style="font-weight:900;color:var(--n);margin-bottom:8px">Accesso Centralino</div>
-<form id="centralinoLoginForm" autocomplete="on">
+<form id="centralinoPinLoginForm" autocomplete="off">
+<div class="grid2">
+ <div class="field"><label for="cop">Codice operatore</label><input id="cop" name="operator-code" autocomplete="username" autocapitalize="characters" maxlength="8" placeholder="OP001" required pattern="[Oo][Pp][0-9]{3,6}" style="text-transform:uppercase"></div>
+ <div class="field"><label for="cpin">PIN personale (4 cifre)</label><input id="cpin" name="operator-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required></div>
+</div>
+<button id="cPinGo" class="btn yellow" type="submit" style="width:100%;margin-top:9px">Accedi al Centralino</button>
+<p id="cPinDeviceHint" class="muted" role="status"></p><div id="cPinLoginMsg" role="status"></div>
+</form>
+<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Accesso di riserva con credenziali precedenti</summary>
+<form id="centralinoLoginForm" autocomplete="off">
 <div class="grid2">
  <div class="field"><label>Username</label><input id="cuser" name="username" value="centralino" autocomplete="username"></div>
  <div class="field"><label>Password</label><input id="cpw" name="password" type="password" autocomplete="current-password"></div>
 </div>
 <button id="cgo" class="btn secondary" type="submit" style="width:100%;margin-top:9px">Accedi al Centralino</button>
 <p class="muted">Per ricordare la password, scegli “Salva password” quando il browser lo propone. Non viene salvata in chiaro dal gestionale.</p>
-</form><div id="cloginmsg"></div>
+</form><div id="cloginmsg"></div></details>
 <div style="margin:14px 0;border-top:1px solid var(--l)"></div>
 </div>
 <div id="monitorLoginBlock">
@@ -1035,7 +1044,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.90</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.91</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -1363,8 +1372,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  <div class="hero"><h2>🔐 Accessi</h2><p>Gestisci credenziali e attivazione di Centralino, Tablet mezzi e Monitor sede in un'unica pagina.</p></div>
  <div class="pad">
   <div class="section"><div class="actions" style="justify-content:space-between"><div><b>Accesso dei volontari</b><br><span class="muted">PIN, reset e disattivazione per badge dalla scheda del volontario.</span></div><button type="button" class="btn secondary jump" data-v="people">🪪 Vai ai volontari</button></div></div>
+<div class="section" id="centralinoPinAdminPanel" data-admin-only="true">
+ <h3>🔑 Centralino · Codice operatore e PIN</h3>
+ <p class="muted">Imposta un PIN personale di quattro cifre per ogni operatore. Il PIN non è visibile dopo il salvataggio; puoi reimpostarlo o disabilitare l'accesso. Il blocco dopo cinque errori si sblocca reimpostando il PIN.</p>
+ <div id="cPinOperatorList"></div>
+ <div class="grid3" style="margin-top:12px">
+ <div class="field"><label for="cPinOperator">Operatore</label><select id="cPinOperator"></select></div>
+ <div class="field"><label for="cPinSet">Nuovo PIN</label><input id="cPinSet" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 cifre"></div>
+ <div class="field"><label for="cPinConfirm">Conferma PIN</label><input id="cPinConfirm" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div></div>
+ <div class="actions"><button type="button" class="btn yellow" id="cPinSetBtn">Imposta / reimposta PIN</button><button type="button" class="btn danger" id="cPinDisableBtn">Disabilita operatore</button><button type="button" class="btn secondary" id="cPinRefreshBtn">Aggiorna</button></div>
+ <div id="cPinAdminMsg" role="status"></div>
+ <hr style="border:0;border-top:1px solid var(--l);margin:18px 0">
+ <h3>Postazioni autorizzate</h3>
+ <p class="muted">Accedi come amministratore sul computer del Centralino, autorizza questo browser una sola volta e poi esci. Il codice e il PIN funzionano solo sulle postazioni autorizzate.</p>
+ <div class="actions"><input id="cPinDeviceName" maxlength="80" placeholder="Es. Computer Centralino sede" aria-label="Nome postazione" style="flex:1;min-width:150px"><button type="button" id="cPinEnrollBtn" class="btn yellow">Autorizza questo browser</button></div>
+ <div id="cPinDeviceList"></div>
+</div>
 <div id="centralinoAdminPanel" class="section" data-admin-only="true">
- <h3>Accesso Centralino</h3>
+ <h3>Accesso Centralino di riserva</h3>
  <p class="muted">Account operativo separato dall’amministratore. Username: <b>centralino</b>. Lascia vuota la password per generarne una temporanea.</p>
  <div class="grid3">
   <div class="field"><label>Username</label><input value="centralino" disabled></div>
@@ -3616,6 +3641,7 @@ let patientDirectoryPage=1;
 const PATIENT_DIRECTORY_PAGE_SIZE=10;
 let patientDirectoryTotal=0;
 let cgeAuthorizedUserId=null;
+let cgeCentralOperator=null;
 let prof=null,people=[],qualifications=[],pq=[],vehicles=[],tariffs=[],tariffDestinations=[],servicesCache=[],currentServiceId=null,currentService=null,currentFoglioId=null,currentFoglio=null,volunteerBadge=null;
 let adminPersonDocuments=[],adminPersonDocumentsBadge='',adminPersonDocumentsRequest=0;
 let volNotifications=[];
@@ -3836,6 +3862,7 @@ function resetNewServiceForm(){
  $('newOperatorCodeInfo').textContent='';
  form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]),textarea').forEach(el=>{el.value=''});
  form.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(el=>{el.checked=false});
+ cgeApplyCentralOperator();
  ['m','t','tar','tarDest'].forEach(id=>{$(id).value=''});
  if($('presaServizio'))$('presaServizio').value=todaySafe();
  $('newDocumentType').value='NOTA_DEBITO';
@@ -4297,7 +4324,7 @@ async function view(v,options={}){
  }
  selectView(v);
  if(v==='new')void cgeRefreshNewVehicles();
- const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:async()=>{},calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
+ const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:loadCentralinoPinAdmin,calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
  // Mantieni aperta la sezione anche se il caricamento remoto è lento o fallisce.
  const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',dimissioni:'dimAdminMsg',assistance:'asMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
  const statusId=calendarStatus[v];
@@ -4523,14 +4550,20 @@ async function enter(authenticatedUser=null,tabletAccessToken=null){
  }
  if(isCentralinoOnlyMode()&&r.data.ruolo!=='CENTRALINO'){await sb.auth.signOut();applyVolunteerOnlyLogin();return msg('cloginmsg','Questo link consente esclusivamente l’accesso al Centralino.','err')}
  cgeAuthorizedUserId=currentUser.id;
- prof=r.data;$('login').classList.add('hidden');
+ prof=r.data;cgeCentralOperator=null;
+ if(prof.ruolo==='CENTRALINO'&&prof.badge_personale){
+  const op=await sb.from('codici_operatori_servizio').select('codice,badge_personale').eq('badge_personale',prof.badge_personale).eq('attivo',true).maybeSingle();
+  if(op.error||!op.data){await sb.auth.signOut({scope:'local'});prof=null;cgeAuthorizedUserId=null;msg('cPinLoginMsg','Operatore non autorizzato o disattivato.','err');return}
+  cgeCentralOperator={codice:op.data.codice,badge_personale:op.data.badge_personale,personale:{nome_completo:prof.nome}};
+ }
+ $('login').classList.add('hidden');
  if(r.data.ruolo==='AMMINISTRATORE'){
   $('app').classList.remove('hidden');$('volApp').classList.add('hidden');$('monitorApp').classList.add('hidden');$('tabletApp').classList.add('hidden');$('who').textContent=(prof.nome||'Amministratore')+' · '+u.data.user.email;applyRoleUI();
   $('d').value=today();$('fd').value='';$('fdTo').value='';$('sd').value=today();$('exdate').value=today();
   await refreshMaster();await openRequestedServiceOrDashboard();return;
  }
  if(r.data.ruolo==='CENTRALINO'){
-  $('app').classList.remove('hidden');$('volApp').classList.add('hidden');$('monitorApp').classList.add('hidden');$('tabletApp').classList.add('hidden');$('who').textContent='Centralino Croce Gialla';applyRoleUI();
+  $('app').classList.remove('hidden');$('volApp').classList.add('hidden');$('monitorApp').classList.add('hidden');$('tabletApp').classList.add('hidden');$('who').textContent=cgeCentralOperator?'Centralino · '+prof.nome+' · '+cgeCentralOperator.codice:'Centralino Croce Gialla';$('out').textContent=cgeCentralOperator?'Cambia operatore':'Esci';applyRoleUI();
   $('d').value=today();$('fd').value='';$('fdTo').value='';$('sd').value=today();$('exdate').value=today();
   await refreshMaster();await openRequestedServiceOrDashboard();return;
  }
@@ -4576,6 +4609,85 @@ $('go').onclick=async()=>{
  }
 };
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+
+// Accesso PIN verificato dal server; il browser memorizza solo il token casuale della postazione.
+const CGE_CPIN_DEVICE_KEY='cge_centralino_postazione_v1';
+function cgePinDevice(){try{return JSON.parse(localStorage.getItem(CGE_CPIN_DEVICE_KEY)||'null')}catch(_){return null}}
+function cgeUpdatePinDeviceHint(){
+ const current=cgePinDevice();
+ $('cPinDeviceHint').textContent=current?.device?'Usa il tuo codice e PIN.':'Questo browser deve essere autorizzato dall’amministratore in Accessi.';
+}
+async function cgeCentralPinRequest(body,admin=false){
+ let authorization='';
+ if(admin){
+  const session=await sb.auth.getSession();
+  authorization=session.data?.session?.access_token||'';
+  if(!authorization)throw new Error('Sessione amministratore non disponibile.');
+ }
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+ try{
+  const headers={'Content-Type':'application/json',apikey:KEY};
+  if(authorization)headers.Authorization='Bearer '+authorization;
+  const r=await fetch(SUPABASE_URL+'/functions/v1/centralino-pin',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',signal:ctrl.signal});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok||data.error)throw new Error(data.error||'Il servizio di accesso non risponde.');
+  return data;
+ }finally{clearTimeout(timer)}
+}
+$('centralinoPinLoginForm').onsubmit=async e=>{
+ e.preventDefault();const button=$('cPinGo');if(button.disabled)return;
+ const code=$('cop').value.trim().toUpperCase(),pin=$('cpin').value,device=cgePinDevice()?.device||'';
+ if(!/^OP[0-9]{3,6}$/.test(code)||!/^\d{4}$/.test(pin))return msg('cPinLoginMsg','Inserisci codice operatore e PIN di quattro cifre.','warn');
+ if(!device)return msg('cPinLoginMsg','Postazione non autorizzata. Chiedi all’amministratore.','warn');
+ button.disabled=true;msg('cPinLoginMsg','Verifica accesso…');
+ try{
+  const r=await cgeCentralPinRequest({action:'login',code,pin,device});
+  const auth=await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});
+  if(auth.error||!auth.data.session)throw new Error('Sessione non disponibile.');
+  $('cpin').value='';
+  await enter(auth.data.user,auth.data.session.access_token);
+  if(!$('app').classList.contains('hidden'))msg('cPinLoginMsg','');
+ }catch(e){$('cpin').value='';msg('cPinLoginMsg',e.message||'Accesso non riuscito.','err');}
+ finally{button.disabled=false}
+};
+cgeUpdatePinDeviceHint();
+let cgePinAdminData=null;
+async function loadCentralinoPinAdmin(){
+ if(prof?.ruolo!=='AMMINISTRATORE')return;
+ try{
+  const saved=$('cPinOperator').value,d=await cgeCentralPinRequest({action:'list'},true);cgePinAdminData=d;
+  const ops=d.operatori||[],dev=d.postazioni||[];
+  $('cPinOperator').innerHTML='<option value="">— Seleziona operatore —</option>'+ops.filter(x=>x.attivo).map(x=>'<option value="'+esc(x.badge)+'">'+esc(x.codice+' · '+x.nome)+'</option>').join('');
+  if(ops.some(x=>x.badge===saved&&x.attivo))$('cPinOperator').value=saved;
+  $('cPinOperatorList').innerHTML=ops.map(x=>'<div class="box" style="margin:5px 0"><div class="actions" style="justify-content:space-between"><span><b>'+esc(x.codice)+'</b> · '+esc(x.nome)+'</span><span class="muted">'+(!x.attivo?'Codice non attivo':!x.pin_configurato?'PIN da impostare':!x.accesso_attivo?'Accesso disabilitato':x.bloccato?'PIN BLOCCATO':'PIN attivo')+'</span></div></div>').join('')||'<p class="muted">Nessun operatore.</p>';
+  const cur=cgePinDevice();
+  $('cPinDeviceList').innerHTML=dev.map(x=>'<div class="box" style="margin:5px 0"><div class="actions" style="justify-content:space-between"><span><b>'+esc(x.nome)+'</b> · '+(x.attiva?'Autorizzata':'Revocata')+(cur?.id===x.id?' · Questo browser':'')+'</span>'+(x.attiva?'<button type="button" class="btn danger" data-cpin-revoke="'+esc(x.id)+'">Revoca</button>':'')+'</div></div>').join('')||'<p class="muted">Nessuna postazione autorizzata.</p>';
+  $('cPinDeviceList').querySelectorAll('[data-cpin-revoke]').forEach(b=>b.onclick=async()=>{if(!confirm('Revocare questa postazione? Non potrà effettuare nuovi accessi tramite PIN.'))return;try{await cgeCentralPinRequest({action:'revoke',id:b.dataset.cpinRevoke},true);if(cur?.id===b.dataset.cpinRevoke)localStorage.removeItem(CGE_CPIN_DEVICE_KEY);cgeUpdatePinDeviceHint();await loadCentralinoPinAdmin();msg('cPinAdminMsg','Postazione revocata.','ok')}catch(e){msg('cPinAdminMsg',e.message,'err')}});
+ }catch(e){msg('cPinAdminMsg',e.message||'Impossibile caricare gli accessi.','err')}
+}
+$('cPinRefreshBtn').onclick=loadCentralinoPinAdmin;
+$('cPinSetBtn').onclick=async()=>{
+ const b=$('cPinSetBtn'),badge=$('cPinOperator').value,pin=$('cPinSet').value;
+ if(!badge||!/^\d{4}$/.test(pin)||pin!==$('cPinConfirm').value)return msg('cPinAdminMsg','Seleziona un operatore e conferma un PIN di quattro cifre.','warn');
+ b.disabled=true;
+ try{await cgeCentralPinRequest({action:'set_pin',badge,pin},true);$('cPinSet').value='';$('cPinConfirm').value='';await loadCentralinoPinAdmin();msg('cPinAdminMsg','PIN impostato. Comunicalo personalmente all’operatore.','ok')}catch(e){msg('cPinAdminMsg',e.message,'err')}finally{b.disabled=false}
+};
+$('cPinDisableBtn').onclick=async()=>{
+ const badge=$('cPinOperator').value;if(!badge)return msg('cPinAdminMsg','Seleziona un operatore.','warn');
+ if(!confirm('Disabilitare l’accesso tramite PIN per questo operatore?'))return;
+ try{await cgeCentralPinRequest({action:'disable',badge},true);await loadCentralinoPinAdmin();msg('cPinAdminMsg','Accesso disabilitato.','ok')}catch(e){msg('cPinAdminMsg',e.message,'err')}
+};
+$('cPinEnrollBtn').onclick=async()=>{
+ const name=$('cPinDeviceName').value.trim();if(!name)return msg('cPinAdminMsg','Indica il nome della postazione.','warn');
+ const b=$('cPinEnrollBtn');b.disabled=true;
+ try{
+  const current=cgePinDevice(),r=await cgeCentralPinRequest({action:'enroll',name},true);
+  localStorage.setItem(CGE_CPIN_DEVICE_KEY,JSON.stringify({id:r.id,device:r.device}));
+  if(current?.id&&current.id!==r.id)await cgeCentralPinRequest({action:'revoke',id:current.id},true);
+  $('cPinDeviceName').value='';cgeUpdatePinDeviceHint();await loadCentralinoPinAdmin();msg('cPinAdminMsg','Questo browser è autorizzato. Esci e accedi con codice operatore e PIN.','ok');
+ }catch(e){msg('cPinAdminMsg',e.message||'Autorizzazione non riuscita.','err')}finally{b.disabled=false}
+};
+
 $('centralinoLoginForm').onsubmit=async e=>{e.preventDefault();const user=$('cuser').value.trim().toLowerCase(),password=$('cpw').value;if(user!=='centralino'||!password)return msg('cloginmsg','Inserisci username centralino e password.','warn');msg('cloginmsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:centralinoLoginEmail(),password});if(r.error)return msg('cloginmsg','Credenziali centralino non valide.','err');enter()};
 
 $('mgo').onclick=async()=>{const user=$('muser').value.trim().toLowerCase(),password=$('mpw').value;if(user!=='monitor'||!password)return msg('mloginmsg','Inserisci username monitor e password.','warn');msg('mloginmsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:monitorLoginEmail(),password});if(r.error)return msg('mloginmsg','Credenziali monitor non valide.','err');enter()};
@@ -4620,7 +4732,7 @@ $('tpw').onkeydown=e=>{if(e.key==='Enter')$('tgo').click()};
 $('vpinToggle').onclick=()=>{const show=$('vpin').type==='password';$('vpin').type=show?'text':'password';$('vpinToggle').textContent=show?'Nascondi':'Mostra'};
 $('vgo').onclick=async()=>{const badge=$('vbadge').value.trim(),pin=$('vpin').value;if(!badge||!pin)return msg('vlmsg','Inserisci badge e PIN.','warn');const b=$('vgo');b.disabled=true;msg('vlmsg','Accesso in corso...');try{const r=await sb.auth.signInWithPassword({email:volunteerLoginEmail(badge),password:pin});if(r.error)return msg('vlmsg','Badge o PIN non validi: '+r.error.message,'err');try{if($('vremember').checked)localStorage.setItem('cge_volunteer_badge',badge);else localStorage.removeItem('cge_volunteer_badge')}catch(_){}await enter();if(!$('volApp').classList.contains('hidden'))msg('vlmsg','');else if($('vlmsg').textContent==='Accesso in corso...')msg('vlmsg','Accesso non completato: verifica che il badge sia attivo.','err');}catch(e){msg('vlmsg','Accesso non riuscito: '+(e?.message||String(e)),'err')}finally{b.disabled=false}};
 $('vpin').onkeydown=e=>{if(e.key==='Enter')$('vgo').click()};
-$('out').onclick=async()=>{resetPerson();await sb.auth.signOut();location.reload()};
+$('out').onclick=async()=>{resetPerson();await sb.auth.signOut(cgeCentralOperator?{scope:'local'}:undefined);location.reload()};
 $('vout').onclick=async()=>{
  await sb.auth.signOut();
  // L'icona installata resta valida; ricarica l'HTML aggiornato, non una copia in cache.
@@ -8545,7 +8657,12 @@ async function cgeRefreshNewVehicles(){
  }
 }
 for(const id of ['d','op','or'])$(id).addEventListener('change',()=>void cgeRefreshNewVehicles());
+function cgeApplyCentralOperator(){
+ const input=$('newOperatorCode');input.readOnly=!!cgeCentralOperator;
+ if(cgeCentralOperator){input.value=cgeCentralOperator.codice;$('newOperatorCodeInfo').textContent='Operatore collegato: '+cgeCentralOperator.personale.nome_completo;}
+}
 async function cgeFindNewOperator(){
+ if(cgeCentralOperator){cgeApplyCentralOperator();return cgeCentralOperator;}
  const code=$('newOperatorCode').value.trim().toUpperCase();
  $('newOperatorCode').value=code;
  if(!/^OP[0-9]{3,6}$/.test(code))return null;
