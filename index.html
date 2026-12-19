@@ -981,7 +981,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.89</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.90</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -1035,7 +1035,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.89</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.90</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -1940,6 +1940,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="serviceDetail" class="surface hidden">
 <div class="hero"><div class="actions" style="justify-content:space-between"><div><h2 id="dtitle">Dettaglio servizio</h2><p id="dsubtitle">Gestione operativa completa del servizio.</p></div><div class="actions"><button id="dDuplicate" class="btn yellow" type="button">📑 Duplica servizio</button><button id="dBack" class="btn secondary">← Torna ai servizi</button></div></div></div>
 <div class="pad">
+<div class="section" id="dRecordedBy"><h3 style="margin:0 0 5px">Registrazione servizio</h3><div id="dRecordedOperator" class="muted">—</div></div>
 <div class="stats">
  <div class="stat"><small>STATO OPERATIVO</small><b id="dStatOp" style="font-size:16px">—</b></div>
  <div class="stat"><small>STATO GESTIONALE</small><b id="dStatGest" style="font-size:16px">—</b></div>
@@ -2151,7 +2152,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </dialog>
 
 <section id="new" class="surface hidden"><div class="hero"><h2>Nuovo servizio ordinario</h2><p id="newServiceTimesHelp">Orari distinti: partenza, carico paziente, arrivo a destinazione e rientro previsto.</p></div><div class="pad"><div id="duplicatePreparedNotice" class="notice ok hidden"></div><form id="form">
-<div class="section"><h3>Servizio e orari</h3><div class="grid3"><div class="field"><label>Data servizio *</label><input id="d" type="date" required></div><div class="field"><label>Mezzo *</label><select id="m" required></select></div><div class="field"><label>Tipo servizio *</label><select id="t" required></select></div><div class="field"><label id="newDepartureLabel">Partenza prevista *</label><input id="op" type="time" required></div><div class="field hidden" id="newPatientLoadTime"><label>Carico paziente</label><input id="oc" type="time"></div><div class="field" id="newDestinationTime"><label>Arrivo a destinazione previsto</label><input id="odest" type="time"></div><div class="field hidden" id="newAssistanceStartTime"><label>Arrivo sul posto / inizio assistenza</label><input id="asStart" type="time"></div><div class="field hidden" id="newAssistanceEndTime"><label>Fine assistenza</label><input id="asEnd" type="time"></div><div class="field"><label id="newReturnLabel">Rientro previsto</label><input id="or" type="time"></div></div></div>
+<div class="section"><h3>Servizio e orari</h3><div class="grid3"><div class="field"><label>Data servizio *</label><input id="d" type="date" required></div><div class="field"><label>Mezzo *</label><select id="m" required></select><div id="newVehicleAvailability" class="muted" role="status" aria-live="polite" style="font-size:12px;margin-top:5px">Indica data e partenza per verificare la disponibilità.</div></div><div class="field"><label>Tipo servizio *</label><select id="t" required></select></div><div class="field"><label id="newDepartureLabel">Partenza prevista *</label><input id="op" type="time" required></div><div class="field hidden" id="newPatientLoadTime"><label>Carico paziente</label><input id="oc" type="time"></div><div class="field" id="newDestinationTime"><label>Arrivo a destinazione previsto</label><input id="odest" type="time"></div><div class="field hidden" id="newAssistanceStartTime"><label>Arrivo sul posto / inizio assistenza</label><input id="asStart" type="time"></div><div class="field hidden" id="newAssistanceEndTime"><label>Fine assistenza</label><input id="asEnd" type="time"></div><div class="field"><label id="newReturnLabel">Rientro previsto</label><input id="or" type="time"></div></div></div>
 <div class="section" id="newManagementData"><h3>Dati gestionali</h3><div class="grid3"><div class="field"><label>Data presa servizio *</label><input id="presaServizio" type="date" required></div></div></div>
 <div class="section" id="newPatientSection"><h3>Paziente / utente</h3>
 <div class="box" style="margin-bottom:12px">
@@ -2196,6 +2197,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="field"><label>File PDF</label><input id="newServiceAttachments" type="file" accept="application/pdf,.pdf" multiple></div>
 <div id="newServiceAttachmentsInfo" class="muted" style="margin-top:6px">Nessun file selezionato.</div>
 </div>
+<div class="section"><h3>Operatore che registra il servizio</h3><div class="field" style="max-width:320px"><label for="newOperatorCode">Codice operatore *</label><input id="newOperatorCode" required maxlength="8" placeholder="Es. OP001" pattern="[Oo][Pp][0-9]{3,6}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><div id="newOperatorCodeInfo" role="status" aria-live="polite" class="muted"></div></div></div>
 <button class="btn yellow" type="submit">Salva servizio</button><div id="fmsg"></div></form></div></section>
 
 <section id="patients" class="surface hidden">
@@ -2257,6 +2259,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  <button id="pPeopleAll" type="button" class="btn secondary" style="font-size:12px">Tutte le anagrafiche</button>
 </div><p class="muted" style="margin-top:7px">Le persone cessate restano nello storico e sono escluse dagli elenchi attivi.</p>
 </div><div class="pad"><div class="section"><h3>Cessazione rapporto associativo</h3><p class="muted">Per dimissioni o espulsioni: verbale di restituzione divisa, tesserino, badge e chiavi. La compilazione del verbale non disattiva automaticamente gli accessi: verificare separatamente la revoca delle credenziali.</p><a class="btn blue" href="cessazione-volontari/" target="_blank" rel="noopener">Apri verbale di cessazione e restituzione</a></div>
+<details class="section" id="pOperatorCodes"><summary style="cursor:pointer;font-weight:800;color:var(--n)">🔑 Codici operatori registrazione servizi</summary>
+ <p class="muted">Assegna un codice univoco al personale autorizzato a registrare servizi. Il codice non è una password.</p>
+ <div id="pOperatorCodeList" class="muted"></div>
+ <div class="grid3" style="margin-top:12px"><div class="field"><label for="pOperatorPerson">Operatore</label><select id="pOperatorPerson"></select></div><div class="field"><label for="pOperatorCode">Codice</label><input id="pOperatorCode" maxlength="8" placeholder="OP005" style="text-transform:uppercase"></div><div class="field"><label for="pOperatorActive">Stato</label><select id="pOperatorActive"><option value="true">Attivo</option><option value="false">Disattivato</option></select></div></div>
+ <div class="actions"><button type="button" class="btn yellow" id="pOperatorSave">Salva codice operatore</button><button type="button" class="btn secondary" id="pOperatorRefresh">↻ Aggiorna</button></div><div id="pOperatorMsg"></div>
+ </details>
 <div class="section"><h3>Scheda personale · dati modificabili</h3><p class="muted">Apri una persona dall’elenco, modifica i campi necessari e premi «Salva modifiche». È possibile modificare anche il numero badge: il gestionale aggiorna automaticamente i collegamenti della persona e, se presente, anche il login dell’app volontari.</p><div class="grid4"><div class="field"><label>Badge *</label><input id="pb"></div><div class="field"><label>Nome *</label><input id="pname"></div><div class="field"><label>Cognome *</label><input id="psurname"></div><div class="field"><label>Stato</label><select id="pstate"><option>ATTIVO</option><option>ASPETTATIVA</option><option>SOSPESO</option><option>CESSATO</option></select></div><div class="field"><label>Telefono</label><input id="pphone"></div><div class="field"><label>Email</label><input id="pemail" type="email"></div><div class="field"><label>Data di nascita</label><input id="pbirth" type="date"></div><div class="field"><label>Data ingresso</label><input id="pentry" type="date"></div><div class="field"><label>Data uscita</label><input id="pexit" type="date"></div><div class="field"><label>Codice fiscale</label><input id="pcf" maxlength="16" style="text-transform:uppercase"></div><div class="field"><label>Indirizzo di residenza</label><input id="paddress"></div><div class="field"><label>Comune</label><input id="pcity"></div><div class="field"><label>Provincia</label><input id="pprovince" maxlength="2" style="text-transform:uppercase"></div><div class="field"><label>CAP</label><input id="pcap" inputmode="numeric" maxlength="5"></div><div class="field"><label>Dipendente</label><select id="pdep"><option value="false">No</option><option value="true">Sì</option></select></div><div class="field" id="pminmField"><label>Ore minime mensili</label><input id="pminm" type="number" min="0" step="1" value="28"></div><div class="field" id="pmintField"><label>Ore minime trimestrali</label><input id="pmint" type="number" min="0" step="1" value="84"></div></div>
 <div class="field" style="margin-top:10px"><label>Qualifiche</label><div id="pquals" class="inline-checks"></div></div>
 <div class="toolbar"><button id="pnew" class="btn secondary">Nuova scheda</button><button id="psave" class="btn yellow">Salva modifiche</button></div><div id="pmsg"></div>
@@ -3816,6 +3824,8 @@ if($('dAttachmentUpload'))$('dAttachmentUpload').onclick=uploadDetailServiceAtta
 
 function resetNewServiceForm(){
  const form=$('form');form.reset();
+ cgeResetNewVehicleCheck();
+ $('newOperatorCodeInfo').textContent='';
  form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]),textarea').forEach(el=>{el.value=''});
  form.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(el=>{el.checked=false});
  ['m','t','tar','tarDest'].forEach(id=>{$(id).value=''});
@@ -3964,6 +3974,7 @@ function duplicatePrepareNewForm(service,opts){
   '. Controlla data, orari, mezzo, tariffa e dati del servizio. L’equipaggio NON viene copiato automaticamente.';
  notice.classList.remove('hidden');
  msg('fmsg','La copia è pronta ma non è ancora salvata. Verifica i dati e premi «Salva servizio» solo quando sono corretti.','warn');
+ void cgeRefreshNewVehicles();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('duplicateKeepTimes').onchange=duplicateSetTimesDisabled;
@@ -4277,6 +4288,7 @@ async function view(v,options={}){
   if(options.patient)usePatientForService(options.patient);
  }
  selectView(v);
+ if(v==='new')void cgeRefreshNewVehicles();
  const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:async()=>{},calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
  // Mantieni aperta la sezione anche se il caricamento remoto è lento o fallisce.
  const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',dimissioni:'dimAdminMsg',assistance:'asMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
@@ -8047,6 +8059,7 @@ function resetServiceDetailForm(){
   form.querySelectorAll('select').forEach(el=>{el.value='';el.disabled=false});
  }
  currentServiceId=null;currentService=null;
+ if($('dRecordedOperator'))$('dRecordedOperator').textContent='—';
  if($('dtitle'))$('dtitle').textContent='Dettaglio servizio';
  if($('dsubtitle'))$('dsubtitle').textContent='Gestione operativa completa del servizio.';
  ['dStatOp','dStatGest','dStatPay','dStatDue','dFoglioNumero','dFoglioStato','dFoglioMezzo','dFoglioVersione'].forEach(id=>{if($(id))$(id).textContent=id==='dStatDue'?'€ 0,00':id==='dFoglioNumero'?'Non predisposto':'—'});
@@ -8092,6 +8105,7 @@ async function loadServiceDetail(id=currentServiceId){
  if(sr.error)return msg('dActionMsg',sr.error.message,'err');
  currentService=sr.data;
  const s=currentService, acc=ar.data||{};
+ $('dRecordedOperator').textContent=(s.codice_operatore_registrazione ? (s.nome_operatore_registrazione||'Operatore')+' · '+s.codice_operatore_registrazione : 'Codice operatore non registrato')+(s.created_at?' · Inserito il '+dt(s.created_at):'');
 
  const foglio=fr.data||null;
  $('dFoglioNumero').textContent=foglio?.numero_foglio||'Non predisposto';
@@ -8483,8 +8497,109 @@ async function cgeCheckRestrictedCustomer(){
  if(!authorized){msg('fmsg','Inserimento annullato: cliente con restrizione attiva.','warn');return false}
  return true;
 }
+
+let cgeNewVehicleSeq=0,cgeOperatorCodes=[];
+function cgeSetNewVehicleOptions(busy=new Map()){
+ const el=$('m'),previous=el.value;
+ el.innerHTML='<option value="">— Seleziona mezzo —</option>'+vehicles.map(v=>{
+  const reason=busy.get(String(v.codice))||(v.attivo===false?'Non attivo':'');
+  return '<option value="'+esc(v.codice)+'"'+(reason?' disabled':'')+'>'+esc(v.codice+' · '+v.tipologia+' · '+v.targa+(reason?' — OCCUPATO / '+reason:''))+'</option>';
+ }).join('');
+ const keep=[...el.options].some(o=>o.value===previous&&!o.disabled);
+ if(previous&&keep)el.value=previous;
+ else if(previous){el.value='';populateServiceTariffOptions()}
+}
+function cgeResetNewVehicleCheck(){
+ ++cgeNewVehicleSeq;
+ cgeSetNewVehicleOptions();
+ $('newVehicleAvailability').textContent='Indica data e partenza per verificare la disponibilità.';
+}
+async function cgeRefreshNewVehicles(){
+ const seq=++cgeNewVehicleSeq;
+ const day=$('d').value,start=$('op').value,end=$('or').value;
+ const status=$('newVehicleAvailability');
+ if(!day||!start){cgeSetNewVehicleOptions();status.textContent='Indica data e partenza per verificare la disponibilità.';return new Map()}
+ status.textContent='Verifica disponibilità…';
+ try{
+  const result=await sb.rpc('cge_mezzi_occupati_nuovo_servizio',{p_giorno:day,p_inizio:start,p_fine:end||null});
+  if(seq!==cgeNewVehicleSeq)return null;
+  if(result.error)throw result.error;
+  const busy=new Map((result.data||[]).map(x=>[String(x.mezzo),x.motivo]));
+  const chosen=$('m').value;
+  cgeSetNewVehicleOptions(busy);
+  const codes=[...busy.keys()].sort();
+  const endHint=end?'':' Senza rientro previsto, il controllo considera il resto della giornata.';
+  status.textContent=(codes.length?'Mezzi occupati: '+codes.join(', ')+'. ':'Nessun servizio sovrapposto. ')+(chosen&&busy.has(chosen)?'Il mezzo selezionato non è disponibile: scegline un altro. ':'')+endHint;
+  return busy;
+ }catch(e){
+  if(seq===cgeNewVehicleSeq)status.textContent='Disponibilità non verificabile: riprova prima di salvare.';
+  return null;
+ }
+}
+for(const id of ['d','op','or'])$(id).addEventListener('change',()=>void cgeRefreshNewVehicles());
+async function cgeFindNewOperator(){
+ const code=$('newOperatorCode').value.trim().toUpperCase();
+ $('newOperatorCode').value=code;
+ if(!/^OP[0-9]{3,6}$/.test(code))return null;
+ const r=await sb.from('codici_operatori_servizio').select('codice,badge_personale,personale!inner(nome_completo,attivo,stato_anagrafico)').eq('codice',code).eq('attivo',true).eq('personale.attivo',true).eq('personale.stato_anagrafico','ATTIVO').maybeSingle();
+ if(r.error)throw r.error;
+ if($('newOperatorCode').value.trim().toUpperCase()!==code)return null;
+ return r.data||null;
+}
+$('newOperatorCode').addEventListener('input',()=>{$('newOperatorCodeInfo').textContent=''});
+$('newOperatorCode').addEventListener('change',async()=>{
+ const code=$('newOperatorCode').value.trim().toUpperCase();
+ try{const row=await cgeFindNewOperator();if($('newOperatorCode').value.trim().toUpperCase()===code)$('newOperatorCodeInfo').textContent=row?.personale?.nome_completo?'Operatore: '+row.personale.nome_completo:'Codice operatore non valido o non attivo.'}
+ catch(e){if($('newOperatorCode').value.trim().toUpperCase()===code)$('newOperatorCodeInfo').textContent='Non è stato possibile verificare il codice.'}
+});
+async function cgeLoadOperatorCodes(){
+ if(prof?.ruolo!=='AMMINISTRATORE')return;
+ const prev=$('pOperatorPerson').value;
+ const r=await sb.from('codici_operatori_servizio').select('badge_personale,codice,attivo').order('codice');
+ if(r.error){msg('pOperatorMsg',r.error.message,'err');return}
+ cgeOperatorCodes=r.data||[];
+ const choices=people.filter(p=>p.attivo!==false&&p.stato_anagrafico==='ATTIVO'||cgeOperatorCodes.some(c=>c.badge_personale===p.badge));
+ $('pOperatorPerson').innerHTML=opts(choices,'badge',p=>p.nome_completo||p.badge);
+ if(choices.some(p=>p.badge===prev))$('pOperatorPerson').value=prev;
+ $('pOperatorCodeList').innerHTML=cgeOperatorCodes.length?cgeOperatorCodes.map(x=>{
+  const p=people.find(p=>p.badge===x.badge_personale);
+  return '<div class="box" style="margin:5px 0"><div class="actions" style="justify-content:space-between"><span><b>'+esc(x.codice)+'</b> · '+esc(p?.nome_completo||x.badge_personale)+' · '+(x.attivo?'Attivo':'Disattivato')+'</span><button class="btn secondary" type="button" data-edit-op="'+esc(x.badge_personale)+'">Modifica</button></div></div>';
+ }).join(''):'Nessun codice registrato.';
+ $('pOperatorCodeList').querySelectorAll('[data-edit-op]').forEach(b=>b.onclick=()=>{$('pOperatorPerson').value=b.dataset.editOp;cgeFillOperatorCode()});
+ cgeFillOperatorCode();
+}
+function cgeFillOperatorCode(){
+ const x=cgeOperatorCodes.find(r=>r.badge_personale===$('pOperatorPerson').value);
+ $('pOperatorCode').value=x?.codice||'';
+ $('pOperatorActive').value=x?.attivo===false?'false':'true';
+}
+$('pOperatorPerson').onchange=cgeFillOperatorCode;
+$('pOperatorRefresh').onclick=cgeLoadOperatorCodes;
+$('pOperatorSave').onclick=async()=>{
+ if(prof?.ruolo!=='AMMINISTRATORE')return;
+ const badge=$('pOperatorPerson').value,code=$('pOperatorCode').value.trim().toUpperCase(),active=$('pOperatorActive').value==='true';
+ const p=people.find(x=>x.badge===badge);
+ if(!p||!/^OP[0-9]{3,6}$/.test(code))return msg('pOperatorMsg','Seleziona un operatore e inserisci un codice valido (es. OP005).','warn');
+ if(active&&(p.attivo===false||p.stato_anagrafico!=='ATTIVO'))return msg('pOperatorMsg','Non è possibile attivare un codice per personale non attivo.','warn');
+ const save=$('pOperatorSave');save.disabled=true;
+ try{
+  const r=await sb.from('codici_operatori_servizio').upsert({badge_personale:badge,codice:code,attivo:active},{onConflict:'badge_personale'});
+  if(r.error)throw r.error;
+  await cgeLoadOperatorCodes();msg('pOperatorMsg','Codice operatore salvato.','ok');
+ }catch(e){msg('pOperatorMsg',e.message||String(e),'err')}
+ finally{save.disabled=false}
+};
+
 $('form').onsubmit=async e=>{
  e.preventDefault();
+ let operator;
+ try{operator=await cgeFindNewOperator()}catch(err){return msg('fmsg','Verifica codice operatore non riuscita: '+(err.message||String(err)),'err')}
+ if(!operator){$('newOperatorCode').focus();return msg('fmsg','Inserisci un codice operatore valido e attivo.','warn')}
+ const chosenVehicle=$('m').value;
+ if(!chosenVehicle)return msg('fmsg','Seleziona un mezzo disponibile.','warn');
+ const availability=await cgeRefreshNewVehicles();
+ if(!availability)return msg('fmsg','Impossibile verificare la disponibilità del mezzo. Riprova.','err');
+ if(availability.has(chosenVehicle)||$('m').value!==chosenVehicle)return msg('fmsg','Mezzo '+chosenVehicle+' già impegnato: seleziona un mezzo disponibile.','warn');
  if(!(await cgeCheckRestrictedCustomer()))return;
  const selectedTariff=tariffDestinations.find(x=>x.tariffa_destinazione_id===$('tarDest').value);
  const selectedTariffario=tariffs.find(x=>x.id===$('tar').value);
@@ -8516,6 +8631,7 @@ $('form').onsubmit=async e=>{
   }
  }
  const p={paziente_id:isEvent?null:(linkedPatient||null),data_servizio:$('d').value,data_presa_servizio:$('presaServizio').value||todaySafe(),ora_prevista:$('op').value||null,ora_partenza_prevista:$('op').value||null,ora_carico_paziente_prevista:isAssistanceManifestation($('t').value)?null:($('oc').value||null),ora_arrivo_destinazione_prevista:isEvent?null:($('odest').value||null),ora_inizio_assistenza_prevista:isEvent?($('asStart').value||null):null,ora_fine_assistenza_prevista:isEvent?($('asEnd').value||null):null,ora_rientro_previsto:$('or').value||null,mezzo:$('m').value,tipo_servizio:$('t').value,categoria_servizio:$('t').value==='Servizio interno'?'INTERNO':'ORDINARIO',paziente_nome:isEvent?null:($('pn').value.trim()||null),paziente_cognome:isEvent?null:($('pc').value.trim()||null),codice_fiscale:isEvent?null:($('cf').value.trim().toUpperCase()||null),data_nascita:isEvent?null:($('dn').value||null),telefono:isEvent?null:($('tel').value.trim()||null),paziente_indirizzo:isEvent?null:($('patientAddress').value.trim()||null),paziente_email:isEvent?null:($('patientEmail').value.trim().toLowerCase()||null),luogo_partenza:$('lp').value.trim()||null,indirizzo_partenza:$('ip').value.trim()||null,luogo_carico_paziente:isEvent?null:($('loadPlace').value.trim()||null),indirizzo_carico_paziente:isEvent?null:($('loadAddress').value.trim()||null),destinazione:$('dest').value.trim()||selectedTariff?.destinazione||null,indirizzo_destinazione:$('idest').value.trim()||null,ospedale_destinazione:$('strutt').value.trim()||null,note:composeEventNotes($('note').value,$('eventRefName').value,$('eventRefPhone').value,isEvent),tariffario_id:$('tar').value||null,tariffa_destinazione_id:selectedTariff?.tariffa_destinazione_id||null,importo_previsto:amount,importo_calcolato:selectedTariff?price.base:null,importo_finale:amount,sedia_motorizzata:$('newSediaMotorizzata').checked,barella_bariatrica:$('newBarellaBariatrica').checked,modalita_tariffaria:selectedTariff?'TARIFFARIO':'CONCORDATA',stato:'DA ESEGUIRE',stato_gestionale:'DA ASSEGNARE',capo_servizio_obbligatorio:false,equipaggio_minimo:$('m').value==='06'?1:2};
+ p.codice_operatore_registrazione=operator.codice;
  const documentType=$('newDocumentType').value;
  if(!['NOTA_DEBITO','FATTURA_ARUBA','NESSUN_DOCUMENTO'].includes(documentType))return msg('fmsg','Seleziona un documento amministrativo valido.','warn');
  p.documento_da_emettere=documentType;
@@ -8989,6 +9105,7 @@ async function loadPeopleView(){
  peopleHoursCache=h.data||[];
  refreshPeopleAppStats();
  renderPeopleTable();
+ void cgeLoadOperatorCodes();
  if(!editingPersonBadge&&!$('pb').value)assignNextVolunteerBadge();
 }
 
