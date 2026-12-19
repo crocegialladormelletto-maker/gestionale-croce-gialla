@@ -981,7 +981,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.91</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">Gestionale Croce Gialla</h2><div id="loginSubtitle">Versione 14.92</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -991,21 +991,22 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div style="font-weight:900;color:var(--n);margin-bottom:8px">Accesso Centralino</div>
 <form id="centralinoPinLoginForm" autocomplete="off">
 <div class="grid2">
- <div class="field"><label for="cop">Codice operatore</label><input id="cop" name="operator-code" autocomplete="username" autocapitalize="characters" maxlength="8" placeholder="OP001" required pattern="[Oo][Pp][0-9]{3,6}" style="text-transform:uppercase"></div>
- <div class="field"><label for="cpin">PIN personale (4 cifre)</label><input id="cpin" name="operator-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required></div>
+ <div class="field"><label for="cop">Codice operatore</label><input id="cop" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="OP001" required pattern="[Oo][Pp][0-9]{3,6}" style="text-transform:uppercase" readonly></div>
+ <div class="field"><label for="cpin">PIN personale (4 cifre)</label><input id="cpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" required readonly></div>
 </div>
 <button id="cPinGo" class="btn yellow" type="submit" style="width:100%;margin-top:9px">Accedi al Centralino</button>
 <p id="cPinDeviceHint" class="muted" role="status"></p><div id="cPinLoginMsg" role="status"></div>
 </form>
-<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Accesso di riserva con credenziali precedenti</summary>
+<details id="centralinoReserveDetails" style="margin-top:12px"><summary class="muted" style="cursor:pointer">Accesso di riserva con credenziali precedenti</summary>
+<div id="centralinoReserveMount"></div><template id="centralinoReserveTemplate">
 <form id="centralinoLoginForm" autocomplete="off">
 <div class="grid2">
  <div class="field"><label>Username</label><input id="cuser" name="username" value="centralino" autocomplete="username"></div>
  <div class="field"><label>Password</label><input id="cpw" name="password" type="password" autocomplete="current-password"></div>
 </div>
 <button id="cgo" class="btn secondary" type="submit" style="width:100%;margin-top:9px">Accedi al Centralino</button>
-<p class="muted">Per ricordare la password, scegli “Salva password” quando il browser lo propone. Non viene salvata in chiaro dal gestionale.</p>
-</form><div id="cloginmsg"></div></details>
+<p class="muted">Accesso di riserva, da utilizzare solo se necessario.</p>
+</form></template><div id="cloginmsg"></div></details>
 <div style="margin:14px 0;border-top:1px solid var(--l)"></div>
 </div>
 <div id="monitorLoginBlock">
@@ -1044,7 +1045,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.91</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Operativo V14.92</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -4634,6 +4635,27 @@ async function cgeCentralPinRequest(body,admin=false){
   return data;
  }finally{clearTimeout(timer)}
 }
+// Evita che il gestore password interpreti il codice e il PIN come la vecchia coppia username/password.
+// Nei browser con mascheramento nativo CSS il PIN è un campo numerico testuale, non un campo password.
+const cgePinMaskedText=typeof CSS!=='undefined'&&CSS.supports('-webkit-text-security','disc');
+if(cgePinMaskedText){$('cpin').type='text';$('cpin').style.webkitTextSecurity='disc';$('cpin').autocomplete='off';}
+function cgeResetPinLoginFields(){
+ for(const id of ['cop','cpin']){const el=$(id);el.value='';el.readOnly=true}
+}
+cgeResetPinLoginFields();
+// Sblocca i campi soltanto su interazione dell'utente, anche da tastiera.
+for(const id of ['cop','cpin']){
+ const el=$(id);
+ const unlock=()=>{if(el.readOnly){el.value='';el.readOnly=false}};
+ el.addEventListener('focus',unlock);
+ el.addEventListener('pointerdown',unlock);
+ el.addEventListener('input',()=>{
+  if(el.readOnly){el.value='';return}
+  if(id==='cop'&&el.value&&!/^O(?:P(?:[0-9]{0,6})?)?$/i.test(el.value)){el.value=''}
+  if(id==='cpin'&&!/^\d{0,4}$/.test(el.value)){el.value=''}
+ });
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('login').classList.contains('hidden'))cgeResetPinLoginFields()});
 $('centralinoPinLoginForm').onsubmit=async e=>{
  e.preventDefault();const button=$('cPinGo');if(button.disabled)return;
  const code=$('cop').value.trim().toUpperCase(),pin=$('cpin').value,device=cgePinDevice()?.device||'';
@@ -4688,7 +4710,18 @@ $('cPinEnrollBtn').onclick=async()=>{
  }catch(e){msg('cPinAdminMsg',e.message||'Autorizzazione non riuscita.','err')}finally{b.disabled=false}
 };
 
-$('centralinoLoginForm').onsubmit=async e=>{e.preventDefault();const user=$('cuser').value.trim().toLowerCase(),password=$('cpw').value;if(user!=='centralino'||!password)return msg('cloginmsg','Inserisci username centralino e password.','warn');msg('cloginmsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:centralinoLoginEmail(),password});if(r.error)return msg('cloginmsg','Credenziali centralino non valide.','err');enter()};
+$('centralinoReserveDetails').addEventListener('toggle',()=>{
+ const box=$('centralinoReserveMount');
+ if(!$('centralinoReserveDetails').open){box.replaceChildren();return}
+ if($('centralinoLoginForm'))return;
+ box.appendChild($('centralinoReserveTemplate').content.cloneNode(true));
+ $('centralinoLoginForm').onsubmit=async e=>{
+  e.preventDefault();const user=$('cuser').value.trim().toLowerCase(),password=$('cpw').value;
+  if(user!=='centralino'||!password)return msg('cloginmsg','Inserisci username centralino e password.','warn');
+  msg('cloginmsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:centralinoLoginEmail(),password});
+  if(r.error)return msg('cloginmsg','Credenziali centralino non valide.','err');enter()
+ };
+});
 
 $('mgo').onclick=async()=>{const user=$('muser').value.trim().toLowerCase(),password=$('mpw').value;if(user!=='monitor'||!password)return msg('mloginmsg','Inserisci username monitor e password.','warn');msg('mloginmsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:monitorLoginEmail(),password});if(r.error)return msg('mloginmsg','Credenziali monitor non valide.','err');enter()};
 $('mpw').onkeydown=e=>{if(e.key==='Enter')$('mgo').click()};
@@ -15672,7 +15705,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.91-tablet-ricevute-importi-20261219';
+const CGE_APP_BUILD='14.92-tablet-ricevute-importi-20261219';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
