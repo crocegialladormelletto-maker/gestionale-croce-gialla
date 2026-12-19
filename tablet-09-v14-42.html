@@ -3257,13 +3257,13 @@ async function paymentReceiptCount(foglioId){
 }
 async function uploadPaymentReceipt(foglio,inputId,context){
  const input=$(inputId),msgId=context==='tablet'?'tabletReceiptMsg':'fvReceiptMsg';
- if(!foglio?.id)return msg(msgId,'Foglio Viaggio non disponibile.','warn');
+ if(!foglio?.id){msg(msgId,'Foglio Viaggio non disponibile.','warn');return false;}
  const file=input?.files?.[0],err=paymentReceiptValidate(file);
- if(err)return msg(msgId,err,'warn');
+ if(err){msg(msgId,err,'warn');return false;}
  const path=String(foglio.mezzo||'XX')+'/'+foglio.id+'/'+Date.now()+'_'+paymentReceiptSafeName(file.name);
  msg(msgId,'Caricamento ricevuta...');
  const up=await sb.storage.from('ricevute-pagamenti').upload(path,file,{contentType:file.type||undefined,upsert:false});
- if(up.error)return msg(msgId,'Caricamento non riuscito: '+up.error.message,'err');
+ if(up.error){msg(msgId,'Caricamento non riuscito: '+up.error.message,'err');return false;}
  const meta=await sb.from('fogli_viaggio_ricevute').insert({
   foglio_viaggio_id:foglio.id,
   mezzo:foglio.mezzo,
@@ -3271,14 +3271,15 @@ async function uploadPaymentReceipt(foglio,inputId,context){
   storage_path:path,
   mime_type:file.type||null,
   dimensione_bytes:file.size
- });
- if(meta.error){
+ }).select('id').single();
+ if(meta.error||!meta.data){
   await sb.storage.from('ricevute-pagamenti').remove([path]);
-  return msg(msgId,'Ricevuta non registrata: '+meta.error.message,'err');
+  msg(msgId,'Ricevuta non registrata: '+(meta.error?.message||'conferma assente'),'err');return false;
  }
  input.value='';
  await loadPaymentReceipts(foglio,context);
  msg(msgId,'Ricevuta caricata e collegata al Foglio Viaggio.','ok');
+ return true;
 }
 function tabletUpdatePaymentDateVisibility(){
  const mode=document.querySelector('#tabletSheetForm [data-ts-field="modalita_pagamento"]')?.value||'';
@@ -11622,7 +11623,104 @@ $('tabletImmediateToggle').onclick=async()=>{
  if(!panel.classList.contains('hidden')){panel.classList.add('hidden');return;}
  await tabletOpenFreshImmediate();
 };
-if($('tabletReceiptUpload'))$('tabletReceiptUpload').onclick=()=>uploadPaymentReceipt(tabletCurrentSheet,'tabletReceiptFile','tablet');
+
+/* Tablet: auto-salvataggio importo, ricevuta verificata, protezione contro dati obsoleti. */
+let cgeTabletPriceJob=null,cgeTabletPriceTimer=null,cgeTabletReceiptJob=null;
+const cgeTabletReceiptErrors=new Map();
+const cgeTabletMoneyFields=['importo_inserito','km_partenza','km_arrivo'];
+function cgeTabletField(k){return document.querySelector('#tabletSheetForm [data-ts-field="'+k+'"]')}
+function cgeTabletNum(x){return x===null||x===undefined||x===''?null:Number(x)}
+function cgeTabletEqual(a,b){return cgeTabletNum(a)===cgeTabletNum(b)}
+function cgeTabletPriceStatus(t,kind){const f=cgeTabletField('importo_inserito');if(!f)return;let el=$('cgeTabletPriceStatus');if(!el){el=document.createElement('div');el.id='cgeTabletPriceStatus';el.setAttribute('role','status');f.insertAdjacentElement('afterend',el)}msg(el.id,t,kind)}
+async function cgeTabletFresh(sheet){
+ const r=await sb.from('fogli_viaggio').select('id,stato,importo_inserito,totale_servizio,km_partenza,km_arrivo,modificato_il').eq('id',sheet.id).eq('mezzo',tabletMezzo).maybeSingle();
+ if(r.error||!r.data)throw Error(r.error?.message||'Foglio non disponibile');
+ if(r.data.stato!=='APERTO')throw Error('Foglio già chiuso: aggiorna la schermata.');
+ return r.data;
+}
+async function cgeTabletGuardedSave(row,fields){
+ const sheet=tabletCurrentSheet;if(!sheet)throw Error('Foglio non disponibile');
+ const fresh=await cgeTabletFresh(sheet);
+ if(tabletCurrentSheet?.id!==sheet.id)throw Error('Foglio cambiato: riapri e riprova.');
+ for(const k of cgeTabletMoneyFields){
+  if(!Object.prototype.hasOwnProperty.call(row,k))continue;
+  if(!cgeTabletEqual(fresh[k],sheet[k])){
+   if(cgeTabletEqual(row[k],sheet[k])||cgeTabletEqual(row[k],fresh[k])){
+    row[k]=fresh[k];const input=cgeTabletField(k);if(input)input.value=fresh[k]??'';
+   }else{
+    throw Error('Il gestionale ha modificato '+(k==='importo_inserito'?'l’importo':'i chilometri')+'. Riapri il foglio e verifica i dati prima di salvare.');
+   }
+  }
+ }
+ if(row.km_partenza!=null&&row.km_arrivo!=null&&Number(row.km_arrivo)<Number(row.km_partenza))throw Error('KM rientro inferiori ai KM partenza.');
+ let q=sb.from('fogli_viaggio').update(row).eq('id',sheet.id).eq('mezzo',tabletMezzo).eq('stato','APERTO');
+ for(const k of cgeTabletMoneyFields){if(Object.prototype.hasOwnProperty.call(row,k))q=fresh[k]==null?q.is(k,null):q.eq(k,fresh[k]);}
+ const result=await q.select(fields+',km_partenza,km_arrivo,modificato_il').maybeSingle();
+ if(result.error||!result.data)throw Error(result.error?.message||'Dati cambiati nel gestionale durante il salvataggio: verifica e riprova.');
+ tabletCalcSheet();return result;
+}
+async function cgeTabletAutoPrice(){
+ clearTimeout(cgeTabletPriceTimer);
+ if(cgeTabletPriceJob)return cgeTabletPriceJob;
+ const sheet=tabletCurrentSheet,f=cgeTabletField('importo_inserito');
+ if(!sheet||sheet.stato!=='APERTO'||!f||tabletIs118Type(sheet.tipo_servizio)||String(sheet.tipo_servizio||'').toUpperCase().includes('INTERNO'))return true;
+ if(tabletBusy)return false;
+ const raw=f.value.trim(),amount=Number(raw);
+ if(raw===''){cgeTabletPriceStatus('Importo non indicato: nessun valore cancellato.','warn');return true;}
+ if(!Number.isFinite(amount)||amount<0||Math.abs(amount*100-Math.round(amount*100))>.001){cgeTabletPriceStatus('Importo non valido.','err');return false;}
+ if(cgeTabletEqual(amount,sheet.importo_inserito)){cgeTabletPriceStatus('Importo salvato nel gestionale.','ok');return true;}
+ cgeTabletPriceStatus('Salvataggio importo…','');
+ const job=(async()=>{try{
+  const row={importo_inserito:amount};
+  const r=await cgeTabletGuardedSave(row,'id,importo_inserito,totale_servizio');
+  if(!cgeTabletEqual(r.data.importo_inserito,row.importo_inserito))throw Error('Importo non confermato dal server.');
+  if(tabletCurrentSheet?.id===sheet.id){tabletCurrentSheet={...tabletCurrentSheet,importo_inserito:r.data.importo_inserito,totale_servizio:r.data.totale_servizio,modificato_il:r.data.modificato_il};cgeTabletPriceStatus('Importo salvato: '+Number(r.data.importo_inserito).toFixed(2)+' €','ok');}
+  return true;
+ }catch(e){if(tabletCurrentSheet?.id===sheet.id)cgeTabletPriceStatus('Importo NON salvato: '+(e.message||e)+'. Riprova.','err');return false;}})();
+ cgeTabletPriceJob=job;
+ try{return await job}finally{if(cgeTabletPriceJob===job)cgeTabletPriceJob=null}
+}
+function cgeTabletQueuePrice(e){
+ if(!e.target?.matches('[data-ts-field="importo_inserito"]'))return;
+ const sheet=tabletCurrentSheet;if(!sheet||sheet.stato!=='APERTO')return;
+ clearTimeout(cgeTabletPriceTimer);cgeTabletPriceStatus('Importo da salvare…','');
+ cgeTabletPriceTimer=setTimeout(async()=>{if(tabletCurrentSheet?.id===sheet.id){if(cgeTabletPriceJob)await cgeTabletPriceJob;if(tabletCurrentSheet?.id===sheet.id)await cgeTabletAutoPrice()}},850);
+}
+async function cgeTabletReceiptUpload(){
+ if(cgeTabletReceiptJob)return cgeTabletReceiptJob.promise;
+ const sheet=tabletCurrentSheet,input=$('tabletReceiptFile'),file=input?.files?.[0];if(!sheet||!file){msg('tabletReceiptMsg','Seleziona una foto o un PDF.','warn');return false;}
+ const token={id:sheet.id,promise:null};cgeTabletReceiptJob=token;
+ cgeTabletReceiptErrors.set(sheet.id,true);
+ input.disabled=true;$('tabletReceiptUpload').disabled=true;
+ token.promise=(async()=>{try{
+  const ok=await uploadPaymentReceipt(sheet,'tabletReceiptFile','tablet');
+  if(ok!==true)return false;
+  cgeTabletReceiptErrors.delete(sheet.id);return true;
+ }catch(e){msg('tabletReceiptMsg','Ricevuta NON salvata: '+(e.message||e),'err');return false;}})();
+ try{return await token.promise}finally{if(cgeTabletReceiptJob===token)cgeTabletReceiptJob=null;input.disabled=false;$('tabletReceiptUpload').disabled=false}
+}
+async function cgeTabletCheckReceiptBeforeClose(){
+ const id=tabletCurrentSheet?.id;if(!id)return false;
+ if(cgeTabletReceiptJob){msg('tabletSheetMsg','Caricamento ricevuta in corso…','warn');if(!await cgeTabletReceiptJob.promise)return false;}
+ if(tabletCurrentSheet?.id!==id)return false;
+ if($('tabletReceiptFile')?.files?.length&&!await cgeTabletReceiptUpload())return false;
+ if(cgeTabletReceiptErrors.has(id)){msg('tabletSheetMsg','Ricevuta NON salvata: caricala nuovamente prima di chiudere.','err');return false;}
+ return true;
+}
+async function cgeTabletRefreshMoney(){
+ const sheet=tabletCurrentSheet;if(!sheet||sheet.stato!=='APERTO'||tabletBusy||cgeTabletPriceJob||document.hidden||$('tabletDetail')?.classList.contains('hidden'))return;
+ try{const fresh=await cgeTabletFresh(sheet);if(tabletCurrentSheet?.id!==sheet.id||tabletBusy||cgeTabletPriceJob)return;
+  for(const k of cgeTabletMoneyFields){const input=cgeTabletField(k);if(!input||document.activeElement===input||!cgeTabletEqual(input.value,sheet[k]))continue;if(!cgeTabletEqual(fresh[k],sheet[k])){input.value=fresh[k]??'';tabletCurrentSheet={...tabletCurrentSheet,[k]:fresh[k]};if(k==='importo_inserito')cgeTabletPriceStatus('Importo aggiornato dal gestionale.','ok');}}
+  tabletCalcSheet();
+ }catch(_){}
+}
+
+if($('tabletReceiptUpload'))$('tabletReceiptUpload').onclick=()=>void cgeTabletReceiptUpload();
+if($('tabletReceiptFile'))$('tabletReceiptFile').addEventListener('change',()=>{if($('tabletReceiptFile').files?.length)void cgeTabletReceiptUpload()});
+$('tabletSheetForm').addEventListener('input',cgeTabletQueuePrice);
+window.addEventListener('focus',()=>void cgeTabletRefreshMoney());
+setInterval(()=>void cgeTabletRefreshMoney(),15000);
+
 $('tabletPriceGroup').onchange=tabletRenderTariffPrices;
 $('tabletPriceSearch').oninput=tabletRenderTariffPrices;
 $('tabletAdType').onchange=tabletApplyImmediateTypeRules;
@@ -12104,6 +12202,8 @@ if($('tabletPaymentReported'))$('tabletPaymentReported').addEventListener('chang
 
 async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
  if(!tabletCurrentSheet||tabletCurrentSheet.stato==='CHIUSO'||tabletBusy)return false;
+ clearTimeout(cgeTabletPriceTimer);if(cgeTabletPriceJob)await cgeTabletPriceJob;
+ if(!tabletCurrentSheet||tabletCurrentSheet.stato==='CHIUSO'||tabletBusy)return false;
  const row={};
  let recordedPaymentMode=null;
  let privacySaveError=null;
@@ -12187,7 +12287,7 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
 
  tabletBusy=true;msg('tabletSheetMsg','Salvataggio in corso...');
  try{
-  const r=await sb.from('fogli_viaggio').update(row).eq('id',tabletCurrentSheet.id).eq('mezzo',tabletMezzo).eq('stato','APERTO').select('id,importo_inserito,totale_servizio').maybeSingle();
+  const r=await cgeTabletGuardedSave(row,'id,importo_inserito,totale_servizio');
   if(r.error)throw r.error;if(!r.data)throw new Error('Foglio Viaggio non più modificabile; aggiorna i dati.');
   // Controllo effettivo dei dati contabili persistiti: mai confermare un salvataggio incompleto.
   if(!tabletIs118Type(tabletCurrentService?.tipo_servizio||tabletCurrentSheet?.tipo_servizio)){
@@ -12196,7 +12296,6 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
 
   }
   tabletCurrentSheet={...tabletCurrentSheet,...row,...r.data};
-  tabletCurrentSheet={...tabletCurrentSheet,...row};
   const syncWarnings=[];
 
   // La sincronizzazione accessoria non deve bloccare il salvataggio del foglio.
@@ -12255,12 +12354,20 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
 }
 async function tabletCloseSheet(){
  if(!tabletCurrentSheet||tabletBusy)return;
+ const closingId=tabletCurrentSheet.id;
+ if(!await cgeTabletCheckReceiptBeforeClose())return;
+ clearTimeout(cgeTabletPriceTimer);if(cgeTabletPriceJob)await cgeTabletPriceJob;
+ if(tabletCurrentSheet?.id!==closingId||tabletBusy)return;
+
  const standalone118=!tabletCurrentService&&tabletCurrentSheet.tipo_servizio==='118'&&['07','09'].includes(String(tabletCurrentSheet.mezzo));
  const kmStart=document.querySelector('#tabletSheetForm [data-ts-field="km_partenza"]')?.value??'';
  const kmClose=document.querySelector('#tabletSheetForm [data-ts-field="km_arrivo"]')?.value??'';
  if(kmStart==='')return msg('tabletSheetMsg','Inserisci i KM di partenza prima di chiudere il Foglio Viaggio.','warn');
  if(kmClose==='')return msg('tabletSheetMsg','Inserisci i KM di chiusura / rientro prima di chiudere il Foglio Viaggio.','warn');
  if(Number(kmClose)<Number(kmStart))return msg('tabletSheetMsg','I KM di chiusura / rientro non possono essere inferiori ai KM di partenza.','warn');
+ const paid=$('tabletPaymentReported')?.value==='true';
+ const amount=cgeTabletField('importo_inserito')?.value??'';
+ if(paid&&!tabletIs118Type(tabletCurrentSheet.tipo_servizio)&&amount.trim()==='')return msg('tabletSheetMsg','Pagamento segnalato: inserisci l’importo prima di chiudere.','warn');
  const saved=await saveTabletSheet(true,false);if(!saved)return;
  const refreshed=await sb.from('fogli_viaggio').select('id,stato,modalita_pagamento,data_pagamento,totale_servizio,privacy_firma_stato,privacy_firma_path,privacy_firma_motivo').eq('id',tabletCurrentSheet.id).eq('mezzo',tabletMezzo).maybeSingle();
  if(refreshed.error||!refreshed.data)return msg('tabletSheetMsg','Impossibile verificare il foglio salvato: '+(refreshed.error?.message||'foglio non trovato'),'err');
@@ -12920,7 +13027,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshPwaInstallUI()});
 if($('pwaInstallBtn'))$('pwaInstallBtn').onclick=requestPwaInstall;
 if($('pwaInstallShort'))$('pwaInstallShort').onclick=requestPwaInstall;
-const CGE_APP_BUILD='14.87-firma-privacy-touch';;
+const CGE_APP_BUILD='14.91-tablet-ricevute-importi-20261219';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
