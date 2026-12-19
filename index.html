@@ -3330,7 +3330,7 @@ Causale: numero preventivo</textarea>
      <h3 style="margin-top:0">🧾 Ricevuta o attestazione di pagamento</h3>
      <p class="muted">Carica una foto o un PDF della ricevuta, se disponibile. La data di caricamento sarà visibile nell'archivio; la data effettiva del pagamento va verificata sul documento. Il caricamento non registra un incasso in contabilità e non è obbligatorio per chiudere il foglio.</p>
      <div class="actions" style="align-items:end">
-      <div class="field" style="flex:1;min-width:240px"><label>Foto / PDF ricevuta</label><input id="tabletReceiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+      <div class="field" style="flex:1;min-width:240px"><label>Foto / PDF ricevuta (salvataggio automatico)</label><input id="tabletReceiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
       <button id="tabletReceiptUpload" class="btn yellow" type="button">📤 Carica ricevuta</button>
      </div>
      <div id="tabletReceiptMsg"></div>
@@ -3734,10 +3734,10 @@ async function paymentReceiptCount(foglioId){
  if(r.error)throw r.error;
  return Number(r.count||0);
 }
-async function uploadPaymentReceipt(foglio,inputId,context){
+async function uploadPaymentReceipt(foglio,inputId,context,fileOverride=null){
  const input=$(inputId),msgId=context==='tablet'?'tabletReceiptMsg':'fvReceiptMsg';
  if(!foglio?.id){msg(msgId,'Foglio Viaggio non disponibile.','warn');return false;}
- const file=input?.files?.[0],err=paymentReceiptValidate(file);
+ const file=fileOverride||input?.files?.[0],err=paymentReceiptValidate(file);
  if(err){msg(msgId,err,'warn');return false;}
  const path=String(foglio.mezzo||'XX')+'/'+foglio.id+'/'+Date.now()+'_'+paymentReceiptSafeName(file.name);
  msg(msgId,'Caricamento ricevuta...');
@@ -3752,12 +3752,19 @@ async function uploadPaymentReceipt(foglio,inputId,context){
   dimensione_bytes:file.size
  }).select('id').single();
  if(meta.error||!meta.data){
-  await sb.storage.from('ricevute-pagamenti').remove([path]);
-  msg(msgId,'Ricevuta non registrata: '+(meta.error?.message||'conferma assente'),'err');return false;
+  // Non cancellare un file se la registrazione potrebbe essere riuscita prima di un errore di rete.
+  const check=await sb.from('fogli_viaggio_ricevute').select('id').eq('foglio_viaggio_id',foglio.id).eq('storage_path',path).maybeSingle();
+  if(!check.data){
+   if(!check.error)await sb.storage.from('ricevute-pagamenti').remove([path]);
+   if(context!=='tablet'||tabletCurrentSheet?.id===foglio.id)msg(msgId,'Ricevuta non confermata: '+(meta.error?.message||'conferma assente')+'. Conserva la foto e riprova.','err');
+   return false;
+  }
  }
- input.value='';
- await loadPaymentReceipts(foglio,context);
- msg(msgId,'Ricevuta caricata e collegata al Foglio Viaggio.','ok');
+ if(input?.files?.[0]===file)input.value='';
+ if(context!=='tablet'||tabletCurrentSheet?.id===foglio.id){
+  await loadPaymentReceipts(foglio,context);
+  msg(msgId,'Ricevuta caricata e collegata al Foglio Viaggio.','ok');
+ }
  return true;
 }
 function tabletTogglePaymentSignal(){const val=document.querySelector('#tabletSheetForm [data-ts-field="pagamento_segnalato"]')?.value||'';if($('tabletSignalMethodBox'))$('tabletSignalMethodBox').classList.toggle('hidden',val!=='yes');if(val!=='yes'){const m=document.querySelector('#tabletSheetForm [data-ts-field="metodo_pagamento_segnalato"]');if(m)m.value='';}}
@@ -14005,7 +14012,7 @@ $('tabletImmediateToggle').onclick=async e=>{
 
 /* Tablet: auto-salvataggio importo, ricevuta verificata, protezione contro dati obsoleti. */
 let cgeTabletPriceJob=null,cgeTabletPriceTimer=null,cgeTabletReceiptJob=null;
-const cgeTabletReceiptErrors=new Map();
+const cgeTabletReceiptErrors=new Map(),cgeTabletReceiptFiles=new Map();
 const cgeTabletMoneyFields=['importo_inserito','km_partenza','km_arrivo'];
 function cgeTabletField(k){return document.querySelector('#tabletSheetForm [data-ts-field="'+k+'"]')}
 function cgeTabletNum(x){return x===null||x===undefined||x===''?null:Number(x)}
@@ -14066,23 +14073,26 @@ function cgeTabletQueuePrice(e){
  cgeTabletPriceTimer=setTimeout(async()=>{if(tabletCurrentSheet?.id===sheet.id){if(cgeTabletPriceJob)await cgeTabletPriceJob;if(tabletCurrentSheet?.id===sheet.id)await cgeTabletAutoPrice()}},850);
 }
 async function cgeTabletReceiptUpload(){
- if(cgeTabletReceiptJob)return cgeTabletReceiptJob.promise;
- const sheet=tabletCurrentSheet,input=$('tabletReceiptFile'),file=input?.files?.[0];if(!sheet||!file){msg('tabletReceiptMsg','Seleziona una foto o un PDF.','warn');return false;}
+ const sheet=tabletCurrentSheet,input=$('tabletReceiptFile');
+ if(!sheet){msg('tabletReceiptMsg','Apri un foglio viaggio.','warn');return false;}
+ if(cgeTabletReceiptJob){if(cgeTabletReceiptJob.id===sheet.id)return cgeTabletReceiptJob.promise;await cgeTabletReceiptJob.promise;if(tabletCurrentSheet?.id!==sheet.id)return false;}
+ const file=cgeTabletReceiptFiles.get(sheet.id);
+ if(!file){msg('tabletReceiptMsg','Seleziona una foto o un PDF per questo foglio.','warn');return false;}
  const token={id:sheet.id,promise:null};cgeTabletReceiptJob=token;
  cgeTabletReceiptErrors.set(sheet.id,true);
  input.disabled=true;$('tabletReceiptUpload').disabled=true;
  token.promise=(async()=>{try{
-  const ok=await uploadPaymentReceipt(sheet,'tabletReceiptFile','tablet');
+  const ok=await uploadPaymentReceipt(sheet,'tabletReceiptFile','tablet',file);
   if(ok!==true)return false;
-  cgeTabletReceiptErrors.delete(sheet.id);return true;
- }catch(e){msg('tabletReceiptMsg','Ricevuta NON salvata: '+(e.message||e),'err');return false;}})();
+  cgeTabletReceiptErrors.delete(sheet.id);cgeTabletReceiptFiles.delete(sheet.id);return true;
+ }catch(e){if(tabletCurrentSheet?.id===sheet.id)msg('tabletReceiptMsg','Ricevuta NON salvata: '+(e.message||e),'err');return false;}})();
  try{return await token.promise}finally{if(cgeTabletReceiptJob===token)cgeTabletReceiptJob=null;input.disabled=false;$('tabletReceiptUpload').disabled=false}
 }
 async function cgeTabletCheckReceiptBeforeClose(){
  const id=tabletCurrentSheet?.id;if(!id)return false;
- if(cgeTabletReceiptJob){msg('tabletSheetMsg','Caricamento ricevuta in corso…','warn');if(!await cgeTabletReceiptJob.promise)return false;}
+ if(cgeTabletReceiptJob){const job=cgeTabletReceiptJob;msg('tabletSheetMsg','Caricamento ricevuta in corso…','warn');const ok=await job.promise;if(job.id===id&&!ok)return false;}
  if(tabletCurrentSheet?.id!==id)return false;
- if($('tabletReceiptFile')?.files?.length&&!await cgeTabletReceiptUpload())return false;
+ if(cgeTabletReceiptFiles.has(id)&&!await cgeTabletReceiptUpload())return false;
  if(cgeTabletReceiptErrors.has(id)){msg('tabletSheetMsg','Ricevuta NON salvata: caricala nuovamente prima di chiudere.','err');return false;}
  return true;
 }
@@ -14095,7 +14105,7 @@ async function cgeTabletRefreshMoney(){
 }
 
 if($('tabletReceiptUpload'))$('tabletReceiptUpload').onclick=()=>void cgeTabletReceiptUpload();
-if($('tabletReceiptFile'))$('tabletReceiptFile').addEventListener('change',()=>{if($('tabletReceiptFile').files?.length)void cgeTabletReceiptUpload()});
+if($('tabletReceiptFile'))$('tabletReceiptFile').addEventListener('change',()=>{const file=$('tabletReceiptFile').files?.[0],id=tabletCurrentSheet?.id;if(file&&id){cgeTabletReceiptFiles.set(id,file);void cgeTabletReceiptUpload()}});
 $('tabletSheetForm').addEventListener('input',cgeTabletQueuePrice);
 window.addEventListener('focus',()=>void cgeTabletRefreshMoney());
 setInterval(()=>void cgeTabletRefreshMoney(),15000);
