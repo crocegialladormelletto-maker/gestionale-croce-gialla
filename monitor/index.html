@@ -120,12 +120,79 @@ body.display-only .today-nav .btn{display:none}
 @media(max-width:760px){.service-card-head{grid-template-columns:minmax(0,1fr) minmax(95px,auto)}.service-timeline{grid-column:1/-1;grid-row:2}.service-card-body{grid-template-columns:1fr}.service-body,.service-route{gap:5px}.today-nav{justify-content:flex-start}.title{align-items:flex-start;flex-wrap:wrap}}
 @media(max-height:850px) and (min-width:761px){.service.service-detail{padding:8px 10px}.service-card-head{gap:8px}.service-card-body{padding-top:7px;margin-top:7px;gap:9px}.service-time{padding:4px 6px}.service-time b{font-size:23px}.service-vehicle{font-size:28px;padding:7px 9px}.service-person{padding:3px 6px}.service-gear-tag{padding:3px 6px}}
 
+
+/* Monitor operativo V1.2: equipaggi, mezzi e calendario a colori. */
+.status-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.status-card b{overflow-wrap:anywhere}
+#statusNext{font-variant-numeric:tabular-nums}
+#vehiclesBtn{background:#087e8b;color:#fff;border-color:#076674}
+#crewChange{display:none;margin:0 0 8px;padding:8px 12px;border:1px solid #d5b04a;border-left:6px solid #e8ba16;border-radius:9px;background:#fff7d6;color:#745000;font-weight:900;font-size:15px}
+#crewChange.active{display:block}
+.crew-changed{box-shadow:0 0 0 3px #f4c51d}
+.crew-change-tag,.service-delay{display:block;font-weight:900;font-size:12px;border-radius:6px;padding:4px 7px;margin-top:5px;text-align:center}
+.crew-change-tag{color:#785600;background:#fff1b1}.service-delay{color:#9c2534;background:#fde4e4;border:1px solid #f1b3bb}
+#shiftsList{display:grid;gap:10px}.crew-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}.crew-row.one{grid-template-columns:1fr}
+.crew-card{position:relative;background:#fff;border:1px solid #d5e0e9;border-left:7px solid #337dc8;border-radius:12px;padding:11px 13px;min-width:0;overflow-wrap:anywhere}
+.crew-card.active{background:#effaf4;border-left-color:#14824d}
+.crew-card.gap{background:#fff3f2;border-left-color:#c63b45}
+.crew-card.verify{background:#fff8e4;border-left-color:#d6a11b}
+.crew-card.completed{background:#f5f7f9;border-left-color:#8a99a8}
+.crew-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:8px}
+.crew-card-title{font-size:clamp(16px,1.3vw,24px);font-weight:950;color:#12375d;line-height:1.16}
+.crew-orario{font-size:clamp(15px,1.2vw,22px);font-weight:900;color:#183851;font-variant-numeric:tabular-nums;margin-top:3px}
+.crew-type-detail{font-size:clamp(11px,.8vw,15px);font-weight:700;color:#556a7a;margin-top:3px}
+.crew-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.crew-vehicle{font-size:clamp(19px,1.4vw,25px);font-weight:1000;color:#12375d;background:#ffe365;padding:3px 9px;border-radius:8px;line-height:1.15}
+.crew-badge{font-size:clamp(11px,.77vw,14px);font-weight:900;line-height:1.2;text-align:right}
+.crew-badge.ok{color:#137246}.crew-badge.gap{color:#b32b37}.crew-badge.verify{color:#8a5e00}.crew-badge.done{color:#526779}
+.crew-card-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.crew-card-person{min-width:0;padding:4px 7px;border-radius:7px;background:#fff;border:1px solid #d9e3eb}
+.crew-card-person small{display:block;color:#546a7b;font-size:clamp(10px,.72vw,12px);font-weight:800;text-transform:uppercase}
+.crew-card-person b{display:block;color:#12375d;font-size:clamp(13px,1.1vw,20px);line-height:1.2}
+.crew-card-person em{font-size:11px;color:#6b5b28;font-style:normal;font-weight:800}
+.crew-empty{padding:7px 8px;color:#ad2c3b;font-weight:900;background:#fff;border-radius:7px;border:1px solid #f0c4c6;font-size:14px}
+.vehicles-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vehicle-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:18px;border:1px solid #d4e0ea;border-top:8px solid #367cc8;border-radius:13px;background:#f4f9ff;overflow-wrap:anywhere}
+.vehicle-card.free{border-top-color:#16824f;background:#f0fbf4}.vehicle-card.busy{border-top-color:#367cc8;background:#f3f8ff}.vehicle-card.warn{border-top-color:#e0a01b;background:#fffaec}.vehicle-card.problem{border-top-color:#bc3743;background:#fff2f3}
+.vehicle-n{font-size:clamp(38px,4vw,76px);line-height:1;color:#12375d;font-weight:1000;text-align:center;font-variant-numeric:tabular-nums}
+.vehicle-type{font-size:clamp(12px,.9vw,16px);text-align:center;color:#50697b;font-weight:850}
+.vehicle-state{padding:10px;border-radius:9px;font-weight:950;text-align:center;font-size:clamp(15px,1.3vw,23px);background:#dceafc;color:#24578b}
+.vehicle-card.free .vehicle-state{background:#daf1e3;color:#14683e}.vehicle-card.warn .vehicle-state{background:#ffefb9;color:#7a5200}.vehicle-card.problem .vehicle-state{background:#fbdde0;color:#942d38}
+.vehicle-detail{font-size:clamp(12px,.9vw,15px);font-weight:750;color:#526779;text-align:center}
+.vehicle-check{padding:12px;border:1px solid #cedce5;background:#fff;border-radius:9px;margin-top:auto;min-width:0}
+.vehicle-check small{font-size:11px;color:#536879;font-weight:900;display:block;text-transform:uppercase}
+.vehicle-check b{display:block;font-size:clamp(14px,1.1vw,19px);margin-top:5px;line-height:1.2;color:#12375d}
+.vehicle-check p{font-size:clamp(11px,.8vw,14px);color:#516779;font-weight:700;margin:5px 0 0}
+.vehicle-check.good{border-left:5px solid #17824d}.vehicle-check.warn{border-left:5px solid #e2a41f}.vehicle-check.bad{border-left:5px solid #c33b44}
+.week{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;overflow-x:visible;padding-bottom:0}
+.day{min-width:0;min-height:0;--day-color:#1b4e82;--day-bg:#eef5fd;background:var(--day-bg);border-color:#d9e3e9;border-top:0}
+.day.weekday-1{--day-color:#194f87;--day-bg:#eaf3ff}
+.day.weekday-2{--day-color:#08777d;--day-bg:#e7f7f7}
+.day.weekday-3{--day-color:#906200;--day-bg:#fff6da}
+.day.weekday-4{--day-color:#266c37;--day-bg:#edf8ec}
+.day.weekday-5{--day-color:#7146a1;--day-bg:#f3eefe}
+.day.weekday-6{--day-color:#a34c13;--day-bg:#fff1e8}
+.day.weekday-0{--day-color:#a22d3d;--day-bg:#fcebed}
+.day .day-head,.day.today .day-head{background:var(--day-color);color:#fff;font-size:clamp(12px,1.03vw,19px);text-transform:capitalize;padding:10px 5px}
+.day.today{outline:3px solid #edc225;outline-offset:-1px}
+.day-head .day-today{font-size:9px;font-weight:900;display:inline-block;background:#ffdb17;color:#12375d;padding:2px 4px;border-radius:4px;margin-left:4px}
+.week-items{display:grid;gap:5px;padding:5px;align-content:start}
+.week .event{margin:0;padding:7px 6px;border-radius:7px;font-size:clamp(11px,.75vw,14px);line-height:1.26;overflow-wrap:anywhere;background:#fff;border:1px solid #dce5eb;border-left:4px solid var(--day-color)}
+.week .event.turn{border-left-color:#3e80c6}.week .event.gap{border-left-color:#c13a46;background:#fff4f4}.week .event.verify{border-left-color:#d6a11b;background:#fff8e6}
+.week .event b{font-size:clamp(11px,.81vw,15px);line-height:1.2;margin-bottom:4px;color:#12375d}
+.week-member{display:block;font-size:clamp(10px,.7vw,13px);line-height:1.2;margin-top:3px;font-weight:700;color:#39566c}
+.week-route{display:block;margin:4px 0;color:#435d71;font-size:clamp(10px,.72vw,13px)}
+.week-empty{padding:10px 4px;color:#546879;font-size:12px;text-align:center}
+@media(max-width:1050px){.status-strip{grid-template-columns:repeat(5,minmax(0,1fr))}.vehicles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vehicle-card{padding:11px}.week{gap:4px}.week-items{padding:3px}}
+@media(max-width:850px){.status-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(7,minmax(145px,1fr));overflow-x:auto}.crew-row{grid-template-columns:1fr}.vehicle-card{padding:10px}}
+@media(max-height:850px) and (min-width:851px){.crew-card{padding:7px 9px}.crew-card-head{margin-bottom:5px}.crew-card-person{padding:3px 6px}.crew-card-people{gap:4px}.vehicle-card{padding:12px;gap:6px}.vehicle-n{font-size:48px}.vehicle-state,.vehicle-check{padding:7px}.week .day-head{padding:6px 4px}.week .event{padding:4px}.week-items{gap:4px}.week-member{margin-top:2px}}
+
 </style>
 </head>
 <body>
 <div id="login" class="login">
  <div class="login-card">
-  <div class="login-head"><img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=90" alt="Croce Gialla"><h2>Monitor sede</h2><div>Accesso dedicato</div><div class="version">Monitor V1.1 · aggiornamento automatico attivo</div></div>
+  <div class="login-head"><img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=90" alt="Croce Gialla"><h2>Monitor sede</h2><div>Accesso dedicato</div><div class="version">Monitor V1.2 · aggiornamento automatico attivo</div></div>
   <div class="login-body">
    <div class="field"><label>Username</label><input id="user" value="monitor" autocomplete="username"></div>
    <div class="field"><label>Password</label><input id="pass" type="password" autocomplete="current-password"></div>
@@ -138,12 +205,13 @@ body.display-only .today-nav .btn{display:none}
 <div id="monitor" class="monitor-shell hidden">
  <div class="top"><div class="head">
   <img class="logo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=90" alt="Croce Gialla">
-  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Monitor operativo sede</strong><span>Dormelletto · Monitor dedicato V1.1</span></div>
+  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Monitor operativo sede</strong><span>Dormelletto · Monitor dedicato V1.2</span></div>
   <div class="clock"><b id="clock">--:--</b><span id="date">—</span></div>
  </div><div class="stripe"></div></div>
  <div class="controls">
-  <button id="todayBtn" class="btn yellow">🚑 Servizi di oggi</button>
-  <button id="shiftsBtn" class="btn">👥 Turni di oggi</button>
+  <button id="shiftsBtn" class="btn yellow">👥 Equipaggi di oggi</button>
+  <button id="todayBtn" class="btn">🚑 Servizi di oggi</button>
+  <button id="vehiclesBtn" class="btn">🚑 Situazione mezzi</button>
   <button id="weekBtn" class="btn">📅 Prossimi 7 giorni</button>
   <button id="refreshBtn" class="btn">↻ Aggiorna</button>
   <button id="rotateBtn" class="btn">Rotazione automatica: ON</button>
@@ -151,16 +219,19 @@ body.display-only .today-nav .btn{display:none}
   <button id="logoutBtn" class="btn danger" style="margin-left:auto">Esci</button>
  </div>
  <div id="banner" class="banner"><div class="banner-label">🚨 COMUNICAZIONE IMPORTANTE 🚨</div><div class="banner-window"><div id="bannerTrack" class="banner-track" data-repeat=""></div></div></div>
+ <div id="crewChange" role="status"></div>
  <div id="statusStrip" class="status-strip">
-  <div class="status-card now"><small>IN CORSO ADESSO</small><b id="statusNow">—</b></div>
+  <div class="status-card now"><small>EQUIPAGGI IN TURNO</small><b id="statusNow">—</b></div>
+  <div class="status-card"><small>PROSSIMO SERVIZIO</small><b id="statusNext">—</b></div>
   <div class="status-card"><small>SERVIZI OGGI</small><b id="statusServices">0</b></div>
-  <div class="status-card ok"><small>TURNI COPERTI</small><b id="statusCovered">0/0</b></div>
-  <div class="status-card" id="statusIssuesCard"><small>CRITICITÀ</small><b id="statusIssues">0</b></div>
+  <div class="status-card ok"><small>MEZZI DISPONIBILI</small><b id="statusCovered">—</b></div>
+  <div class="status-card" id="statusIssuesCard"><small>SEGNALAZIONI</small><b id="statusIssues">0</b></div>
  </div>
  <div class="main">
   <div id="todaySlide"><div class="title"><h1>Servizi di oggi</h1><div class="today-nav"><button id="prevToday" class="btn hidden" aria-label="Pagina precedente">‹</button><div class="muted" id="todaySummary"></div><button id="nextToday" class="btn hidden" aria-label="Pagina successiva">›</button></div></div><div id="todayList" class="services"></div></div>
-  <div id="shiftsSlide" class="hidden"><div class="title"><h1>Turni di oggi</h1><div class="muted" id="shiftsSummary"></div></div><div id="shiftsList" class="shifts"></div></div>
-  <div id="weekSlide" class="hidden"><div class="title"><h1>Turni e servizi · prossimi 7 giorni</h1><div class="muted">Monitor operativo</div></div><div id="weekGrid" class="week"></div></div>
+  <div id="shiftsSlide" class="hidden"><div class="title"><h1>Equipaggi di oggi</h1><div class="today-nav"><button id="prevShifts" class="btn hidden" aria-label="Pagina precedente">‹</button><div class="muted" id="shiftsSummary"></div><button id="nextShifts" class="btn hidden" aria-label="Pagina successiva">›</button></div></div><div id="shiftsList" class="shifts"></div></div>
+  <div id="vehiclesSlide" class="hidden"><div class="title"><h1>Situazione automezzi</h1><div class="muted" id="vehiclesSummary">Dati del gestionale</div></div><div id="vehiclesList" class="vehicles-grid"></div></div>
+  <div id="weekSlide" class="hidden"><div class="title"><h1>Turni e servizi · prossimi 7 giorni</h1><div class="today-nav"><button id="prevWeek" class="btn hidden" aria-label="Pagina precedente">‹</button><div class="muted" id="weekSummary"></div><button id="nextWeek" class="btn hidden" aria-label="Pagina successiva">›</button></div></div><div id="weekGrid" class="week"></div></div>
  </div>
  <div class="footer"><span>Aggiornamento automatico ogni 20 secondi · rotazione ogni 25 secondi · <span id="buildLabel">Versione monitor</span></span><span id="updated">Ultimo aggiornamento: —</span></div>
  <button id="displayFullBtn" class="display-fullscreen" type="button">⛶ Schermo intero</button>
@@ -168,7 +239,7 @@ body.display-only .today-nav .btn{display:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script>
-const BUILD='monitor-v1-1-20261220a';
+const BUILD='monitor-v1-2-20261220b';
 const SELF_UPDATE_INTERVAL=60000;
 let selfUpdateTimer=null;
 function currentBaseUrl(){return location.origin+location.pathname}
@@ -197,8 +268,9 @@ const sb=supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoR
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-let snap=null,slide='today',rotate=true,refreshTimer,rotateTimer,clockTimer;
-let todayPage=0,todayPagesCount=1,resizeTimer;
+let snap=null,slide='shifts',rotate=true,refreshTimer,rotateTimer,clockTimer;
+let todayPage=0,todayPagesCount=1,shiftsPage=0,shiftsPagesCount=1,weekPage=0,weekPagesCount=1,resizeTimer;
+const changedCrews=new Map();
 
 async function clearOldAppCache(){
  try{
@@ -215,24 +287,28 @@ async function clearOldAppCache(){
 function message(t,err=false){$('loginMsg').innerHTML=t?'<div class="notice '+(err?'err':'')+'">'+esc(t)+'</div>':''}
 function roleLabel(r){const m={AUTISTA:'Autista',CAPO_SERVIZIO:'Capo Servizio',SOCCORRITORE:'Soccorritore',SECONDO_SOCCORRITORE:'Secondo Soccorritore',ACCOMPAGNATORE:'Accompagnatore'};return m[String(r||'').toUpperCase()]||String(r||'Ruolo').replaceAll('_',' ')}
 function coverageText(c){const x=String(c||'').toUpperCase();return x==='COMPLETO'?'EQUIPAGGIO COMPLETO':x==='MINIMO'?'EQUIPAGGIO MINIMO':x==='INCOMPLETO'?'EQUIPAGGIO INCOMPLETO':'TURNO SCOPERTO'}
-function stateClass(s){const x=String(s||'').trim().toUpperCase();if(['DA ASSEGNARE','INCOMPLETO'].includes(x))return 'warn';if(x==='IN CORSO')return 'run';if(['TERMINATO','DA CONTABILIZZARE','CONTABILIZZATO','CHIUSO','COMPLETATO'].includes(x))return 'done';return 'planned'}
-function updateClock(){const n=new Date();$('clock').textContent=n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').textContent=n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
-function showSlide(name){if(name==='today'&&slide!=='today')todayPage=0;slide=name;$('todaySlide').classList.toggle('hidden',name!=='today');$('shiftsSlide').classList.toggle('hidden',name!=='shifts');$('weekSlide').classList.toggle('hidden',name!=='week');$('todayBtn').className='btn '+(name==='today'?'yellow':'');$('shiftsBtn').className='btn '+(name==='shifts'?'yellow':'');$('weekBtn').className='btn '+(name==='week'?'yellow':'');if(name==='today')renderToday()}
+function stateClass(s){const x=String(s||'').trim().toUpperCase();if(['DA ASSEGNARE','INCOMPLETO'].includes(x))return 'warn';if(['IN CORSO','PRESO IN CARICO'].includes(x))return 'run';if(['TERMINATO','DA CONTABILIZZARE','CONTABILIZZATO','CHIUSO','COMPLETATO'].includes(x))return 'done';return 'planned'}
+function updateClock(){const n=new Date();$('clock').textContent=n.toLocaleTimeString('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').textContent=n.toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
+function showSlide(name){if(name!==slide){if(name==='today')todayPage=0;if(name==='shifts')shiftsPage=0;if(name==='week')weekPage=0}slide=name;for(const k of ['shifts','today','vehicles','week']){$(k+'Slide').classList.toggle('hidden',name!==k);$(k+'Btn').className='btn '+(name===k?'yellow':'')}renderCurrentSlide()}
 function hhmmToMin(v){if(!v)return null;const m=String(v).match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null}
-function isNowWindow(start,end){const n=new Date(),cur=n.getHours()*60+n.getMinutes(),a=hhmmToMin(start),b=hhmmToMin(end);if(a===null||b===null)return false;return b<a?(cur>=a||cur<=b):(cur>=a&&cur<=b)}
+function isNowWindow(start,end){const cur=hhmmToMin(snap?.ora_locale),a=hhmmToMin(start),b=hhmmToMin(end);if(cur===null||a===null)return false;if(b===null)return cur>=a;return b<a?(cur>=a||cur<b):(cur>=a&&cur<b)}
+function todayTurns(){const day=snap?.data||ymd(new Date());return snap?.turni_oggi||((snap?.turni_settimana||[]).filter(t=>t.data===day))}
+function renderCurrentSlide(){if(slide==='shifts')renderShifts();else if(slide==='today')renderToday();else if(slide==='vehicles')renderVehicles();else if(slide==='week')renderWeek()}
+function crewSig(x){return (Array.isArray(x?.equipaggio)?x.equipaggio:[]).map(e=>[String(e.nome||''),String(e.ruolo||''),String(e.ora_inizio_personale||''),String(e.ora_fine_personale||'')].join('|')).sort().join(';')}
+function crewMap(data){const m=new Map();for(const t of data?.turni_oggi||[])m.set('t:'+t.id,crewSig(t));for(const s of data?.servizi_oggi||[])m.set('s:'+s.id,crewSig(s));return m}
+function recordCrewChanges(before,after){if(!before||!after||before.data!==after.data)return;const a=crewMap(before),b=crewMap(after),until=Date.now()+120000;for(const [id,sig] of b)if((a.has(id)&&a.get(id)!==sig)||(!a.has(id)&&sig))changedCrews.set(id,until);for(const [id,sig] of a)if(sig&&!b.has(id))changedCrews.set(id,until)}
+function isCrewChanged(kind,id){return (changedCrews.get(kind+':'+id)||0)>Date.now()}
+function renderChangeNotice(){for(const [id,until] of changedCrews)if(until<=Date.now())changedCrews.delete(id);const el=$('crewChange');el.classList.toggle('active',changedCrews.size>0);el.textContent=changedCrews.size?('Equipaggio aggiornato · '+changedCrews.size+(changedCrews.size===1?' variazione recente':' variazioni recenti')):''}
 function renderStatusStrip(){
- const day=snap?.data||ymd(new Date());
- const services=snap?.servizi_oggi||[];
- const shifts=(snap?.turni_settimana||[]).filter(x=>x.data===day);
- const covered=shifts.filter(x=>['COMPLETO','MINIMO'].includes(String(x.copertura||'').toUpperCase())).length;
- const issues=shifts.filter(x=>['SCOPERTO','INCOMPLETO'].includes(String(x.copertura||'').toUpperCase())).length;
- const activeService=services.find(s=>stateClass(s.stato)==='run')||services.find(s=>stateClass(s.stato)!=='done'&&isNowWindow(s.ora_partenza,s.ora_rientro));
- const activeShift=shifts.find(t=>isNowWindow(t.ora_inizio,t.ora_fine));
- $('statusServices').textContent=services.length;
- $('statusCovered').textContent=covered+'/'+shifts.length;
- $('statusIssues').textContent=issues;
- $('statusIssuesCard').classList.toggle('alert',issues>0);
- $('statusNow').textContent=activeService?('Servizio · '+(activeService.mezzo||'—')):activeShift?((activeShift.tipo||'Turno')+' · '+(activeShift.mezzo||'—')):'Nessun impegno';
+ const services=snap?.servizi_oggi||[],shifts=todayTurns(),vehicles=snap?.mezzi||[];
+ const active=shifts.filter(t=>t.attivo&&t.equipaggio?.length).length+services.filter(s=>stateClass(s.stato)==='run').length;
+ const issues=shifts.filter(t=>!t.concluso&&['SCOPERTO','INCOMPLETO','DA VERIFICARE'].includes(t.copertura)).length+services.filter(s=>s.ritardo_verifica===true).length;
+ const cur=hhmmToMin(snap?.ora_locale);
+ const next=services.filter(s=>stateClass(s.stato)!=='done'&&stateClass(s.stato)!=='run'&&hhmmToMin(s.ora_partenza)!==null&&cur!==null&&hhmmToMin(s.ora_partenza)>=cur).sort((a,b)=>hhmmToMin(a.ora_partenza)-hhmmToMin(b.ora_partenza))[0];
+ $('statusNow').textContent=String(active);$('statusNext').textContent=next?(next.ora_partenza+(next.mezzo?' · '+next.mezzo:'')):'—';
+ $('statusServices').textContent=String(services.length);
+ $('statusCovered').textContent=vehicles.length?vehicles.filter(v=>v.situazione==='DISPONIBILE').length+'/'+vehicles.length:'—';
+ $('statusIssues').textContent=String(issues);$('statusIssuesCard').classList.toggle('alert',issues>0);renderChangeNotice()
 }
 function serviceTime(label,planned,actual){
  const val=planned||actual||'—';
@@ -243,7 +319,7 @@ function servicePlace(label,value){
  return '<div class="service-place"><small>'+esc(label)+'</small><b>'+esc(value||'—')+'</b></div>';
 }
 function serviceCard(s){
- const state=stateClass(s.stato),now=state==='run'||(state!=='done'&&isNowWindow(s.ora_partenza,s.ora_rientro)),crew=Array.isArray(s.equipaggio)?s.equipaggio:[];
+ const state=stateClass(s.stato),changed=isCrewChanged('s',s.id),now=state==='run'||(state!=='done'&&isNowWindow(s.ora_partenza,s.ora_rientro)),crew=Array.isArray(s.equipaggio)?s.equipaggio:[];
  const required=Number(s.equipaggio_minimo||0),hasLeader=crew.some(x=>String(x.ruolo||'').toUpperCase()==='CAPO_SERVIZIO');
  const shortage=state!=='done'&&((required>0&&crew.length<required)||(s.capo_servizio_obbligatorio===true&&!hasLeader));
  const members=crew.length?crew.map(x=>'<div class="service-person"><small>'+esc(roleLabel(x.ruolo))+'</small><b>'+esc(x.nome||'—')+'</b></div>').join(''):'<span class="service-shortage">Equipaggio non assegnato</span>';
@@ -257,7 +333,7 @@ function serviceCard(s){
  const gear=(Array.isArray(s.dotazioni)?s.dotazioni:[]).filter(Boolean).map(x=>'<span class="service-gear-tag">'+esc(x)+'</span>');
  if(s.ritorno_previsto===true)gear.push('<span class="service-gear-tag return">Ritorno previsto</span>');
  const gearHtml=String(s.tipo||'')==='Servizio riservato'?'<span class="service-note">Dettagli sul tablet</span>':gear.length?gear.join(''):'<span class="service-note">Nessuna dotazione extra segnalata</span>';
- return '<article class="service service-detail '+state+(now?' now':'')+'"><div class="service-card-head"><div class="service-identity"><div class="service-vehicle">'+esc(s.mezzo||'—')+'</div><div><div class="label">Servizio</div><div class="service-type">'+esc(s.tipo||'Servizio')+'</div></div></div><div class="service-timeline">'+times.join('')+'</div><div><div class="service-state">'+esc(s.stato||'Programmato')+'</div>'+(priority?'<div class="service-priority'+(urgent?' urgent':'')+'">Priorità: '+esc(priority)+'</div>':'')+'</div></div><div class="service-card-body"><div><div class="service-info-label">Percorso</div><div class="service-route">'+servicePlace('Partenza',s.partenza)+servicePlace('Carico',s.luogo_carico)+servicePlace('Destinazione',s.destinazione)+'</div></div><div><div class="service-info-label">Equipaggio'+(crew.length?' · '+crew.length:'')+'</div><div class="service-people">'+members+'</div>'+shortageText+'</div><div><div class="service-info-label">Dotazioni e ritorno</div><div class="service-gear">'+gearHtml+'</div></div></div></article>';
+ return '<article class="service service-detail '+state+(now?' now':'')+(changed?' crew-changed':'')+'"><div class="service-card-head"><div class="service-identity"><div class="service-vehicle">'+esc(s.mezzo||'—')+'</div><div><div class="label">Servizio</div><div class="service-type">'+esc(s.tipo||'Servizio')+'</div></div></div><div class="service-timeline">'+times.join('')+'</div><div><div class="service-state">'+esc(s.stato||'Programmato')+'</div>'+(s.ritardo_verifica?'<div class="service-delay">PARTENZA DA VERIFICARE</div>':'')+(changed?'<div class="crew-change-tag">EQUIPAGGIO AGGIORNATO</div>':'')+(priority?'<div class="service-priority'+(urgent?' urgent':'')+'">Priorità: '+esc(priority)+'</div>':'')+'</div></div><div class="service-card-body"><div><div class="service-info-label">Percorso</div><div class="service-route">'+servicePlace('Partenza',s.partenza)+servicePlace('Carico',s.luogo_carico)+servicePlace('Destinazione',s.destinazione)+'</div></div><div><div class="service-info-label">Equipaggio'+(crew.length?' · '+crew.length:'')+'</div><div class="service-people">'+members+'</div>'+shortageText+'</div><div><div class="service-info-label">Dotazioni e ritorno</div><div class="service-gear">'+gearHtml+'</div></div></div></article>';
 }
 function renderToday(){
  if(slide!=='today'||$('monitor').classList.contains('hidden'))return;
@@ -278,9 +354,67 @@ function renderToday(){
  $('prevToday').disabled=todayPage<=0;$('nextToday').disabled=todayPage>=todayPagesCount-1;
 }
 function stepToday(n){todayPage=Math.max(0,Math.min(todayPagesCount-1,todayPage+n));renderToday()}
-function renderShifts(){const day=snap?.data||ymd(new Date()),rows=(snap?.turni_settimana||[]).filter(x=>x.data===day);$('shiftsSummary').textContent=rows.length+' '+(rows.length===1?'turno caricato':'turni caricati')+' oggi';if(!rows.length){$('shiftsList').innerHTML='<div class="empty"><div><b>Nessun turno caricato per oggi</b><br>Il monitor si aggiorna automaticamente.</div></div>';return}
- $('shiftsList').innerHTML=rows.map(t=>{const cov=String(t.copertura||'SCOPERTO').toUpperCase(),cls=['SCOPERTO','INCOMPLETO'].includes(cov)?'gap':cov==='MINIMO'?'minimum':'';const crew=(t.equipaggio||[]).slice().sort((a,b)=>({AUTISTA:1,CAPO_SERVIZIO:2,SOCCORRITORE:3,SECONDO_SOCCORRITORE:4}[a.ruolo]||9)-({AUTISTA:1,CAPO_SERVIZIO:2,SOCCORRITORE:3,SECONDO_SOCCORRITORE:4}[b.ruolo]||9));const ch=crew.length?crew.map(x=>'<div class="person"><span>'+esc(roleLabel(x.ruolo))+'</span><b>'+esc(x.nome||'—')+'</b></div>').join(''):'<div class="notice">Nessun componente assegnato</div>';return '<div class="shift '+cls+(isNowWindow(t.ora_inizio,t.ora_fine)?' now':'')+'"><div><div class="label">Orario</div><div class="shift-time">'+esc(t.ora_inizio||'—')+'–'+esc(t.ora_fine||'—')+'</div><div class="shift-type">'+esc(t.tipo||'Turno')+'</div></div><div><div class="label">Mezzo</div><div class="mezzo">'+esc(t.mezzo||'—')+'</div></div><div><div class="label">Equipaggio</div><div class="crew">'+ch+'</div></div><div><div class="coverage">'+esc(coverageText(cov))+'</div><div class="muted" style="text-align:center;margin-top:7px">'+esc(t.stato||'')+'</div></div></div>'}).join('')}
-function renderWeek(){const start=new Date((snap?.data||ymd(new Date()))+'T12:00:00'),services=snap?.servizi_settimana||[],turns=snap?.turni_settimana||[];let h='';for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const y=ymd(d),ss=services.filter(x=>x.data===y),tt=turns.filter(x=>x.data===y);h+='<div class="day '+(i===0?'today':'')+'"><div class="day-head">'+esc(d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase()))+'</div>'+tt.map(t=>'<div class="event turn"><b>🕒 '+esc(t.ora_inizio)+'–'+esc(t.ora_fine)+' · '+esc(t.tipo||'Turno')+'</b>Mezzo '+esc(t.mezzo||'—')+(t.equipaggio?.length?'<br>'+t.equipaggio.map(x=>esc(x.nome)+' ('+esc(roleLabel(x.ruolo))+')').join(', '):'')+'</div>').join('')+ss.map(s=>'<div class="event"><b>🚑 '+esc(s.ora||'—')+' · '+esc(s.tipo||'Servizio')+'</b>Mezzo '+esc(s.mezzo||'—')+'<br>'+esc(s.partenza||'Sede')+' → '+esc(s.destinazione||'Destinazione')+'</div>').join('')+(!tt.length&&!ss.length?'<div class="muted" style="padding:12px;text-align:center">Nessun impegno</div>':'')+'</div>'}$('weekGrid').innerHTML=h}
+function pageHeight(el){const footer=document.querySelector('.footer'),main=document.querySelector('.main');return Math.max(150,window.innerHeight-el.getBoundingClientRect().top-(footer?.getBoundingClientRect().height||20)-(parseFloat(getComputedStyle(main).paddingBottom)||18)-24)}
+function paginateElements(items,budget,gap){const pages=[];let current=[],height=0;items.forEach((card,idx)=>{const h=card.getBoundingClientRect().height;if(current.length&&height+gap+h>budget){pages.push(current);current=[];height=0}height+=(current.length?gap:0)+h;current.push(idx)});if(current.length)pages.push(current);return pages.length?pages:[[]]}
+function setPageNav(tag,base,num,pages){$(tag.toLowerCase()+'Summary').textContent=base+(pages>1?' · Pagina '+(num+1)+'/'+pages:'');$('prev'+tag).classList.toggle('hidden',pages<=1);$('next'+tag).classList.toggle('hidden',pages<=1);$('prev'+tag).disabled=num<=0;$('next'+tag).disabled=num>=pages-1}
+function crewMemberHtml(crew){return crew.length?'<div class="crew-card-people">'+crew.map(e=>{const from=e.ora_inizio_personale,to=e.ora_fine_personale;return '<div class="crew-card-person"><small>'+esc(roleLabel(e.ruolo))+'</small><b>'+esc(e.nome||'Nome non disponibile')+'</b>'+((from||to)?'<em>Orario personale '+esc(from||'—')+'–'+esc(to||'—')+'</em>':'')+'</div>'}).join('')+'</div>':'<div class="crew-empty">Equipaggio non assegnato</div>'}
+function crewBadge(c){const x=String(c||'').toUpperCase();return x==='COMPLETO'?['Equipaggio completo','ok']:x==='MINIMO'?['Equipaggio minimo','ok']:x==='DA VERIFICARE'?['Orari da verificare','verify']:x==='INCOMPLETO'?['Equipaggio incompleto','gap']:['Turno scoperto','gap']}
+function crewCard(t){
+ const crew=Array.isArray(t.equipaggio)?t.equipaggio:[],[badge,bc]=crewBadge(t.copertura),changed=isCrewChanged('t',t.id),prev=t.data&&t.data!==snap?.data;
+ const cls=t.concluso?'completed':bc==='gap'?'gap':bc==='verify'?'verify':t.attivo?'active':'';
+ const timing=t.attivo?'IN TURNO':t.concluso?'Concluso':'Programmato';
+ return '<article class="crew-card '+cls+(changed?' crew-changed':'')+'"><div class="crew-card-head"><div><div class="crew-card-title">'+esc(t.tipo||'Turno')+'</div><div class="crew-orario">'+esc(t.ora_inizio||'—')+'–'+esc(t.ora_fine||'—')+(t.fascia==='NOTTE'&&!prev?' (+1 g)':'')+'</div><div class="crew-type-detail">'+esc(prev?'Notte precedente · '+timing:timing)+'</div></div><div class="crew-meta">'+(t.mezzo?'<div class="crew-vehicle">'+esc(t.mezzo)+'</div>':'<div class="crew-type-detail">'+(t.fonte==='ASSISTENZE'?'':'Mezzo non assegnato')+'</div>')+'<div class="crew-badge '+(t.concluso?'done':bc)+'">'+esc(badge)+'</div>'+(changed?'<span class="crew-change-tag">AGGIORNATO</span>':'')+'</div></div>'+crewMemberHtml(crew)+'</article>';
+}
+function serviceCrewCard(s){
+ const crew=Array.isArray(s.equipaggio)?s.equipaggio:[],state=stateClass(s.stato),done=state==='done',run=state==='run',required=Number(s.equipaggio_minimo||((s.mezzo==='06'||s.tipo==='Servizio interno')?1:2)),leader=s.capo_servizio_obbligatorio!==true||crew.some(x=>String(x.ruolo||'').toUpperCase()==='CAPO_SERVIZIO'),covered=crew.length>=required&&leader,changed=isCrewChanged('s',s.id);
+ const cls=done?'completed':!covered?'gap':s.ritardo_verifica?'verify':run?'active':'';
+ const status=done?'Concluso':run?'IN SERVIZIO':s.ritardo_verifica?'Partenza da verificare':'Programmato';
+ return '<article class="crew-card '+cls+(changed?' crew-changed':'')+'"><div class="crew-card-head"><div><div class="crew-card-title">'+esc(s.tipo||'Servizio')+' · Servizio</div><div class="crew-orario">'+esc(s.ora_partenza||'—')+'–'+esc(s.ora_rientro||'—')+'</div><div class="crew-type-detail">'+esc(status)+'</div></div><div class="crew-meta">'+(s.mezzo?'<div class="crew-vehicle">'+esc(s.mezzo)+'</div>':'<div class="crew-type-detail">Mezzo non assegnato</div>')+'<div class="crew-badge '+(done?'done':covered?'ok':'gap')+'">'+esc(covered?'Equipaggio assegnato':crew.length?'Equipaggio incompleto':'Da assegnare')+'</div>'+(changed?'<span class="crew-change-tag">AGGIORNATO</span>':'')+'</div></div>'+crewMemberHtml(crew)+'</article>'
+}
+function renderShifts(){
+ if(slide!=='shifts'||$('monitor').classList.contains('hidden'))return;
+ const shifts=todayTurns(),services=snap?.servizi_oggi||[],list=$('shiftsList');
+ const items=[...shifts.map(t=>({rank:t.attivo?0:t.concluso?2:1,sort:t.inizio_ts||t.ora_inizio||'',html:crewCard(t)})),...services.map(s=>({rank:stateClass(s.stato)==='run'?0:stateClass(s.stato)==='done'?2:1,sort:(snap?.data||'')+'T'+(s.ora_partenza||'99:99'),html:serviceCrewCard(s)}))].sort((a,b)=>a.rank-b.rank||String(a.sort).localeCompare(String(b.sort)));
+ const count=items.length+' '+(items.length===1?'equipaggio / turno':'equipaggi / turni');
+ if(!items.length){shiftsPage=0;shiftsPagesCount=1;setPageNav('Shifts',count,0,1);list.innerHTML='<div class="empty"><div><b>Nessun equipaggio caricato</b><br>Il monitor si aggiorna automaticamente.</div></div>';return}
+ const cols=window.innerWidth>=1000?2:1;let h='';for(let i=0;i<items.length;i+=cols)h+='<div class="crew-row'+(cols===1?' one':'')+'">'+items.slice(i,i+cols).map(x=>x.html).join('')+'</div>';list.innerHTML=h;
+ const rows=Array.from(list.children),pages=paginateElements(rows,pageHeight(list),parseFloat(getComputedStyle(list).rowGap)||10);
+ shiftsPagesCount=pages.length;shiftsPage=Math.max(0,Math.min(shiftsPage,shiftsPagesCount-1));const shown=new Set(pages[shiftsPage]);rows.forEach((r,i)=>r.classList.toggle('hidden',!shown.has(i)));setPageNav('Shifts',count,shiftsPage,shiftsPagesCount)
+}
+function stepShifts(n){shiftsPage=Math.max(0,Math.min(shiftsPagesCount-1,shiftsPage+n));renderShifts()}
+function isoDateLabel(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:'—'}
+function renderVehicles(){
+ if(slide!=='vehicles'||$('monitor').classList.contains('hidden'))return;
+ const rows=snap?.mezzi||[],day=snap?.data;
+ $('vehiclesSummary').textContent=rows.length?rows.filter(v=>v.situazione==='DISPONIBILE').length+' / '+rows.length+' disponibili secondo il gestionale':'Dati in attesa';
+ $('vehiclesList').innerHTML=rows.length?rows.map(v=>{
+ const state=String(v.situazione||'STATO DA VERIFICARE').toUpperCase();
+ const cls=state==='DISPONIBILE'?'free':['EMERGENZA 118','DIMISSIONI','IN SERVIZIO','IMPEGNATO','ASSEGNATO'].includes(state)?'busy':['FOGLIO APERTO','STATO DA VERIFICARE','CONFLITTO TURNI'].includes(state)?'warn':'problem';
+ const detail=[v.in_servizio?'Servizio iniziato':(v.fogli_aperti>0?v.fogli_aperti+' foglio/i aperto/i':null),v.turno_emergenza&&state!=='EMERGENZA 118'?'Turno 118':null,v.turno_dimissioni&&state!=='DIMISSIONI'?'Turno dimissioni':null].filter(Boolean).join(' · ');
+ const today=v.checklist_data===day,esito=String(v.checklist_esito||'').toUpperCase();
+ let ckClass='warn',ckTitle='Non registrata oggi',ckInfo=v.checklist_data?('Ultima: '+isoDateLabel(v.checklist_data)+(v.checklist_ora?' · '+v.checklist_ora:'')+(esito?' · '+esito:'')):'Nessuna checklist registrata';
+ if(v.checklist_richiesta===false){ckClass='';ckTitle='Non prevista';ckInfo='Trasporto semplice'}
+ else if(today){ckTitle=esito||'Esito da verificare';ckClass=esito==='OPERATIVO'?'good':esito==='NON OPERATIVO'?'bad':'warn';ckInfo='Registrata oggi'+(v.checklist_ora?' alle '+v.checklist_ora:'')}
+ return '<article class="vehicle-card '+cls+'"><div class="vehicle-n">'+esc(v.mezzo)+'</div><div class="vehicle-type">'+esc(v.tipologia||'Mezzo')+'</div><div class="vehicle-state">'+esc(state)+'</div>'+(detail?'<div class="vehicle-detail">'+esc(detail)+'</div>':'')+'<div class="vehicle-check '+ckClass+'"><small>Checklist</small><b>'+esc(ckTitle)+'</b><p>'+esc(ckInfo)+'</p></div></article>'
+ }).join(''):'<div class="notice">Situazione mezzi non ancora disponibile.</div>'
+}
+function weekMembers(crew){return Array.isArray(crew)&&crew.length?crew.map(x=>'<span class="week-member">'+esc(roleLabel(x.ruolo))+' · '+esc(x.nome||'—')+'</span>').join(''):'<span class="week-member">Equipaggio da assegnare</span>'}
+function renderWeek(){
+ if(slide!=='week'||$('monitor').classList.contains('hidden'))return;
+ const start=new Date((snap?.data||ymd(new Date()))+'T12:00:00'),services=snap?.servizi_settimana||[],turns=snap?.turni_settimana||[],grid=$('weekGrid');
+ let h='';
+ for(let i=0;i<7;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const y=ymd(d),ss=services.filter(x=>x.data===y),tt=turns.filter(x=>x.data===y);
+  const items=[...tt.map(t=>({sort:t.fascia==='NOTTE'?'24:00':t.ora_inizio||'99:99',html:'<div class="event turn '+(['SCOPERTO','INCOMPLETO'].includes(t.copertura)?'gap':t.copertura==='DA VERIFICARE'?'verify':'')+'"><b>'+esc(t.ora_inizio||'—')+'–'+esc(t.ora_fine||'—')+' · '+esc(t.tipo||'Turno')+'</b>'+esc(t.mezzo?'Mezzo '+t.mezzo:'')+weekMembers(t.equipaggio)+'</div>'})),...ss.map(s=>({sort:s.ora||'99:99',html:'<div class="event"><b>'+esc(s.ora||'—')+' · '+esc(s.tipo||'Servizio')+'</b>'+esc(s.mezzo?'Mezzo '+s.mezzo:'')+'<span class="week-route">'+esc(s.partenza||'Sede')+' → '+esc(s.destinazione||'Destinazione')+'</span>'+weekMembers(s.equipaggio)+'</div>'}))].sort((a,b)=>a.sort.localeCompare(b.sort));
+  h+='<div class="day weekday-'+d.getDay()+(i===0?' today':'')+'"><div class="day-head">'+esc(d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))+(i===0?'<span class="day-today">OGGI</span>':'')+'</div><div class="week-items">'+items.map(x=>x.html).join('')+(!items.length?'<div class="week-empty">Nessun impegno</div>':'')+'</div></div>'
+ }
+ grid.innerHTML=h;
+ const cols=[...grid.children].map(c=>{const list=c.querySelector('.week-items'),items=[...list.children],pages=paginateElements(items,pageHeight(list),parseFloat(getComputedStyle(list).rowGap)||5);return {list,items,pages}});
+ weekPagesCount=Math.max(1,...cols.map(c=>c.pages.length));weekPage=Math.max(0,Math.min(weekPage,weekPagesCount-1));for(const c of cols){const shown=new Set(c.pages[weekPage]||[]);c.items.forEach((item,i)=>item.classList.toggle('hidden',!shown.has(i)))}
+ setPageNav('Week','Prossimi 7 giorni',weekPage,weekPagesCount)
+}
+function stepWeek(n){weekPage=Math.max(0,Math.min(weekPagesCount-1,weekPage+n));renderWeek()}
+function advanceSlide(){if(!rotate)return;if(slide==='shifts'&&shiftsPage+1<shiftsPagesCount){stepShifts(1);return}if(slide==='today'&&todayPage+1<todayPagesCount){stepToday(1);return}if(slide==='week'&&weekPage+1<weekPagesCount){stepWeek(1);return}const a=['shifts','today','vehicles','week'];showSlide(a[(a.indexOf(slide)+1)%a.length])}
 async function loadBanner(){const r=await sb.from('monitor_banner_config').select('testo,attivo').eq('id',1).maybeSingle();if(r.error)return;const row=r.data||{},text=String(row.testo||'').trim(),show=!!row.attivo&&!!text;$('banner').classList.toggle('active',show);if(show){$('bannerTrack').textContent=text;$('bannerTrack').dataset.repeat=text}}
 async function loadSnapshot(){
  let r=await sb.rpc('cge_monitor_sede_snapshot');
@@ -296,17 +430,17 @@ async function loadSnapshot(){
   if(!snap&&!isDisplayOnly())$('todayList').innerHTML='<div class="notice">Connessione momentaneamente non disponibile. Nuovo tentativo automatico in corso…</div>';
   return;
  }
- snap=r.data||{};
- renderToday();renderShifts();renderWeek();renderStatusStrip();
+ const incoming=r.data||{};recordCrewChanges(snap,incoming);snap=incoming;
+ renderStatusStrip();renderCurrentSlide();
  $('updated').textContent='Ultimo aggiornamento: '+new Date(snap.aggiornato_il||Date.now()).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
 function stop(){clearInterval(refreshTimer);clearInterval(rotateTimer);clearInterval(clockTimer);clearInterval(selfUpdateTimer)}
 function isDisplayOnly(){try{return new URLSearchParams(location.search).get('display')==='1'}catch(_){return false}}
-async function start(){stop();document.body.classList.toggle('display-only',isDisplayOnly());$('login').classList.add('hidden');$('monitor').classList.remove('hidden');showSlide('today');updateClock();await loadSnapshot();startSelfUpdate();checkForNewBuild();clockTimer=setInterval(updateClock,1000);refreshTimer=setInterval(loadSnapshot,20000);rotateTimer=setInterval(()=>{if(!rotate)return;if(slide==='today'&&todayPage+1<todayPagesCount){stepToday(1);return}const a=['today','shifts','week'],i=a.indexOf(slide);showSlide(a[(i+1)%a.length])},25000)}
+async function start(){stop();document.body.classList.toggle('display-only',isDisplayOnly());$('login').classList.add('hidden');$('monitor').classList.remove('hidden');showSlide('shifts');updateClock();await loadSnapshot();startSelfUpdate();checkForNewBuild();clockTimer=setInterval(updateClock,1000);refreshTimer=setInterval(loadSnapshot,20000);rotateTimer=setInterval(advanceSlide,25000)}
 async function enterExisting(){const u=await sb.auth.getUser();if(!u.data.user)return false;const r=await sb.from('accessi_app').select('ruolo,attivo').single();if(!r.error&&r.data?.attivo&&r.data.ruolo==='MONITOR_SEDE'){await start();return true}return false}
 $('loginBtn').onclick=async()=>{const user=$('user').value.trim().toLowerCase(),password=$('pass').value;if(user!=='monitor'||!password)return message('Inserisci username monitor e password.',true);message('Accesso in corso...');const r=await sb.auth.signInWithPassword({email:'monitor@access.crocegiallaemergenza.it',password});if(r.error)return message('Credenziali monitor non valide.',true);if(!(await enterExisting())){await sb.auth.signOut();message('Account non abilitato al Monitor sede.',true)}};
 $('pass').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
-$('prevToday').onclick=()=>stepToday(-1);$('nextToday').onclick=()=>stepToday(1);window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderToday,120)});
+$('prevToday').onclick=()=>stepToday(-1);$('nextToday').onclick=()=>stepToday(1);$('prevShifts').onclick=()=>stepShifts(-1);$('nextShifts').onclick=()=>stepShifts(1);$('prevWeek').onclick=()=>stepWeek(-1);$('nextWeek').onclick=()=>stepWeek(1);$('vehiclesBtn').onclick=()=>showSlide('vehicles');window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCurrentSlide,120)});
 $('todayBtn').onclick=()=>showSlide('today');$('shiftsBtn').onclick=()=>showSlide('shifts');$('weekBtn').onclick=()=>showSlide('week');$('refreshBtn').onclick=loadSnapshot;
 $('rotateBtn').onclick=()=>{rotate=!rotate;$('rotateBtn').textContent='Rotazione automatica: '+(rotate?'ON':'OFF');$('rotateBtn').className='btn '+(rotate?'':'yellow')};
 $('fullBtn').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(_){}};$('displayFullBtn').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(_){}};
