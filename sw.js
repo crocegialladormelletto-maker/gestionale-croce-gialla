@@ -79,3 +79,15 @@ self.addEventListener('fetch', event => {
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
+
+/* Promemoria privati Agenda Presidente: attivi esclusivamente per i dispositivi abbinati. */
+self.addEventListener('push',event=>{
+ let msg={};try{msg=event.data?.json()||{}}catch(_){}
+ if(!msg.title)return;
+ event.waitUntil(self.registration.showNotification(String(msg.title).slice(0,100),{body:String(msg.body||'Apri gli Appuntamenti Presidente.').slice(0,200),icon:APP_BASE+'icons/icon-192.png',badge:APP_BASE+'icons/icon-192.png',tag:'agenda-presidente-'+String(msg.tag||'promemoria').slice(0,150),data:{cgePresidentAgenda:true}}));
+});
+self.addEventListener('notificationclick',event=>{
+ if(!event.notification.data?.cgePresidentAgenda)return;
+ event.notification.close();
+ event.waitUntil(self.clients.openWindow(APP_BASE+'?agenda=pres'));
+});
