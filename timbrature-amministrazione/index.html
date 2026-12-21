@@ -3,7 +3,7 @@
 <!-- VERSIONE STABILE E DEFINITIVA 1.2 - 30/09/2026 -->
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.2.11-definitiva-2026-09-30">
-<title>Amministrazione Timbrature - Croce Gialla Emergenza ODV</title>
+<title>NEXUS TIME · Croce Gialla Emergenza</title>
 <style>
 :root{--y:#ffdf00;--b:#173b72;--bg:#f4f7fb;--bd:#d7deea;--g:#15803d;--r:#b42318;--o:#a85b00;--m:#667085}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#142033}
@@ -284,14 +284,15 @@ body.printingRegister .monthlyTotals{break-inside:avoid;break-before:auto!import
 }
 .todayTotal{margin-top:7px;padding:7px 9px;background:#edf5ee;border:1px solid #c8dfcc;border-radius:6px;color:#175b37;font-weight:700;line-height:1.5}.todayStatus{white-space:normal;text-align:center}
 </style>
+<link rel="icon" type="image/webp" href="/gestionale-croce-gialla/icons/nexus-logo.webp">
 </head>
 <body>
 <header class="topHeader">
   <div class="topHeaderInner">
     <div class="topHeaderLeft">
-      <img class="topHeaderLogo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV">
+      <img class="topHeaderLogo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV">
       <div class="topHeaderText">
-        <h1>Amministrazione Timbrature</h1>
+        <h1>NEXUS TIME · Amministrazione</h1>
         <div class="topHeaderSub">Croce Gialla Emergenza ODV · Area riservata</div>
       </div>
     </div>
@@ -1095,7 +1096,7 @@ function renderRegister(){
  h+='</tbody></table></div>';
  $('register').innerHTML=rows.length?h:'<div class="muted">Nessuna timbratura.</div>';
  const fe=$('filterEmp').value,meseLabel=formatMonthLabel($('month').value||'');
- $('printHead').innerHTML='<div class="printBrand"><div class="printBrandRow"><img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=100" alt="Logo Croce Gialla Emergenza ODV"><div class="printBrandText"><div class="line1">CROCE GIALLA EMERGENZA ODV</div><div class="line2">Registro mensile presenze'+(fe?' · '+esc(person(fe)):'')+'</div></div></div><div class="printBrandMonth">'+esc(meseLabel)+'</div>'+(monthClosed?'<div class="printClosedStamp">MESE CHIUSO – REGISTRO DEFINITIVO</div>':'')+'</div>';
+ $('printHead').innerHTML='<div class="printBrand"><div class="printBrandRow"><img src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="printBrandText"><div class="line1">CROCE GIALLA EMERGENZA ODV</div><div class="line2">Registro mensile presenze'+(fe?' · '+esc(person(fe)):'')+'</div></div></div><div class="printBrandMonth">'+esc(meseLabel)+'</div>'+(monthClosed?'<div class="printClosedStamp">MESE CHIUSO – REGISTRO DEFINITIVO</div>':'')+'</div>';
 }
 function renderAudit(){$('audit').innerHTML=auditRows.length?'<table><thead><tr><th>Quando</th><th>Azione</th><th>Dipendente</th><th>Motivo / dettaglio</th></tr></thead><tbody>'+auditRows.map(x=>'<tr><td>'+esc(dt(x.avvenuto_il))+'</td><td>'+esc(x.azione)+'</td><td>'+esc(x.badge?person(x.badge):'Amministrazione')+'</td><td>'+esc((x.dopo&&x.dopo.motivo)||(x.dopo&&x.dopo.note)||'')+'</td></tr>').join('')+'</tbody></table>':'<div class="muted">Nessuna attività.</div>'}
 

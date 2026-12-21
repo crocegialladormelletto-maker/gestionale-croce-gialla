@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Croce Gialla · Personale e Formazione</title>
+<title>NEXUS ACADEMY · Croce Gialla Emergenza</title>
 <style>
 :root{--n:#12375d;--y:#ffdb17;--b:#f2f5f8;--i:#1c3347;--m:#64798b;--l:#d9e2ea;--g:#15734f;--r:#a93138;--o:#9b6515;--bg:var(--b)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial;background:var(--bg);color:var(--i)}
@@ -149,11 +149,12 @@ input,select,textarea{width:100%;border:1px solid #c9d5df;border-radius:8px;padd
 @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto}.nav{min-width:180px}.stats{grid-template-columns:repeat(2,1fr)}.grid4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.stats,.grid2,.grid3,.grid4,.dashboardQuick,.dashGroups,.dashTrainingQuick,.todayList{grid-template-columns:1fr}.dashGroup .stats,.dashGroup.two .stats{grid-template-columns:1fr}.qualRow{grid-template-columns:1fr}.dashboardFoldHead{align-items:flex-start;flex-direction:column}}
 </style>
+<link rel="icon" type="image/webp" href="/gestionale-croce-gialla/icons/nexus-logo.webp">
 </head>
 <body>
 <div id="login" class="login">
  <div class="loginCard">
-  <div class="loginHead"><img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=100"><h2>Personale e Formazione</h2><div class="muted">Croce Gialla Emergenza ODV · Versione stabile 2.3.7</div></div>
+  <div class="loginHead"><img src="/gestionale-croce-gialla/icons/nexus-logo.webp"><h2>NEXUS ACADEMY</h2><div class="muted">Croce Gialla Emergenza ODV · Versione stabile 2.3.7</div></div>
   <div class="loginBody">
    <div class="field"><label>Email Amministrazione</label><input id="email" type="email" autocomplete="username"></div>
    <div class="field" style="margin-top:9px"><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div>
@@ -166,8 +167,8 @@ input,select,textarea{width:100%;border:1px solid #c9d5df;border-radius:8px;padd
 
 <div id="app" class="hidden">
  <div class="top"><div class="head">
-  <img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70">
-  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>Gestionale Personale e Formazione · Versione stabile 2.3.7</strong><div id="who" class="muted"></div></div>
+  <img src="/gestionale-croce-gialla/icons/nexus-logo.webp">
+  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>NEXUS ACADEMY · Personale e formazione</strong><div id="who" class="muted"></div></div>
   <button id="backMain" class="btn secondary">← Gestionale operativo</button><button id="logout" class="btn secondary">Esci</button>
  </div></div>
  <div class="wrap"><div class="layout">
@@ -903,7 +904,7 @@ function renderPersonPrintSheet(){
  const docRows=personDocs.length?personDocs.map(d=>'<tr><td>'+esc(d.titolo||d.nome_file_originale||d.categoria||'Documento')+'</td><td>'+esc(d.categoria||'—')+'</td><td>'+esc(d.data_scadenza?fmt(d.data_scadenza):'—')+'</td></tr>').join(''):'<tr><td colspan="3">Nessun documento registrato.</td></tr>';
  const stateRows=states.length?states.map(s=>'<tr><td>'+esc(fmt(s.data_inizio))+'</td><td>'+esc(s.stato||'—')+'</td><td>'+esc(s.data_rientro_prevista?fmt(s.data_rientro_prevista):'—')+'</td><td>'+esc(s.motivo||'—')+'</td></tr>').join(''):'<tr><td colspan="4">Nessuno storico stato registrato.</td></tr>';
  host.innerHTML=
-  '<div class="personPrintHeader"><div class="personPrintBrand"><img class="personPrintLogo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=120" alt="Logo Croce Gialla Emergenza ODV"><div><h1>Croce Gialla Emergenza ODV</h1><div class="muted">Scheda riepilogativa volontario</div></div></div><div style="text-align:right"><b>'+esc(fullName)+'</b><br><span class="muted">Badge '+esc(selectedBadge)+' · '+esc(new Date().toLocaleDateString('it-IT'))+'</span></div></div>'+
+  '<div class="personPrintHeader"><div class="personPrintBrand"><img class="personPrintLogo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div><h1>Croce Gialla Emergenza ODV</h1><div class="muted">Scheda riepilogativa volontario</div></div></div><div style="text-align:right"><b>'+esc(fullName)+'</b><br><span class="muted">Badge '+esc(selectedBadge)+' · '+esc(new Date().toLocaleDateString('it-IT'))+'</span></div></div>'+
   '<div class="personPrintGrid">'+
    '<div class="personPrintSection"><h3>👤 Dati anagrafici</h3><div class="personPrintKV">'+
     '<b>Nome</b><span>'+esc(p.nome||'—')+'</span><b>Cognome</b><span>'+esc(p.cognome||'—')+'</span><b>Data di nascita</b><span>'+esc(p.data_nascita?fmt(p.data_nascita):'—')+'</span><b>Codice fiscale</b><span>'+esc(p.codice_fiscale||'—')+'</span><b>Telefono</b><span>'+esc(p.telefono||'—')+'</span><b>Email</b><span>'+esc(p.email||'—')+'</span><b>Indirizzo</b><span>'+esc([p.indirizzo,p.cap,p.comune,p.provincia].filter(Boolean).join(' ')||'—')+'</span><b>Data ingresso</b><span>'+esc(p.data_ingresso?fmt(p.data_ingresso):'—')+'</span>'+
@@ -1156,7 +1157,7 @@ $('deadlineExport')?.addEventListener('click',()=>{
 });
 $('deadlinePrint')?.addEventListener('click',()=>{
  const rows=currentDeadlineRows(),w=window.open('','_blank');if(!w)return;
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Scadenziario personale</title><style>body{font-family:Arial;padding:24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #12375d;padding-bottom:10px;margin-bottom:14px}.head img{width:72px;height:72px;object-fit:contain}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aaa;padding:7px;text-align:left}h1{margin:0 0 4px}h2{margin:0}small{color:#555}</style></head><body><div class="head"><img src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=120"><div><h1>Croce Gialla Emergenza ODV</h1><h2>Scadenziario generale personale</h2></div></div><small>Aggiornato al '+new Date().toLocaleDateString('it-IT')+'</small><table><thead><tr><th>Persona</th><th>Tipo</th><th>Elemento</th><th>Scadenza</th><th>Stato</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(personName(x.badge))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.name)+'</td><td>'+esc(fmt(x.date))+'</td><td>'+esc(stateFor(x.date).label)+'</td></tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Scadenziario personale</title><style>body{font-family:Arial;padding:24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #12375d;padding-bottom:10px;margin-bottom:14px}.head img{width:72px;height:72px;object-fit:contain}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aaa;padding:7px;text-align:left}h1{margin:0 0 4px}h2{margin:0}small{color:#555}</style></head><body><div class="head"><img src="/gestionale-croce-gialla/icons/nexus-logo.webp"><div><h1>Croce Gialla Emergenza ODV</h1><h2>Scadenziario generale personale</h2></div></div><small>Aggiornato al '+new Date().toLocaleDateString('it-IT')+'</small><table><thead><tr><th>Persona</th><th>Tipo</th><th>Elemento</th><th>Scadenza</th><th>Stato</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(personName(x.badge))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.name)+'</td><td>'+esc(fmt(x.date))+'</td><td>'+esc(stateFor(x.date).label)+'</td></tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
 });
 
 function qualCodeByRegex(rx){
@@ -1510,7 +1511,7 @@ function renderPersonnelReport(){
   return '<tr><td>'+esc(p.badge)+'</td><td><b>'+esc(reportPersonLabel(p))+'</b></td><td>'+esc(p.stato_anagrafico||'ATTIVO')+'</td><td>'+esc(ops.join(', ')||'—')+'</td><td>'+esc(dr?.valida_al?fmt(dr.valida_al):'Mancante')+'</td></tr>';
  }).join('');
  host.innerHTML=
-  '<div class="reportHeader"><div class="personPrintBrand"><img class="personPrintLogo" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=120" alt="Logo Croce Gialla Emergenza ODV"><div><div class="reportTitle">Croce Gialla Emergenza ODV · Report Personale</div><div class="reportMeta">Situazione aggiornata al '+esc(new Date().toLocaleDateString('it-IT'))+'</div></div></div></div>'+
+  '<div class="reportHeader"><div class="personPrintBrand"><img class="personPrintLogo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div><div class="reportTitle">Croce Gialla Emergenza ODV · Report Personale</div><div class="reportMeta">Situazione aggiornata al '+esc(new Date().toLocaleDateString('it-IT'))+'</div></div></div></div>'+
   '<div class="reportSection"><h3>📊 Riepilogo generale</h3><div class="reportMiniGrid">'+
    '<div class="reportMini"><small>PERSONALE TOTALE</small><b>'+people.length+'</b></div>'+
    '<div class="reportMini"><small>ATTIVI</small><b>'+active.length+'</b></div>'+

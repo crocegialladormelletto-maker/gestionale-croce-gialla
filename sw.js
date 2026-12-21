@@ -1,11 +1,12 @@
 // Service Worker App Volontari - configurazione stabile
-const CACHE_NAME = 'cge-volontari-static-v53';
+const CACHE_NAME = 'cge-volontari-static-v54';
 const APP_BASE = '/gestionale-croce-gialla/';
 const STATIC_ASSETS = [
   APP_BASE + 'app-volontari.html',
   APP_BASE + 'manifest-volontari.webmanifest',
   APP_BASE + 'icons/icon-192-v6.png',
-  APP_BASE + 'icons/icon-512-v6.png'
+  APP_BASE + 'icons/icon-512-v6.png',
+  APP_BASE + 'icons/nexus-logo.webp'
 ];
 
 self.addEventListener('install', event => {
