@@ -63,6 +63,16 @@ async function dispatch(conf:any){
  jobs.push({key:e.id+":"+e.giorno+":"+e.ora+":"+m,title:"Promemoria Presidente",body:"Appuntamento tra circa "+lead+". Apri il gestionale per i dettagli.",ttl:900});
  }
  if(day.ora>="07:30"&&day.ora<"07:45"&&day.total>0)jobs.push({key:"riepilogo:"+day.today,title:"Agenda del Presidente — oggi",body:"Hai "+day.total+(day.total===1?" appuntamento programmato":" appuntamenti programmati")+". Apri l’agenda per gli orari.",ttl:3600});
+ // Agenda manutenzioni: stessi dispositivi abbinati, avvisi indipendenti.
+ let maintenanceOK=true;
+ try{
+  const due=await sql`select * from agenda_pres_push.maintenance_due(now())`;
+  for(const a of due){
+   const lead=a.lead==='7g'?'7 giorni':a.lead==='24h'?'24 ore':'2 ore';
+   const when=a.ora==='senza-ora'?' (orario da definire)':' alle '+a.ora.slice(0,5);
+   jobs.push({key:'manut:'+a.id+':'+a.giorno+':'+a.ora+':'+a.lead,title:'Agenda manutenzioni',body:'Mezzo '+a.mezzo+': intervento tra circa '+lead+when+'. Apri l’agenda per i dettagli.',ttl:3600});
+  }
+ }catch(e){maintenanceOK=false;console.error('Verifica manutenzioni non riuscita',e instanceof Error?e.name:'errore');}
  let sent=0;
  for(const d of devices)for(const job of jobs){
  const claim=await sql`insert into agenda_pres_push.deliveries(device_id,event_key) values(${d.id},${job.key})
@@ -72,7 +82,7 @@ async function dispatch(conf:any){
  if(await send(conf,d,job.title,job.body,job.key,job.ttl)){await sql`update agenda_pres_push.deliveries set sent_at=now() where device_id=${d.id} and event_key=${job.key}`;sent++;}
  }
  await sql`delete from agenda_pres_push.deliveries where last_attempt<now()-interval '30 days'`;
- return {sent};
+ return {sent,maintenanceOK};
 }
 Deno.serve(async(req)=>{
  const o=req.headers.get("origin");

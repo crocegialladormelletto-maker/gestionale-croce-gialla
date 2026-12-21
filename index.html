@@ -11,6 +11,7 @@ body:not(.cge-auth-ready) #login{display:none!important;visibility:hidden!import
 </style>
 <meta name="theme-color" content="#12375d">
 <link rel="stylesheet" href="agenda-calendar.css?v=20261221-presidente">
+<link rel="stylesheet" href="agenda-manutenzioni.css?v=20261221-1">
 <meta name="application-name" content="Croce Gialla Emergenza">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1071,7 +1072,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button class="nav" type="button" data-admin-only="true" data-href="personale-formazione/">🎓 Personale e formazione</button>
 <button class="nav" data-v="shifts">🕒 Gestione turni</button>
 <button class="nav" data-v="availability">📅 Disponibilità volontari</button>
-<button class="nav sep" data-v="vehicles">🚐 Mezzi e scadenze</button><button class="nav" data-v="personnelExpiries">⏰ Scadenze personale <span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
+<button class="nav sep" data-v="vehicles">🚐 Mezzi e scadenze</button>
+ <button class="nav" type="button" data-v="agendaMaintenance" data-admin-only="true">🔧 Agenda manutenzioni</button><button class="nav" data-v="personnelExpiries">⏰ Scadenze personale <span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
 <button class="nav" type="button" data-href="checklist-ambulanze/">✅ Archivio checklist ambulanze</button>
 <button class="nav" data-v="tariffs">€ Tariffari</button>
 <button class="nav" type="button" data-admin-or-centralino="true" data-href="preventivi-rsa/?v=20261119-1">🧾 Preventivi RSA</button>
@@ -1086,7 +1088,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button class="nav" data-v="accessi" data-admin-only="true">🔐 Accessi</button>
 </aside><main>
 
-<section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
+<section id="agendaMaintenance" class="surface hidden" data-admin-only="true"><h2>Agenda manutenzioni</h2><div id="agendaMaintenanceMsg"></div></section>
+ <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
 <section id="agendaEvents" class="surface hidden" style="padding:22px"><h2>Eventi e manifestazioni</h2><div id="agendaEventsMsg"></div></section>
 <section id="dash" class="surface dash-essential"><div class="hero"><h1>Dashboard operativa</h1><p>Situazione immediata di equipaggi, mezzi e criticità. I servizi si consultano nei calendari.</p><div class="actions"><button class="btn yellow jump" data-v="calendar">📅 Calendario servizi</button><button class="btn secondary jump" data-v="emergency">🚨 Emergenza 118</button><button class="btn secondary jump" data-v="dimissioni">🚑 Turni Dimissioni</button><button class="btn secondary jump" data-v="assistance">🎪 Assistenze</button><button class="btn secondary jump" data-v="shifts">👥 Turni</button><button class="btn secondary jump" data-v="new">✚ Nuovo servizio</button><button class="btn secondary" id="dashDuplicateService" type="button">📑 Duplica</button><button class="btn secondary jump" data-v="communications">📣 Comunicazioni</button></div></div><div class="pad">
 <div id="cgeDashboardAgendas" class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:16px">
@@ -1099,7 +1102,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   <button class="btn secondary" type="button" id="cgeDashEventsOpen">Apri Calendario Eventi</button>
  </div>
 </div>
-<div id="pn2027Reminder" class="notice warn" data-admin-only="true"><b>Prima Nota 2027:</b> prima dell'avvio del 1° gennaio 2027 inserire i saldi iniziali reali di Cassa e Banca e completare il controllo di avvio.</div>
+<div id="cgeDashMaintenanceBox" class="card hidden" data-admin-only="true"><div class="maint-toolbar"><div><h3>🔧 Agenda manutenzioni</h3><span class="muted">Interventi programmati e da organizzare</span></div><button class="btn secondary jump" type="button" data-v="agendaMaintenance" style="background:#0f766e;color:white;border-color:#115e59">Apri agenda manutenzioni</button></div><div id="cgeDashMaintenanceList">Caricamento interventi...</div></div>
+ <div id="pn2027Reminder" class="notice warn" data-admin-only="true"><b>Prima Nota 2027:</b> prima dell'avvio del 1° gennaio 2027 inserire i saldi iniziali reali di Cassa e Banca e completare il controllo di avvio.</div>
 <div id="dashPersonnelExpiryAlert" class="dash-expiry-alert hidden">
  <div class="title">⚠️ SCADENZE PERSONALE DA CONTROLLARE <span id="dashPersonnelExpiryCount" class="count">0</span></div>
  <div id="dashPersonnelExpiryItems" class="items"></div>
@@ -4329,7 +4333,8 @@ async function view(v,options={}){
  if(current==='assistance'&&v!=='assistance')closeAssistanceCrewPanels();
  if(v==='assistance')closeAssistanceCrewPanels();
  if(current==='people'&&v!=='people')resetPerson();
- if(prof?.ruolo==='CENTRALINO'&&['people','statistics','accounting','primaNota','accessi','activityLog','backup','paymentReceipts'].includes(v))v='dash';
+ if(v==='agendaMaintenance'&&prof?.ruolo!=='AMMINISTRATORE')v='dash';
+  if(prof?.ruolo==='CENTRALINO'&&['people','statistics','accounting','primaNota','accessi','activityLog','backup','paymentReceipts'].includes(v))v='dash';
  if(v==='people'&&current!=='people')resetPerson();
  if(v==='new'){
   resetNewServiceForm();
@@ -4338,9 +4343,9 @@ async function view(v,options={}){
  }
  selectView(v);
  if(v==='new')void cgeRefreshNewVehicles();
- const loader=({agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();},statistics:loadStatistics,accessi:loadCentralinoPinAdmin,calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
+ const loader=({agendaMaintenance:()=>window.cgeMaintenanceOpen(),agendaPres:()=>window.cgeAgendaOpen('pres'),agendaEvents:()=>window.cgeAgendaOpen('events'),dash:async()=>{await Promise.all([refreshDashboardPersonnelExpiryAlert(),refreshDashboardEmployeeCommitments()]);await dashboard();if(window.cgeDashboardAgendas)await window.cgeDashboardAgendas();if(window.cgeDashboardMaintenance)await window.cgeDashboardMaintenance();},statistics:loadStatistics,accessi:loadCentralinoPinAdmin,calendar:loadOperationalCalendar,emergency:loadEmergencyRoster,dimissioni:loadDimissioniAdmin,assistance:loadAssistanceRoster,servicesOrd:loadOrdinaryCalendar,services:loadServices,communications:loadCommunications,patients:loadPatientsView,new:loadPatientLookup,travelSheets:loadTravelSheets,paymentReceipts:loadPaymentReceiptsView,travelSheets118:loadTravelSheets118,debitNotes:()=>window.ndLoadList(),debitNoteDetail:async()=>{},crew:loadCrew,people:loadPeopleView,shifts:loadShifts,availability:loadAvailability,vehicles:loadVehiclesView,personnelExpiries:loadPersonnelExpiries,tariffs:loadTariffsView,accounting:loadAccounting,primaNota:loadPrimaNota,activityLog:loadActivityLog,backup:loadBackupExport,serviceDetail:async()=>{},travelSheetDetail:async()=>{}}[v]|| (async()=>{}));
  // Mantieni aperta la sezione anche se il caricamento remoto è lento o fallisce.
- const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',dimissioni:'dimAdminMsg',assistance:'asMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
+ const calendarStatus={calendar:'calMsg',servicesOrd:'ordMsg',emergency:'emMsg',dimissioni:'dimAdminMsg',assistance:'asMsg',agendaMaintenance:'agendaMaintenanceMsg',agendaPres:'agendaPresMsg',agendaEvents:'agendaEventsMsg'};
  const statusId=calendarStatus[v];
  let timeoutId=null;
  if(statusId){
@@ -15886,7 +15891,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.93-prima-nota-2027-20261220';
+const CGE_APP_BUILD='14.94-agenda-manutenzioni-20261221';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
@@ -15919,7 +15924,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
   document.body.classList.add('cge-auth-ready');
  }
 })();
-</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261211-penitenziaria1"></script><!-- Calendario ordinario volontari già definito nello script principale: caricamento duplicato disattivato. --><script src="agenda.js?v=20261221-presidente"></script><script src="turni-disponibilita.js?v=20261130-interni1"></script><script src="stampa-riepiloghi-mensili.js?v=20261101-fix-finemese"></script>
+</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261211-penitenziaria1"></script><!-- Calendario ordinario volontari già definito nello script principale: caricamento duplicato disattivato. --><script src="agenda.js?v=20261221-presidente"></script><script src="agenda-manutenzioni.js?v=20261221-1"></script><script src="turni-disponibilita.js?v=20261130-interni1"></script><script src="stampa-riepiloghi-mensili.js?v=20261101-fix-finemese"></script>
 <script src="anagrafica-pazienti-indirizzi-visibili-20261115.js?v=20261115-address-migration-2"></script>
 
 <script id="cge-preventivi-aziende-menu-20261123">
