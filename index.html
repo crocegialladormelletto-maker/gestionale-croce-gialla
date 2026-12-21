@@ -980,9 +980,17 @@ document.addEventListener('DOMContentLoaded',()=>{
 @media(min-width:560px){#volApp .vol-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:360px){#volApp{padding-left:8px!important;padding-right:8px!important}#volApp .top{margin-left:-8px;margin-right:-8px}#volApp .vol-home-summary{gap:7px}#volApp .vol-home-summary .stat{padding:11px 9px!important}#volApp .vol-panel>.pad{padding:12px 8px!important}}
 </style>
+<style id="cge-em-header-logo-fix">
+/* Intestazioni turnario: il logo ufficiale ad alta risoluzione non deve espandere il calendario. */
+.em-header{display:flex;align-items:center;gap:14px;min-width:0;width:100%}
+.em-header>img.em-section-logo{display:block;width:64px;height:64px;max-width:64px;max-height:64px;flex:0 0 64px;object-fit:contain}
+.em-header>div{min-width:0;flex:1}
+@media(max-width:520px){.em-header{gap:10px}.em-header>img.em-section-logo{width:48px;height:48px;max-width:48px;max-height:48px;flex-basis:48px}}
+@media print{.em-header>img.em-section-logo{width:48px;height:48px;max-width:48px;max-height:48px;flex-basis:48px}}
+</style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.92</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.95</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -1046,7 +1054,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.94</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.95</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -1502,7 +1510,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="emergency" class="surface hidden">
  <div class="hero">
   <div class="em-header">
-   <img class="js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Croce Gialla Emergenza">
+   <img class="js-logo em-section-logo" width="64" height="64" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Croce Gialla Emergenza">
    <div><h2 style="margin:0">Turnario Emergenza / Urgenza 118</h2><p style="margin:0">Calendario della copertura e degli equipaggi, non programmazione degli interventi.</p></div>
   </div>
  </div>
@@ -1553,7 +1561,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="assistance" class="surface hidden">
  <div class="hero">
   <div class="em-header">
-   <img class="js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Croce Gialla Emergenza">
+   <img class="js-logo em-section-logo" width="64" height="64" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Croce Gialla Emergenza">
    <div><h2 style="margin:0">Calendario Assistenze alle manifestazioni</h2><p style="margin:0">Turni, orari e equipaggi dedicati agli eventi e alle manifestazioni.</p></div>
   </div>
  </div>
@@ -4483,7 +4491,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.94');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.95');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -15894,7 +15902,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.94-agenda-manutenzioni-20261221';
+const CGE_APP_BUILD='14.95-logo-turnari-20261221';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
