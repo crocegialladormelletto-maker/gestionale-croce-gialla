@@ -24,6 +24,8 @@
    document.getElementById('cgeManifest').href='/gestionale-croce-gialla/tablet-07-manifest.json?v=1';
   } else if(p.get('area')==='tablet' && p.get('mezzo')==='08'){
    document.getElementById('cgeManifest').href='/gestionale-croce-gialla/tablet-08-manifest.json?v=1';
+  } else if(p.get('area')==='tablet' && p.get('mezzo')==='09'){
+   document.getElementById('cgeManifest').href='/gestionale-croce-gialla/tablet-09-manifest.json?v=20261222-checklist';
   }
  }catch(_){}
 })();
@@ -786,7 +788,7 @@
 <button class="nav" data-v="shifts">🕒 Turni</button>
 <button class="nav" data-v="availability">📅 Disponibilità</button>
 <button class="nav sep" data-v="vehicles">🚐 Mezzi e scadenze</button><button class="nav" data-v="personnelExpiries">⏰ Scadenze personale <span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
-<button class="nav" type="button" data-href="checklist-ambulanze/?v=20261119-app-checklist-3">✅ Archivio checklist ambulanze</button>
+<button class="nav" type="button" data-href="checklist-ambulanze/?v=20261222-nexus-checklist">✅ Archivio checklist ambulanze</button>
 <button class="nav" data-v="tariffs">€ Tariffari</button>
 <button class="nav" data-v="accounting" data-admin-only="true">🧾 Servizi da verificare pagamento</button>
 <button class="nav" data-v="primaNota" data-admin-only="true">📒 Prima Nota</button>
@@ -3982,7 +3984,7 @@ $('vout').onclick=async()=>{
 };
 $('mout').onclick=async()=>{stopMonitorSede();await sb.auth.signOut();location.reload()};
 $('tabletLogout').onclick=async()=>{stopTabletArea();await sb.auth.signOut();location.reload()};
-if($('tabletChecklist07'))$('tabletChecklist07').onclick=()=>{if(['07','08','09'].includes(String(tabletMezzo)))location.href='checklist-ambulanze/?mezzo='+encodeURIComponent(tabletMezzo)+'&v=20260930-full2'};
+if($('tabletChecklist07'))$('tabletChecklist07').onclick=()=>{if(['07','08','09'].includes(String(tabletMezzo)))location.href='checklist-ambulanze/?mezzo='+encodeURIComponent(tabletMezzo)+'&v=20261222-nexus-checklist'};
 
 async function refreshMaster(){
  const personnelPromise=prof?.ruolo==='CENTRALINO'?sb.rpc('cge_centralino_personale'):sb.from('personale').select('*').order('cognome');

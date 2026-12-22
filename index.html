@@ -23,9 +23,9 @@ body:not(.cge-auth-ready) #login{display:none!important;visibility:hidden!import
 (function(){
  try{
   const p=new URLSearchParams(location.search);
-  if(p.get('area')==='tablet' && ['06','07','08'].includes(p.get('mezzo'))){
+  if(p.get('area')==='tablet' && ['06','07','08','09'].includes(p.get('mezzo'))){
    const mezzo=p.get('mezzo');
-   document.getElementById('cgeManifest').href='/gestionale-croce-gialla/tablet-'+mezzo+'-manifest.json?v=14.84';
+   document.getElementById('cgeManifest').href='/gestionale-croce-gialla/tablet-'+mezzo+'-manifest.json?v=20261222-checklist';
   }
  }catch(_){}
 })();
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 .nav[data-v="tariffs"]{background:#d97706;border-color:#b45309;color:#fff}
 .nav[data-v="debitNotes"]{background:#1d4ed8;border-color:#1e40af;color:#fff}
 .nav[data-href="personale-formazione/"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
-.nav[data-href="checklist-ambulanze/?v=20260929c"]{background:#0ea5e9;border-color:#0284c7;color:#fff}
+.nav[data-href^="checklist-ambulanze/"]{background:#0ea5e9;border-color:#0284c7;color:#fff}
 @keyframes expiryPulse{0%,100%{background:#7c3aed;transform:scale(1)}50%{background:#dc2626;transform:scale(1.02)}}@keyframes dashExpiryFlash{0%,100%{background:#fff1f2;border-color:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.15)}50%{background:#fecaca;border-color:#991b1b;box-shadow:0 0 0 8px rgba(220,38,38,.12)}}.dash-expiry-alert{margin:0 0 14px;border:3px solid #dc2626;border-radius:16px;padding:16px 18px;animation:dashExpiryFlash 1.1s infinite;color:#7f1d1d}.dash-expiry-alert.hidden{display:none!important}.dash-expiry-alert .title{font-size:20px;font-weight:1000;display:flex;align-items:center;gap:10px}.dash-expiry-alert .count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:999px;background:#dc2626;color:#fff;font-size:18px;font-weight:1000;padding:0 10px}.dash-expiry-alert .items{margin-top:9px;display:grid;gap:6px}.dash-expiry-alert .item{background:#fff;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;font-weight:800}.dash-expiry-alert .actions{margin-top:10px}@keyframes expiryRowPulse{0%,100%{background:#fff1f2}50%{background:#fecaca}}@keyframes dashCommitmentsPulse{
  0%,100%{
   filter:brightness(1);
@@ -1087,7 +1087,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button class="nav" data-v="availability">📅 Disponibilità volontari</button>
 <button class="nav sep" data-v="vehicles">🚐 Mezzi e scadenze</button>
  <button class="nav" type="button" data-v="agendaMaintenance" data-admin-only="true">🔧 Agenda manutenzioni</button><button class="nav" data-v="personnelExpiries">⏰ Scadenze personale <span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
-<button class="nav" type="button" data-href="checklist-ambulanze/">✅ Archivio checklist ambulanze</button>
+<button class="nav" type="button" data-href="checklist-ambulanze/?v=20261222-nexus-checklist">✅ Archivio checklist ambulanze</button>
 <button class="nav" data-v="tariffs">€ Tariffari</button>
 <button class="nav" type="button" data-admin-or-centralino="true" data-href="preventivi-rsa/?v=20261119-1">🧾 Preventivi RSA</button>
 <button class="nav" data-v="accounting" data-admin-only="true">🧾 Contabilità</button>
@@ -4814,7 +4814,7 @@ $('vout').onclick=async()=>{
 };
 $('mout').onclick=async()=>{stopMonitorSede();await sb.auth.signOut();location.reload()};
 $('tabletLogout').onclick=async()=>{stopTabletArea();await sb.auth.signOut();location.reload()};
-if($('tabletChecklist07'))$('tabletChecklist07').onclick=()=>{if(['07','08','09'].includes(String(tabletMezzo)))location.href='checklist-ambulanze/?mezzo='+encodeURIComponent(tabletMezzo)+'&v=20260930-full2'};
+if($('tabletChecklist07'))$('tabletChecklist07').onclick=()=>{if(['07','08','09'].includes(String(tabletMezzo)))location.href='checklist-ambulanze/?mezzo='+encodeURIComponent(tabletMezzo)+'&v=20261222-nexus-checklist'};
 
 async function refreshMaster(){
  const personnelPromise=prof?.ruolo==='CENTRALINO'?sb.rpc('cge_centralino_personale'):sb.from('personale').select('*').order('cognome');
