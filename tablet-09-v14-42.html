@@ -762,7 +762,7 @@
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.91</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.97</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -3875,7 +3875,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.91');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.97');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -11648,6 +11648,26 @@ async function cgeTabletFresh(sheet){
  if(r.data.stato!=='APERTO')throw Error('Foglio già chiuso: aggiorna la schermata.');
  return r.data;
 }
+async function cgeTabletRecoverSavedPrice(row,required){
+ const sheet=tabletCurrentSheet;
+ const input=cgeTabletField('importo_inserito');
+ try{
+  const fresh=await cgeTabletFresh(sheet);
+  if(tabletCurrentSheet?.id!==sheet.id||tabletBusy)return false;
+  if(input&&String(input.value??'').trim()!==''){
+   msg('tabletSheetMsg','Importo modificato durante la verifica: salva nuovamente.','warn');return false;
+  }
+  const base=fresh.importo_inserito;
+  if(base!==null&&base!==undefined&&base!==''&&Number.isFinite(Number(base))&&Number(base)>=0){
+   row.importo_inserito=Number(base);
+   if(input)input.value=String(base);
+   return true;
+  }
+  if(required){msg('tabletSheetMsg','Indica l’importo base, anche 0,00 se non dovuto.','warn');return false;}
+  delete row.importo_inserito;
+  return true;
+ }catch(e){msg('tabletSheetMsg','Impossibile verificare l’importo salvato: '+(e.message||e)+'. Aggiorna e riprova.','err');return false;}
+}
 async function cgeTabletGuardedSave(row,fields){
  const sheet=tabletCurrentSheet;if(!sheet)throw Error('Foglio non disponibile');
  const fresh=await cgeTabletFresh(sheet);
@@ -12289,10 +12309,8 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
  // L'importo delle assistenze fatturate con Aruba viene gestito in amministrazione.
  // Non inventare 0 euro sul foglio se il prezzo non è stato ancora concordato.
  const tabletIsAssistance=isAssistanceManifestation(tabletSheetType);
- if(!tabletSheetIs118&&row.importo_inserito===null){
-  const savedBase=tabletCurrentSheet?.importo_inserito;
-  if(savedBase!==null&&savedBase!==undefined&&savedBase!=='') row.importo_inserito=Number(savedBase);
-  else if(!tabletIsAssistance) return msg('tabletSheetMsg','Indica l’importo base, anche 0,00 se non dovuto.','warn'),false;
+ if(!tabletSheetIs118&&row.importo_inserito==null){
+  if(!await cgeTabletRecoverSavedPrice(row,!tabletIsAssistance||$('tabletPaymentReported')?.value==='true'))return false;
  }
  // Un pagamento REGISTRATO e' definitivo per il tablet: lascia intatti metodo e data.
  // Non includere queste colonne nell'UPDATE, altrimenti il trigger anti-rettifica
@@ -12378,9 +12396,7 @@ async function tabletCloseSheet(){
  if(kmStart==='')return msg('tabletSheetMsg','Inserisci i KM di partenza prima di chiudere il Foglio Viaggio.','warn');
  if(kmClose==='')return msg('tabletSheetMsg','Inserisci i KM di chiusura / rientro prima di chiudere il Foglio Viaggio.','warn');
  if(Number(kmClose)<Number(kmStart))return msg('tabletSheetMsg','I KM di chiusura / rientro non possono essere inferiori ai KM di partenza.','warn');
- const paid=$('tabletPaymentReported')?.value==='true';
- const amount=cgeTabletField('importo_inserito')?.value??'';
- if(paid&&!tabletIs118Type(tabletCurrentSheet.tipo_servizio)&&amount.trim()==='')return msg('tabletSheetMsg','Pagamento segnalato: inserisci l’importo prima di chiudere.','warn');
+ // L'importo viene verificato sul server durante saveTabletSheet, non sul solo campo visibile.
  const saved=await saveTabletSheet(true,false);if(!saved)return;
  const refreshed=await sb.from('fogli_viaggio').select('id,stato,modalita_pagamento,data_pagamento,totale_servizio,privacy_firma_stato,privacy_firma_path,privacy_firma_motivo').eq('id',tabletCurrentSheet.id).eq('mezzo',tabletMezzo).maybeSingle();
  if(refreshed.error||!refreshed.data)return msg('tabletSheetMsg','Impossibile verificare il foglio salvato: '+(refreshed.error?.message||'foglio non trovato'),'err');
@@ -13040,7 +13056,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshPwaInstallUI()});
 if($('pwaInstallBtn'))$('pwaInstallBtn').onclick=requestPwaInstall;
 if($('pwaInstallShort'))$('pwaInstallShort').onclick=requestPwaInstall;
-const CGE_APP_BUILD='14.91-tablet-ricevute-importi-20261219';
+const CGE_APP_BUILD='14.97-tablet-importi-20261222';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{

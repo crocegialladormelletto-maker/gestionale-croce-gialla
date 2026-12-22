@@ -1054,7 +1054,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.96</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.97</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -4491,7 +4491,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.96');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.97');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -14394,6 +14394,26 @@ async function cgeTabletFresh(sheet){
  if(r.data.stato!=='APERTO')throw Error('Foglio già chiuso: aggiorna la schermata.');
  return r.data;
 }
+async function cgeTabletRecoverSavedPrice(row,required){
+ const sheet=tabletCurrentSheet;
+ const input=cgeTabletField('importo_inserito');
+ try{
+  const fresh=await cgeTabletFresh(sheet);
+  if(tabletCurrentSheet?.id!==sheet.id||tabletBusy)return false;
+  if(input&&String(input.value??'').trim()!==''){
+   msg('tabletSheetMsg','Importo modificato durante la verifica: salva nuovamente.','warn');return false;
+  }
+  const base=fresh.importo_inserito;
+  if(base!==null&&base!==undefined&&base!==''&&Number.isFinite(Number(base))&&Number(base)>=0){
+   row.importo_inserito=Number(base);
+   if(input)input.value=String(base);
+   return true;
+  }
+  if(required){msg('tabletSheetMsg','Indica l’importo base, anche 0,00 se non dovuto.','warn');return false;}
+  delete row.importo_inserito;
+  return true;
+ }catch(e){msg('tabletSheetMsg','Impossibile verificare l’importo salvato: '+(e.message||e)+'. Aggiorna e riprova.','err');return false;}
+}
 async function cgeTabletGuardedSave(row,fields){
  const sheet=tabletCurrentSheet;if(!sheet)throw Error('Foglio non disponibile');
  const fresh=await cgeTabletFresh(sheet);
@@ -15012,11 +15032,8 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
   if(draft!==''&&Number.isFinite(Number(draft))&&Number(draft)>=0)row.importo_inserito=Number(draft);
  }
  if(!tabletSheetIs118&&row.importo_inserito==null){
-  // Un importo mancante non deve bloccare la chiusura operativa:
-  // conserva quello esistente in archivio, senza mai sovrascriverlo con NULL o 0.
-  const savedBase=tabletCurrentSheet?.importo_inserito;
-  if(savedBase!==null&&savedBase!==undefined&&savedBase!=='')row.importo_inserito=Number(savedBase);
-  else delete row.importo_inserito;
+  // Recupera il valore effettivo dal server; il prospetto locale può essere obsoleto.
+  if(!await cgeTabletRecoverSavedPrice(row,!paymentSignalExempt&&!tabletIsAssistance&&row.pagamento_segnalato===true))return false;
  }
  tabletBusy=true;msg('tabletSheetMsg','Salvataggio in corso...');
  try{
@@ -15112,9 +15129,7 @@ async function tabletCloseSheet(){
   const sig=document.querySelector('#tabletSheetForm [data-ts-field="pagamento_segnalato"]')?.value||'';
   if(sig!=='yes'&&sig!=='no')return msg('tabletSheetMsg','Prima di chiudere indica se il paziente ha pagato: Sì oppure No. Non viene registrato alcun incasso automatico.','warn');
  }
- const paid=document.querySelector('#tabletSheetForm [data-ts-field="pagamento_segnalato"]')?.value==='yes';
- const amount=cgeTabletField('importo_inserito')?.value??'';
- if(paid&&isOrdinaryPaymentCheck&&amount.trim()==='')return msg('tabletSheetMsg','Pagamento segnalato: inserisci l’importo prima di chiudere.','warn');
+ // L'importo viene verificato sul server durante saveTabletSheet, non sul solo campo visibile.
  const saved=await saveTabletSheet(true,false);if(!saved)return;
  // Allinea la scheda locale con la copia effettiva salvata, inclusa la firma privacy.
  const refreshed=await sb.from('fogli_viaggio').select('id,stato,modalita_pagamento,data_pagamento,totale_servizio,pagamento_segnalato,metodo_pagamento_segnalato,privacy_firma_stato,privacy_firma_path,privacy_firma_motivo').eq('id',tabletCurrentSheet.id).eq('mezzo',tabletMezzo).maybeSingle();
@@ -15934,7 +15949,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.96-anagrafica-modifiche-20261222';
+const CGE_APP_BUILD='14.97-tablet-importi-20261222';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{

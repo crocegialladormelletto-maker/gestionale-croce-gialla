@@ -48,7 +48,7 @@ self.addEventListener('fetch', event => {
       const current = new URL(request.url);
       const updated = new URL(APP_BASE + 'tablet-09-v14-42.html', current.origin);
       for (const [key, value] of current.searchParams) updated.searchParams.set(key, value);
-      updated.searchParams.set('_cge_app_build', current.searchParams.get('mezzo') === '09' ? '14.87-tablet-09-codici-20261215' : '14.86-tablet-pagamento');
+      updated.searchParams.set('_cge_app_build', '14.97-tablet-importi-20261222');
       event.respondWith(Promise.resolve(Response.redirect(updated.href, 302)));
       return;
     }
