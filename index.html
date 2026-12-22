@@ -8878,7 +8878,7 @@ $('form').onsubmit=async e=>{
  try{
  let operator;
  try{operator=await cgeFindNewOperator()}catch(err){return msg('fmsg','Verifica codice operatore non riuscita: '+(err.message||String(err)),'err')}
- if(!operator){$('newOperatorCode').focus();return msg('fmsg','Inserisci un codice operatore valido e attivo.','warn')}
+ if(!operator){window.NexusNewCrew?.selectGeneral();$('newOperatorCode').focus();return msg('fmsg','Inserisci un codice operatore valido e attivo.','warn')}
  const chosenVehicle=$('m').value;
  if(!chosenVehicle)return msg('fmsg','Seleziona un mezzo disponibile.','warn');
  const availability=await cgeRefreshNewVehicles();
@@ -8887,6 +8887,12 @@ $('form').onsubmit=async e=>{
  if(!(await cgeCheckRestrictedCustomer()))return;
  const plannedRows=cgeCollectMultiDates(),isMulti=$('newMultiDateToggle').checked;
  if(isMulti&&plannedRows.length<2)return msg('fmsg','Aggiungi almeno una seconda data o disattiva la programmazione multipla.','warn');
+ const nexusWorkspace=!!window.NexusNewCrew?.mode();
+ let pendingCrew=[];
+ if(nexusWorkspace&&!isMulti){
+  try{pendingCrew=window.NexusNewCrew.collect();}
+  catch(err){window.NexusNewCrew.selectService();return msg('fmsg',err.message||String(err),'warn')}
+ }
  if(isMulti)try{await cgePrecheckMultiDates(plannedRows)}catch(err){return msg('fmsg',err.message||String(err),'warn')}
  const free=$('newFreeService').checked;
  if(free)cgeSetFreeService();
@@ -8963,14 +8969,35 @@ $('form').onsubmit=async e=>{
  }
  const r=await sb.from('servizi_giornalieri').insert(p).select('id').single();
  if(r.error)return msg('fmsg',r.error.message,'err');
+ const savedId=r.data.id;
+ // The service exists from this point on. Never retry its creation if a
+ // secondary operation fails. Use the same assignment table/trigger as detail.
+ let crewError='';
+ if(pendingCrew.length){
+  try{
+   const assigned=await sb.from('servizi_equipaggio').insert(pendingCrew.map(x=>({servizio_id:savedId,badge_personale:x.badge_personale,ruolo:x.ruolo,confermato:true})));
+   if(assigned.error)crewError=assigned.error.message||'Assegnazione non riuscita';
+  }catch(err){crewError=err.message||String(err)}
+ }
  let attachmentResult={ok:0,errors:[]};
- if(pendingAttachments.length)attachmentResult=await uploadServiceAttachments(r.data.id,pendingAttachments);
- // Dopo il salvataggio, elimina ogni dato del servizio appena creato.
+ if(pendingAttachments.length){
+  try{attachmentResult=await uploadServiceAttachments(savedId,pendingAttachments)}
+  catch(err){attachmentResult={ok:0,errors:pendingAttachments.map(file=>({name:file.name,error:err.message||String(err)}))}}
+ }
  resetNewServiceForm();
  const attachmentText=pendingAttachments.length?(attachmentResult.errors.length?' · Allegati: '+attachmentResult.ok+' caricati, '+attachmentResult.errors.length+' non caricati.':' · '+attachmentResult.ok+' PDF allegato'+(attachmentResult.ok===1?'':'i')+' caricato'+(attachmentResult.ok===1?'':'i')+'.'):'';
- msg('fmsg','Servizio salvato'+attachmentText+' Ora puoi assegnare l’equipaggio.',attachmentResult.errors.length?'warn':'ok');
- nextCrewServiceId=r.data.id;
- await view('crew');
+ const resultText='Servizio salvato'+attachmentText+(crewError?' · Verifica l’equipaggio nel servizio già salvato: '+crewError:pendingCrew.length?' · Equipaggio registrato.':' · Ora puoi assegnare l’equipaggio.');
+ msg('fmsg',resultText,crewError||attachmentResult.errors.length?'warn':'ok');
+ if(nexusWorkspace){
+  try{
+   await openService(savedId);
+   window.NexusShowSavedCrew?.();
+   msg('dCrewMsg',resultText,crewError||attachmentResult.errors.length?'warn':'ok');
+  }catch(err){msg('fmsg','Servizio già salvato. Aprilo dal calendario per verificare equipaggio e allegati. Non registrarlo di nuovo.','warn')}
+ }else{
+  nextCrewServiceId=savedId;
+  await view('crew');
+ }
  }catch(err){msg('fmsg','Errore durante il salvataggio: '+(err.message||String(err)),'err')}
  finally{submit.disabled=false;}
 };
@@ -16043,7 +16070,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 })();
 </script>
 
-<script src="nexus-service-beta.js?v=20261222-release2"></script>
+<script src="nexus-service-beta.js?v=20261222-release3"></script>
 </body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */

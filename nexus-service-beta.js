@@ -104,6 +104,82 @@
     }
     select.replaceChildren(...children);select.value=chosen;
   }
+  const signalStates=[['neutral','Programmato'],['red','Equipaggio da completare'],['blue','Assegnato'],['yellow','In corso'],['green','Completato'],['neutral','Annullato']];
+  function statusLegend(){
+    const legend=make('div','nx-status-legend');
+    for(const tone of signalStates){const item=make('span','nx-beta-indicator');paint(item,tone);legend.append(item)}
+    return legend;
+  }
+  function statusCard(title,variant){
+    const card=make('section','nx-status-card '+variant);
+    card.append(make('h3','nx-status-head',title));
+    const content=make('div','nx-status-content');card.append(content);
+    return {card,content};
+  }
+  function newCrewPanel(form){
+    const card=make('div','section');card.dataset.nxLayout='equipaggio';
+    card.append(make('h3','','Equipaggio'));
+    const grid=make('div','grid2'),coverage=make('div','nx-crew-coverage');
+    coverage.setAttribute('role','status');
+    const info=make('p','muted');
+    const roles=[['AUTISTA','Autista'],['CAPO_SERVIZIO','Capo servizio'],['SOCCORRITORE','Soccorritore'],['SECONDO_SOCCORRITORE','Secondo soccorritore'],['ACCOMPAGNATORE','Accompagnatore (facoltativo)']];
+    const picks=roles.map(([role,label],i)=>{
+      const field=make('div','field'),select=make('select'),lab=make('label','',label);
+      select.id='nxNewCrew'+i;lab.htmlFor=select.id;
+      const blank=make('option','','Da assegnare');blank.value='';select.append(blank);
+      field.append(lab,select);grid.append(field);return {role,select};
+    });
+    card.append(grid,coverage,info);card.hidden=true;form.insertBefore(card,byId('newServiceSave'));
+    const candidates=role=>typeof qualifiedPeople==='function'?qualifiedPeople(role).filter(p=>!p.stato_anagrafico||norm(p.stato_anagrafico)==='ATTIVO'):[];
+    const chosen=()=>picks.filter(x=>x.select.value).map(x=>({ruolo:x.role,badge_personale:x.select.value}));
+    const multi=()=>!!byId('newMultiDateToggle')?.checked;
+    const mode=()=>authorized()&&enabled&&!!form.closest('#new')?.classList.contains('nx-beta-on');
+    function draftTone(){
+      const crew=chosen(),mezzo=byId('m')?.value||'';
+      if(multi()||(!mezzo&&!crew.length))return ['neutral','Programmato · da salvare'];
+      const complete=!!mezzo&&crewComplete({mezzo,equipaggio_minimo:mezzo==='06'?1:2,capo_servizio_obbligatorio:false},crew);
+      return complete?['blue','Equipaggio completo · da salvare']:['red','Equipaggio da completare · da salvare'];
+    }
+    function refresh(){
+      if(!mode())return;
+      const disabled=multi();
+      const names=chosen();
+      for(const {role,select} of picks){
+        const prev=disabled?'':select.value;
+        const eligible=candidates(role);
+        const groups=[['Dipendenti',[]],['Volontari',[]],['Altri operatori',[]]];
+        for(const p of eligible){
+          const type=p.dipendente===true||p.dipendente==='true'?0:p.dipendente===false||p.dipendente==='false'?1:2;
+          groups[type][1].push(p);
+        }
+        const blank=make('option','','Da assegnare');blank.value='';
+        const children=[blank];
+        for(const [label,rows] of groups){
+          if(!rows.length)continue;
+          const group=make('optgroup');group.label=label;
+          for(const p of rows){
+            const o=make('option','',String(p.nome_completo||p.badge)+' · '+String(p.badge));
+            o.value=String(p.badge);o.disabled=names.some(x=>x.ruolo!==role&&x.badge_personale===o.value);group.append(o);
+          }
+          children.push(group);
+        }
+        select.replaceChildren(...children);select.value=eligible.some(p=>String(p.badge)===prev)?prev:'';select.disabled=disabled;
+      }
+      const crew=chosen(),veh=byId('m')?.value||'';
+      const min=veh==='06'?1:2;const tone=draftTone();
+      coverage.textContent=disabled?'Equipaggi da assegnare separatamente dopo la programmazione':tone[1]+' · '+crew.length+'/'+min+' operatori'+(!veh?' · Seleziona il mezzo':'');
+      coverage.dataset.tone=tone[0];
+      info.textContent=disabled?'Per più date, assegna gli operatori ai singoli servizi dal calendario.':'Seleziona solo gli operatori abilitati. Le assegnazioni vengono registrate insieme al servizio quando premi Salva servizio.';
+    }
+    function collect(){
+      if(!mode()||multi())return [];
+      const rows=chosen();
+      if(new Set(rows.map(r=>r.badge_personale)).size!==rows.length)throw Error('Lo stesso operatore non può essere assegnato a due ruoli.');
+      if(rows.some(r=>!candidates(r.ruolo).some(p=>String(p.badge)===r.badge_personale)))throw Error('Uno o più operatori non sono più abilitati. Controlla l’equipaggio.');
+      return rows;
+    }
+    return {card,picks,chosen,mode,draftTone,refresh,collect,clear:()=>{picks.forEach(x=>x.select.value='');refresh()}};
+  }
   const specs = {
     new: [
       ['d','generale servizio',true],
@@ -111,10 +187,11 @@
       ['presaServizio','generale varie'],
       ['pn','paziente',true],
       ['eventRefName','paziente varie'],
-      ['lp','generale servizio',true],
+      ['lp','generale',true],
       ['newSediaMotorizzata','varie note'],
       ['newFreeService','contabilita note'],
       ['newServiceAttachments','varie note'],
+      ['newOperatorCode','generale'],
     ],
     serviceDetail: [
       ['dRecordedOperator','generale stato'],
@@ -150,6 +227,36 @@
     .nx-beta-indicator[data-nx-tone="blue"]{--nx-signal:#2563eb;color:#174eae;background:#eaf2ff}
     .nx-beta-indicator[data-nx-tone="neutral"]{--nx-signal:#94a3b8;color:#526477;background:#f4f6f9}
     .nx-beta-toolbar>.nx-beta-indicator{margin-left:auto}
+    .nx-service-summary[hidden],.nx-detail-status-view[hidden],.nx-status-board[hidden],#form>[data-nx-layout="equipaggio"][hidden]{display:none!important}
+    .nx-service-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 14px;background:#f4f8fc;border-bottom:1px solid #d5e0eb}
+    .nx-summary-item{min-width:0;border-left:3px solid var(--nx-summary-color,#297ac0);padding:3px 9px}
+    .nx-summary-label{font-size:11px;text-transform:uppercase;color:#466178;font-weight:650}
+    .nx-summary-value{font-size:14px;color:#12375d;font-weight:850;overflow-wrap:anywhere;line-height:1.35}
+    .nx-status-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+    .nx-status-card{border:1px solid #cddce9;border-radius:10px;overflow:hidden;background:#fff}
+    .nx-status-head{margin:0!important;padding:12px 14px!important;font-size:16px;background:#e3f5ef;color:#116b58;border-bottom:1px solid #cddce9}
+    .nx-status-card.history .nx-status-head{background:#eee9f9;color:#6354a0}
+    .nx-status-content{padding:14px}
+    .nx-status-current{background:#edf3f9;padding:12px;border:1px solid #c7d7e7;border-radius:7px;display:flex;align-items:center;font-size:15px;margin-bottom:12px}
+    .nx-status-current .nx-beta-indicator{font-size:14px}
+    .nx-status-legend{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+    .nx-status-disabled-actions{display:flex;flex-wrap:wrap;gap:7px}
+    .nx-status-disabled-actions button{background:#f2f6fa;color:#7890a5;border:1px solid #d6e0e9;border-radius:6px;padding:10px 12px;font-weight:750}
+    .nx-history-empty{border-left:3px solid #9db9d4;background:#f4f8fb;padding:12px;font-size:14px}
+    .nx-crew-coverage{padding:10px;margin-top:12px;border-radius:7px;background:#f0f4f8;color:#274966;font-weight:800}
+    .nx-crew-coverage[data-tone="red"]{background:#fff1f0;color:#a91e19}
+    .nx-crew-coverage[data-tone="blue"]{background:#eaf2ff;color:#174eae}
+    .nx-detail-status-view{margin:12px 0}
+    #serviceDetail.nx-beta-on[data-nx-active-tab="stato"] #dActions{--nx-accent:#168a74}
+    #serviceDetail.nx-beta-on[data-nx-active-tab="stato"] [data-nx-layout="history"]{--nx-accent:#7b68bc}
+    @media(min-width:981px){
+      #serviceDetail.nx-beta-on[data-nx-active-tab="stato"]>.pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+      #serviceDetail.nx-beta-on[data-nx-active-tab="stato"]>.pad>*{grid-column:1/-1;min-width:0}
+      #serviceDetail.nx-beta-on[data-nx-active-tab="stato"]>.pad>#dActions{grid-column:1;grid-row:3}
+      #serviceDetail.nx-beta-on[data-nx-active-tab="stato"]>.pad>[data-nx-layout="history"]{grid-column:2;grid-row:3}
+    }
+    @media(max-width:980px){.nx-status-board{grid-template-columns:1fr}.nx-service-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:500px){.nx-service-summary{grid-template-columns:1fr}}
     .monitor-status[data-nx-monitor-tone="red"],.monitor-week-status[data-nx-monitor-tone="red"]{background:#fff1f0;color:#a91e19;border-color:#d92d20}
     .monitor-status[data-nx-monitor-tone="blue"],.monitor-week-status[data-nx-monitor-tone="blue"]{background:#eaf2ff;color:#174eae;border-color:#2563eb}
     .monitor-status[data-nx-monitor-tone="yellow"],.monitor-week-status[data-nx-monitor-tone="yellow"]{background:#fff9de;color:#725400;border-color:#ca9800}
@@ -181,6 +288,8 @@
     @media(min-width:981px){
       .nx-beta-on:is([data-nx-active-tab="generale"],[data-nx-active-tab="servizio"]) :is(#form,#detailForm)>[data-nx-layout="orari"]{grid-column:1;grid-row:1;align-self:stretch}
       .nx-beta-on:is([data-nx-active-tab="generale"],[data-nx-active-tab="servizio"]) :is(#form,#detailForm)>[data-nx-layout="percorso"]{grid-column:2;grid-row:1;align-self:stretch}
+      #new.nx-beta-on[data-nx-active-tab="servizio"] #form>[data-nx-layout="equipaggio"]{grid-column:1;grid-row:1;align-self:stretch}
+      #new.nx-beta-on[data-nx-active-tab="servizio"] #form>[data-nx-layout="orari"]{grid-column:2;grid-row:1;align-self:stretch}
       .nx-beta-on[data-nx-active-tab="generale"] #form>[data-nx-layout="gestionali"]{grid-column:1;grid-row:2;align-self:stretch}
       .nx-beta-on[data-nx-active-tab="generale"] #form>[data-nx-layout="operatore"]{grid-column:2;grid-row:2;align-self:stretch}
     }
@@ -269,7 +378,49 @@
       });
       return b;
     });
-    nav.append(...buttons); hero.after(toolbar,nav,hints);
+    const summary=make('div','nx-service-summary');summary.hidden=true;
+    const summaryItems=[['Paziente','#297ac0'],['Data / partenza','#dfb20d'],['Destinazione','#168a74'],['Mezzo','#7b68bc']].map(([label,color])=>{
+      const item=make('div','nx-summary-item');item.style.setProperty('--nx-summary-color',color);
+      const caption=make('div','nx-summary-label',label),value=make('div','nx-summary-value','Da indicare');item.append(caption,value);summary.append(item);return {caption,value};
+    });
+    const val=key=>byId(key)?.value||'';
+    const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value};
+    function refreshSummary(){
+      if(!authorized()||!enabled)return;
+      const fresh=id==='new',event=isEventType(typeField?.value);
+      const restricted=norm(typeField?.value).includes('PENITENZIAR')||norm(typeField?.value)==='SERVIZIO INTERNO';
+      const person=restricted?'Non previsto':event?val(fresh?'eventRefName':'dEventRefName'):[val(fresh?'pc':'dpc'),val(fresh?'pn':'dpn')].filter(Boolean).join(' ');
+      const date=val(fresh?'d':'ddate'),time=val(fresh?'op':'dOp');
+      const formatted=date?date.split('-').reverse().join('/'):'';
+      const dest=[val(fresh?'strutt':'dstruct'),val(fresh?'dest':'ddest')].filter(Boolean).join(' · ');
+      const veh=val(fresh?'m':'dvehicle');
+      setText(summaryItems[0].caption,event?'Referente':'Paziente');
+      [person||'Da indicare',[formatted,time].filter(Boolean).join(' · ')||'Da indicare',dest||'Da indicare',veh||'Da assegnare'].forEach((value,i)=>setText(summaryItems[i].value,value));
+    }
+    let draftCrew=null,statusBoard=null,detailStatusView=null,centralSignal=null;
+    if(id==='new'){
+      draftCrew=newCrewPanel(form);entries.push({el:draftCrew.card,group:['servizio'],half:false});
+      statusBoard=make('div','nx-status-board');statusBoard.hidden=true;
+      const status=statusCard('● Semaforo operativo','operational'),history=statusCard('● Storico operativo','history');
+      const state=make('div','nx-status-current');centralSignal=make('span','nx-beta-indicator');centralSignal.setAttribute('aria-live','polite');state.append(centralSignal);
+      const actions=make('div','nx-status-disabled-actions');
+      for(const label of ['Avvia servizio','Termina servizio','Annulla servizio']){const b=make('button','',label);b.type='button';b.disabled=true;actions.append(b);}
+      status.content.append(make('label','','Stato del servizio'),state,actions,statusLegend(),make('p','muted','I comandi operativi e lo storico effettivo saranno disponibili dopo il salvataggio. Il pagamento resta indipendente.'));
+      const empty=make('div','nx-history-empty');empty.append(make('strong','','Nuovo servizio'),make('p','muted','Nessuna registrazione ancora effettuata.'));history.content.append(empty);
+      statusBoard.append(status.card,history.card);form.insertBefore(statusBoard,byId('newServiceSave'));entries.push({el:statusBoard,group:['stato'],half:false});
+      window.NexusNewCrew=Object.freeze({collect:draftCrew.collect,mode:draftCrew.mode,selectGeneral:()=>{if(draftCrew.mode())select('generale')},selectService:()=>{if(draftCrew.mode())select('servizio')}});
+    }else{
+      const actions=byId('dActions'),history=findSection(scope,'dHistory');
+      if(actions){
+        detailStatusView=make('div','nx-detail-status-view');detailStatusView.hidden=true;
+        const state=make('div','nx-status-current');centralSignal=make('span','nx-beta-indicator');centralSignal.setAttribute('aria-live','polite');state.append(centralSignal);
+        detailStatusView.append(state,statusLegend());
+        actions.querySelector('h3')?.after(detailStatusView);
+      }
+      if(history)history.dataset.nxLayout='history';
+      window.NexusShowSavedCrew=()=>{if(scope.classList.contains('nx-beta-on'))select('servizio')};
+    }
+    nav.append(...buttons); hero.after(toolbar,summary,nav,hints);
     let active='generale', validating=false;
     const savebar=byId('dSave')?.closest('.actions');
     if(id==='serviceDetail'&&savebar)savebar.classList.add('nx-beta-savebar');
@@ -282,8 +433,8 @@
       paziente: id==='new'?'Cerca il paziente nell’anagrafica già esistente oppure compila un nuovo paziente e scegli se memorizzarlo.':'Dati del paziente del servizio. Le correzioni dell’anagrafica generale rimangono nella sezione Anagrafica pazienti.',
       contabilita:'Importo e documento amministrativo usano i comandi originali. Registra gli incassi nel Registro Incassi; per un Foglio Viaggio chiuso usa la rettifica contabile prevista.',
       note:'Le note operative esistenti restano destinate agli equipaggi; non inserire dati amministrativi nelle note operative.',
-      stato:id==='new'?'La creazione avviene con Salva servizio. Stato e storico saranno disponibili dopo il salvataggio.':'',
-      servizio:id==='new'?'Verifica data, orari e disponibilità del mezzo prima di salvare.':''
+      stato:'',
+      servizio:id==='new'?'Scegli mezzo, orari ed equipaggio prima del salvataggio.':''
     };
     function select(key){
       active=key;
@@ -296,6 +447,11 @@
       const patientTab=buttons.find(b=>b.dataset.nxTab==='paziente');
       const patientLabel=event?'Referente':'Paziente';
       if(patientTab.textContent!==patientLabel)patientTab.textContent=patientLabel;
+      if(statusBoard)statusBoard.hidden=!scope.classList.contains('nx-beta-on')||key!=='stato';
+      if(detailStatusView)detailStatusView.hidden=!scope.classList.contains('nx-beta-on')||key!=='stato';
+      if(draftCrew&&scope.classList.contains('nx-beta-on'))draftCrew.refresh();
+      refreshSummary();
+      refreshSignal();
       const hint=key==='paziente'&&event?'Indica il referente della manifestazione. I dati non vengono memorizzati nell’anagrafica pazienti.':key==='varie'&&event&&id==='new'?'Puoi programmare la stessa assistenza su più date e allegare la documentazione.':hintsByTab[key]||'';
       if(hints.textContent!==hint)hints.textContent=hint; hints.hidden=!scope.classList.contains('nx-beta-on')||!hint;
     }
@@ -308,6 +464,8 @@
       toggle.textContent=on?'← Interfaccia classica':'Nuova interfaccia';
       toggle.setAttribute('aria-pressed',String(on));
       nav.hidden=!on;
+      summary.hidden=!on;
+      if(draftCrew)draftCrew.card.hidden=!on;
       signal.hidden=!on;
       if(originalLabel&&originalLabelText){
         const label=on?'Motivo del servizio'+(id==='new'?' *':''):originalLabelText;
@@ -324,10 +482,9 @@
       select(active);
     }
     function refreshSignal(){
-      if(id==='new'){paint(signal,['neutral','Nuovo · da salvare']);return}
       const crew=byId('dCrewList');
-      paint(signal,operationalTone(byId('dStatOp')?.textContent,byId('dStatGest')?.textContent,
-        crew?.dataset.nxCrewKnown==='true',crew?.dataset.nxCrewComplete==='true'));
+      const tone=id==='new'?(draftCrew?.draftTone()||['neutral','Programmato · da salvare']):operationalTone(byId('dStatOp')?.textContent,byId('dStatGest')?.textContent,crew?.dataset.nxCrewKnown==='true',crew?.dataset.nxCrewComplete==='true');
+      paint(signal,tone);if(centralSignal)paint(centralSignal,tone);
     }
     const refreshType=()=>{sync()};
     typeField?.addEventListener('input',refreshType);
@@ -344,7 +501,20 @@
       const selector=byId('dCrewPerson');
       if(selector)detailObserver.observe(selector,{childList:true});
     }
-    toggle.addEventListener('click',()=>setEnabled(!enabled));
+    scope.addEventListener('input',()=>{refreshSummary();refreshSignal()});
+    scope.addEventListener('change',()=>{if(draftCrew&&scope.classList.contains('nx-beta-on'))draftCrew.refresh();refreshSummary();refreshSignal()});
+    scope.addEventListener('click',()=>queueMicrotask(refreshSummary));
+    if(draftCrew){
+      form.addEventListener('reset',()=>queueMicrotask(()=>{draftCrew.clear();refreshSummary();refreshSignal()}));
+      new MutationObserver(()=>{if(!scope.classList.contains('hidden')&&draftCrew.mode()){draftCrew.refresh();refreshSummary();refreshSignal()}}).observe(scope,{attributes:true,attributeFilter:['class']});
+    }
+    toggle.addEventListener('click',()=>{
+      if(enabled&&draftCrew?.chosen().length){
+        if(!confirm('Passando alla schermata classica verranno azzerate le assegnazioni non ancora salvate. Continuare?'))return;
+        draftCrew.clear();
+      }
+      setEnabled(!enabled);
+    });
     // Preserve native required/number/email checks and reveal the first field
     // rejected by the browser even when it lives in an inactive tab.
     form.addEventListener('invalid',e=>{
