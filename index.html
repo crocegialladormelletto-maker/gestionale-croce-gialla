@@ -990,7 +990,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 </head><body>
 
-<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.95</div></div><div class="loginbody">
+<div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.96</div></div><div class="loginbody">
 <div id="staffLoginBlock">
  <div class="field"><label>Email</label><input id="email" name="cge-admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="field"><label>Password</label><input id="pw" name="cge-admin-password" type="password" autocomplete="new-password"></div>
  <button id="go" class="btn yellow" style="width:100%">Accedi</button><div id="lmsg"></div>
@@ -1054,7 +1054,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.95</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.96</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side">
 <button class="nav active" data-v="dash">⌂ Dashboard</button>
 <button class="nav" data-v="new">✚ Nuovo servizio</button>
@@ -4491,7 +4491,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.95');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino':'CGE NEXUS · V14.96');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -9006,14 +9006,18 @@ function patientNormPhone(v){return String(v||'').replace(/\D/g,'')}
 async function patientFindDuplicate(row,excludeId=null){
  if(!['CENTRALINO','AMMINISTRATORE'].includes(prof?.ruolo)||!row?.nome||!row?.cognome)return null;
  if(row.codice_fiscale){
-  const cf=await sb.from('anagrafica_pazienti').select(PATIENT_FIELDS).eq('codice_fiscale',row.codice_fiscale).limit(5);
+  let cfQuery=sb.from('anagrafica_pazienti').select(PATIENT_FIELDS).eq('codice_fiscale',row.codice_fiscale);
+  if(excludeId)cfQuery=cfQuery.neq('id',excludeId);
+  const cf=await cfQuery.limit(5);
   if(!cf.error){
    const found=(cf.data||[]).find(p=>p.id!==excludeId);
    if(found)return found;
   }
  }
- const sameName=await sb.from('anagrafica_pazienti').select(PATIENT_FIELDS)
-  .ilike('nome',row.nome.trim()).ilike('cognome',row.cognome.trim()).limit(50);
+ let nameQuery=sb.from('anagrafica_pazienti').select(PATIENT_FIELDS)
+  .ilike('nome',row.nome.trim()).ilike('cognome',row.cognome.trim());
+ if(excludeId)nameQuery=nameQuery.neq('id',excludeId);
+ const sameName=await nameQuery.limit(50);
  if(sameName.error)return null;
  const phone=patientNormPhone(row.telefono),email=patientNormText(row.email),dob=row.data_nascita||'';
  return (sameName.data||[]).find(p=>{
@@ -9190,27 +9194,46 @@ $('patientDirectoryPrev').onclick=()=>{if(patientDirectoryPage>1){patientDirecto
 $('patientDirectoryNext').onclick=()=>{const pages=Math.max(1,Math.ceil(patientDirectoryRows.length/PATIENT_DIRECTORY_PAGE_SIZE));if(patientDirectoryPage<pages){patientDirectoryPage++;renderPatientDirectory(patientDirectoryTotal);$('patientDirectoryList').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('paSave').onclick=async()=>{
  if(!['CENTRALINO','AMMINISTRATORE'].includes(prof?.ruolo))return;
- const row=patientFormRow();
+ const row=patientFormRow(),editingId=adminPatientId,original=adminPatientRecord;
  if(!row.nome||!row.cognome)return msg('paMsg','Nome e cognome obbligatori.','warn');
  if(row.codice_fiscale&&row.codice_fiscale.length!==16)return msg('paMsg','Controlla codice fiscale: sono richiesti 16 caratteri.','warn');
  if(!$('paEmail').checkValidity())return msg('paMsg','Controlla il formato dell’indirizzo e-mail.','warn');
- const duplicate=await patientFindDuplicate(row,adminPatientId);
- if(duplicate){
-  if(!adminPatientId){
-   patientAdminOpen(duplicate,true);
-   await loadPatientDirectory();
-   return msg('paMsg','Paziente già presente in anagrafica: ho aperto la scheda esistente. Non è stato creato alcun doppione.','warn');
+ const save=$('paSave');if(save.disabled)return;save.disabled=true;
+ try{
+  const duplicate=await patientFindDuplicate(row,editingId);
+  if(adminPatientId!==editingId)return;
+  if(duplicate){
+   if(!editingId){
+    patientAdminOpen(duplicate,true);
+    await loadPatientDirectory();
+    return msg('paMsg','Paziente già presente in anagrafica: ho aperto la scheda esistente. Non è stato creato alcun doppione.','warn');
+   }
+   const normCf=v=>String(v||'').trim().toUpperCase();
+   if(row.codice_fiscale&&normCf(row.codice_fiscale)===normCf(duplicate.codice_fiscale)){
+    return msg('paMsg','Codice fiscale già assegnato a un’altra scheda ('+patientCardLabel(duplicate)+'). Verifica quale anagrafica è corretta: il codice fiscale deve essere univoco. I trasporti collegati non sono stati modificati.','warn');
+   }
+   // Una somiglianza non è una prova di identità: salva i recapiti o l'indirizzo della scheda già aperta.
+   // Se si correggono dati identificativi, chiedi conferma senza spostare servizi o unire schede.
+   const identityChanged=!original||patientNormText(row.nome)!==patientNormText(original.nome)||patientNormText(row.cognome)!==patientNormText(original.cognome)||(row.data_nascita||'')!==(original.data_nascita||'')||normCf(row.codice_fiscale)!==normCf(original.codice_fiscale);
+   const differentCf=!!normCf(row.codice_fiscale)&&!!normCf(duplicate.codice_fiscale)&&normCf(row.codice_fiscale)!==normCf(duplicate.codice_fiscale);
+   if(identityChanged&&!differentCf&&!confirm('Esiste un’altra anagrafica con dati simili:\n'+patientCardLabel(duplicate)+'\n\nVuoi salvare comunque le modifiche della scheda aperta? Le anagrafiche resteranno separate e lo storico dei servizi non sarà spostato.')){
+    return msg('paMsg','Salvataggio annullato. Puoi controllare i dati e riprovare.','warn');
+   }
   }
-  return msg('paMsg','Salvataggio bloccato: esiste già un’altra anagrafica compatibile con questi dati. Apri la scheda esistente invece di creare un doppione.','warn');
- }
- const query=adminPatientId?
- sb.from('anagrafica_pazienti').update(row).eq('id',adminPatientId):
- sb.from('anagrafica_pazienti').insert(row);
- const r=await query.select(PATIENT_FIELDS).single();
- if(r.error)return msg('paMsg','Salvataggio non riuscito: '+r.error.message,'err');
- patientAdminOpen(r.data,true);
- msg('paMsg','Anagrafica salvata.','ok');
- await loadPatientDirectory();
+  const query=editingId?
+   sb.from('anagrafica_pazienti').update(row).eq('id',editingId):
+   sb.from('anagrafica_pazienti').insert(row);
+  const r=await query.select(PATIENT_FIELDS).single();
+  if(adminPatientId!==editingId)return;
+  if(r.error){
+   if(r.error.code==='23505')return msg('paMsg','Codice fiscale già presente in un’altra anagrafica. Verifica la scheda esistente; nessun servizio è stato spostato.','warn');
+   return msg('paMsg','Salvataggio non riuscito: '+r.error.message,'err');
+  }
+  patientAdminOpen(r.data,true);
+  msg('paMsg','Anagrafica salvata.','ok');
+  await loadPatientDirectory();
+ }catch(e){if(adminPatientId===editingId)msg('paMsg','Salvataggio non riuscito: '+(e.message||String(e)),'err')}
+ finally{save.disabled=false}
 };
 $('paDelete').onclick=async()=>{
  if(!['CENTRALINO','AMMINISTRATORE'].includes(prof?.ruolo)||!adminPatientId)return;
@@ -15911,7 +15934,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.95-logo-turnari-20261221';
+const CGE_APP_BUILD='14.96-anagrafica-modifiche-20261222';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
