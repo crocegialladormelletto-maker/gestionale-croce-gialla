@@ -6292,7 +6292,7 @@ function renderCalendarGrid(prefix,cursor,selected,events,mode){
  let html='',limit=mode==='week'?10:4;
  for(let i=0;i<r.cells;i++){const d=new Date(r.start);d.setDate(r.start.getDate()+i);const ymd=calYmd(d),dayEvents=visible.filter(e=>e.date===ymd).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')),out=mode==='month'&&d.getMonth()!==month;
   html+='<div class="cal-day '+(out?'out ':'')+(ymd===todayY?'today ':'')+(ymd===selected?'selected ':'')+'" data-cal-date="'+ymd+'"><div class="cal-date">'+d.getDate()+'</div>'+
-   dayEvents.slice(0,limit).map(e=>'<button type="button" class="cal-event '+e.kind+' '+(e.coverageClass||'')+'" data-cal-date="'+ymd+'">'+
+   dayEvents.slice(0,limit).map(e=>'<button type="button" class="cal-event '+e.kind+' '+(e.coverageClass||'')+'" data-cal-date="'+ymd+'"'+(prefix==='cal'&&e.kind==='service'&&e.raw?.id?' data-nx-service-id="'+esc(e.raw.id)+'"':'')+'>'+
     (e.crewState&&['vcal','vfcal'].includes(prefix)?'<span class="cal-crew-dot '+e.crewState+'" aria-hidden="true"></span>':'')+esc((e.time?e.time+' ':'')+e.title)+
     (prefix==='cal'&&['service','multipaziente'].includes(e.kind)&&e.subtitle?'<span class="cal-event-sub">'+esc(e.subtitle)+'</span>':'')+
    '</button>').join('')+
@@ -6353,7 +6353,7 @@ async function loadOperationalCalendar(){
  msg('calMsg','Caricamento calendario...');
  const range=calVisibleRange(opCalCursor,opCalMode),startIso=range.startYmd+'T00:00:00',endIso=range.endYmd+'T23:59:59';
  const readCalendar=()=>Promise.all([
-  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_partenza_prevista,ora_carico_paziente_prevista,ora_rientro_previsto,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
+  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_partenza_prevista,ora_carico_paziente_prevista,ora_rientro_previsto,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
   sb.from('turni').select('id,data_turno,ora_inizio,ora_fine,tipo_turno,mezzo,stato,note').gte('data_turno',range.startYmd).lte('data_turno',range.endYmd).order('data_turno').order('ora_inizio'),
   sb.from('disponibilita_personale').select('id,badge_personale,inizio,fine,tipo,preferenza_mezzo,note').lte('inizio',endIso).gte('fine',startIso).order('inizio')
  ]);
@@ -6392,10 +6392,10 @@ async function loadOperationalCalendar(){
    }
   }catch(error){console.warn('Multitrasporti non caricati:',error);msg('calMsg','I multitrasporti non sono stati raggruppati: '+(error.message||String(error)),'warn');}
  }
- let serviceAssignments=[];
+ let serviceAssignments=[],nxCrewKnown=!sr.error;
  if(services.length){
   const srCrew=await sb.from('servizi_equipaggio').select('id,servizio_id,badge_personale,ruolo').in('servizio_id',services.map(x=>x.id));
-  if(srCrew.error){msg('calMsg','Servizi visualizzati senza equipaggio: '+srCrew.error.message,'warn')}
+  if(srCrew.error){nxCrewKnown=false;msg('calMsg','Servizi visualizzati senza equipaggio: '+srCrew.error.message,'warn')}
   else serviceAssignments=srCrew.data||[];
  }
  opCalEvents=ar.error?opCalEvents.filter(e=>['avail','unavail','pref'].includes(e.kind)):[];
@@ -6429,7 +6429,7 @@ async function loadOperationalCalendar(){
   ?'Partenza: '+from+' → Luogo manifestazione: '+to+' · Equipaggio '+assignments.length
   :'Partenza: '+from+' → Carico paziente: '+(pickup||'Da indicare')+' → Destinazione: '+to+' · Equipaggio '+assignments.length;
  const donePast=s.data_servizio<todaySafe()&&['TERMINATO','DA CONTABILIZZARE','CHIUSO'].includes(String(s.stato_gestionale||'').toUpperCase());
- opCalEvents.push({kind:'service',date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',coverageClass:[donePast?'service-done':'',cgeCrewCalendarCategory(assignments)].filter(Boolean).join(' '),title,subtitle,raw:{...s,assignments}});
+ opCalEvents.push({kind:'service',date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',coverageClass:[donePast?'service-done':'',cgeCrewCalendarCategory(assignments)].filter(Boolean).join(' '),title,subtitle,raw:{...s,assignments,nxCrewKnown}});
 });
  calAddAvailabilityEvents(opCalEvents,avs,range,true);
  refreshOperationalCalendarView();if(!failures.length&&!sr.error&&!tr.error&&!ar.error)msg('calMsg','');
@@ -8246,7 +8246,7 @@ function resetServiceDetailForm(){
  if($('dtitle'))$('dtitle').textContent='Dettaglio servizio';
  if($('dsubtitle'))$('dsubtitle').textContent='Gestione operativa completa del servizio.';
  ['dStatOp','dStatGest','dStatPay','dStatDue','dFoglioNumero','dFoglioStato','dFoglioMezzo','dFoglioVersione'].forEach(id=>{if($(id))$(id).textContent=id==='dStatDue'?'€ 0,00':id==='dFoglioNumero'?'Non predisposto':'—'});
- if($('dCrewList'))$('dCrewList').innerHTML='';
+ if($('dCrewList')){$('dCrewList').innerHTML='';$('dCrewList').dataset.nxCrewKnown='false';$('dCrewList').dataset.nxCrewComplete='false';}
  if($('dHistory'))$('dHistory').innerHTML='';
  if($('dAttachmentsList'))$('dAttachmentsList').innerHTML='';
  if($('dAttachmentsCount'))$('dAttachmentsCount').textContent='0';
@@ -8271,6 +8271,7 @@ window.openService=openService;
 
 async function loadServiceDetail(id=currentServiceId){
  if(!id)return;
+ if($('dCrewList'))$('dCrewList').dataset.nxCrewKnown='false';
  if($('dCancelBox'))$('dCancelBox').classList.add('hidden');
  if($('dCancelReason'))$('dCancelReason').value='';
  msg('dActionMsg','Caricamento...');
@@ -8386,6 +8387,9 @@ async function loadServiceDetail(id=currentServiceId){
  }
 
  const crew=cr.data||[];
+ const nxMin=Number(s.equipaggio_minimo)>0?Number(s.equipaggio_minimo):(String(s.mezzo)==='06'?1:2);
+ $('dCrewList').dataset.nxCrewKnown=String(!cr.error);
+ $('dCrewList').dataset.nxCrewComplete=String(!cr.error&&crew.length>=nxMin&&crew.some(x=>x.ruolo==='AUTISTA')&&(!s.capo_servizio_obbligatorio||crew.some(x=>x.ruolo==='CAPO_SERVIZIO')));
  if(cr.error){
   $('dCrewList').innerHTML='<div class="notice err"><b>Equipaggio non caricato.</b><br>'+esc(cr.error.message)+'</div>';
   msg('dCrewMsg','Errore nella lettura dell’equipaggio: '+cr.error.message,'err');
@@ -13586,6 +13590,13 @@ async function loadMonitorBannerDisplay(){
  }
 }
 
+function monitorNexusStatus(service){
+ const result=window.NexusOperational?.monitorTone(service);
+ return result?{tone:result[0],label:result[1]}:{tone:'',label:service?.stato||'—'};
+}
+function monitorNexusStatusMarkup(result,cls){
+ return '<div class="'+cls+'"'+(result.tone?' data-nx-monitor-tone="'+esc(result.tone)+'"':'')+'>'+esc(result.label)+'</div>';
+}
 function monitorStateClass(s){
  const x=String(s||'').toUpperCase();
  if(x==='DA ASSEGNARE')return 'warn';
@@ -13611,14 +13622,15 @@ function renderMonitorToday(){
  if(!rows.length){$('monitorTodayList').innerHTML='<div class="monitor-empty"><div><b>Nessun servizio programmato per oggi</b><br>Il monitor si aggiorna automaticamente.</div></div>';return}
  $('monitorTodayList').innerHTML=rows.map(s=>{
   const crew=(s.equipaggio||[]).map(x=>esc(x.nome)+' <span class="muted">('+esc(x.ruolo)+')</span>').join('<br>')||'<span class="pill r">Equipaggio non assegnato</span>';
-  return '<div class="monitor-service '+monitorStateClass(s.stato)+'">'+
+  const signal=monitorNexusStatus(s);
+  return '<div class="monitor-service '+monitorStateClass(s.stato)+'"'+(signal.tone?' data-nx-monitor-tone="'+esc(signal.tone)+'"':'')+'>'+
    '<div><div class="monitor-label">Partenza</div><div class="monitor-time">'+esc(s.ora_partenza||'—')+'</div></div>'+
    '<div><div class="monitor-label">Carico paziente</div><div class="monitor-time">'+esc(s.ora_carico||'—')+'</div><div class="muted">Rientro '+esc(s.ora_rientro||'—')+'</div></div>'+
    '<div class="monitor-mezzo">'+esc(s.mezzo||'—')+'</div>'+
    '<div><div class="monitor-label">Servizio</div><div class="monitor-value">'+esc(s.tipo||'Servizio')+'</div>'+(s.priorita&&s.priorita!=='NORMALE'?'<span class="pill r">'+esc(s.priorita)+'</span>':'')+'</div>'+
    '<div><div class="monitor-label">Percorso</div><div class="monitor-value">'+esc(s.partenza||'Sede')+' → '+esc(s.destinazione||'Destinazione')+'</div></div>'+
    '<div><div class="monitor-label">Equipaggio</div><div class="monitor-crew">'+crew+'</div></div>'+
-   '<div class="monitor-status">'+esc(s.stato||'—')+'</div></div>'
+   monitorNexusStatusMarkup(signal,'monitor-status')+'</div>'
  }).join('')
 }
 function monitorRoleLabel(role){
@@ -13662,7 +13674,7 @@ function renderMonitorWeek(){
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const y=calYmd(d),ss=services.filter(x=>x.data===y),tt=turns.filter(x=>x.data===y);
   html+='<div class="monitor-day '+(i===0?'today':'')+'"><div class="monitor-day-head">'+esc(d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase()))+'</div>'+
    tt.map(t=>'<div class="monitor-event turn"><b>🕒 '+esc(t.ora_inizio)+'–'+esc(t.ora_fine)+' · '+esc(t.tipo||'Turno')+'</b>Mezzo '+esc(t.mezzo||'—')+(t.equipaggio?.length?'<br>'+t.equipaggio.map(x=>esc(x.nome)+' ('+esc(x.ruolo||'—')+')').join(', '):'')+'</div>').join('')+
-   ss.map(s=>'<div class="monitor-event"><b>🚑 Partenza '+esc(s.ora||'—')+(s.ora_carico?' · Carico '+esc(s.ora_carico):'')+' · '+esc(s.tipo||'Servizio')+'</b>Mezzo '+esc(s.mezzo||'—')+'<br>'+esc(s.partenza||'Sede')+' → '+esc(s.destinazione||'Destinazione')+'</div>').join('')+
+   ss.map(s=>'<div class="monitor-event"><b>🚑 Partenza '+esc(s.ora||'—')+(s.ora_carico?' · Carico '+esc(s.ora_carico):'')+' · '+esc(s.tipo||'Servizio')+'</b>Mezzo '+esc(s.mezzo||'—')+'<br>'+esc(s.partenza||'Sede')+' → '+esc(s.destinazione||'Destinazione')+monitorNexusStatusMarkup(monitorNexusStatus(s),'monitor-week-status')+'</div>').join('')+
    (!tt.length&&!ss.length?'<div class="muted" style="padding:12px;text-align:center">Nessun impegno</div>':'')+'</div>'
  }
  $('monitorWeekGrid').innerHTML=html
@@ -16030,6 +16042,8 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
  window.pnNavigateView('home');
 })();
 </script>
+
+<script src="nexus-service-beta.js?v=20261222-release1"></script>
 </body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */
