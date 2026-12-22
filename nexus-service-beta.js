@@ -176,7 +176,19 @@
     .nx-beta-on .pad{background:#edf3f9;padding:16px}
     .nx-beta-on #form,.nx-beta-on #detailForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
     .nx-beta-on #form>*,.nx-beta-on #detailForm>*{grid-column:1/-1;min-width:0}
-    .nx-beta-on #form>.nx-beta-half,.nx-beta-on #detailForm>.nx-beta-half{grid-column:auto}
+    /* Place related cards side by side instead of leaving an empty half-row.
+       Keep the original DOM, form ownership and field names intact. */
+    @media(min-width:981px){
+      .nx-beta-on:is([data-nx-active-tab="generale"],[data-nx-active-tab="servizio"]) :is(#form,#detailForm)>[data-nx-layout="orari"]{grid-column:1;grid-row:1;align-self:stretch}
+      .nx-beta-on:is([data-nx-active-tab="generale"],[data-nx-active-tab="servizio"]) :is(#form,#detailForm)>[data-nx-layout="percorso"]{grid-column:2;grid-row:1;align-self:stretch}
+      .nx-beta-on[data-nx-active-tab="generale"] #form>[data-nx-layout="gestionali"]{grid-column:1;grid-row:2;align-self:stretch}
+      .nx-beta-on[data-nx-active-tab="generale"] #form>[data-nx-layout="operatore"]{grid-column:2;grid-row:2;align-self:stretch}
+    }
+    .nx-beta-on :is(#form,#detailForm)>.section[data-nx-layout]{margin-bottom:0}
+    .nx-beta-on #form>.section[data-nx-layout="operatore"]{border:1px solid #cddce9;border-top:4px solid #d28145;border-radius:10px;background:#fff;box-shadow:0 2px 6px #12375d0b}
+    .nx-beta-on #form>.section[data-nx-layout="operatore"]>.field{max-width:none!important}
+    .nx-beta-on[data-nx-active-tab="generale"] #form>.section[data-nx-layout="gestionali"] .grid3{grid-template-columns:1fr}
+    .nx-beta-on[data-nx-active-tab="generale"] #form>.section[data-nx-layout="gestionali"] .field{max-width:none!important}
     .nx-beta-on .section[data-nx-beta-group]{margin:0 0 12px;border:1px solid #cddce9;border-radius:10px;border-top:4px solid var(--nx-accent,#297ac0);background:white;box-shadow:0 2px 6px #12375d0b}
     .nx-beta-on .section[data-nx-beta-group]>h3{color:#12375d;font-weight:800}
     .nx-beta-on .section:not(.hidden) input:not([type="checkbox"]):not([type="radio"]),.nx-beta-on .section:not(.hidden) select,.nx-beta-on .section:not(.hidden) textarea{border-color:#b3c5d8;border-radius:6px}
@@ -187,7 +199,9 @@
     .nx-beta-on #fmsg,.nx-beta-on #dSaveMsg{grid-column:1/-1}
     .nx-beta-toolbar button:focus-visible,.nx-beta-tabs button:focus-visible{outline:3px solid #5babed;outline-offset:2px}
     @media(max-width:1050px){.nx-beta-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(max-width:760px){.nx-beta-on #form,.nx-beta-on #detailForm{grid-template-columns:1fr}.nx-beta-on #form>.nx-beta-half,.nx-beta-on #detailForm>.nx-beta-half{grid-column:1/-1}.nx-beta-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:980px){.nx-beta-on #form,.nx-beta-on #detailForm{grid-template-columns:1fr}}
+    @media(max-width:760px){.nx-beta-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){.nx-beta-on .section.nx-beta-half .grid3,.nx-beta-on .section.nx-beta-half .grid4,.nx-beta-on .section.nx-beta-half .grid2{grid-template-columns:1fr}}
   `;
   document.head.append(style);
 
@@ -201,6 +215,13 @@
     const mapped = specs[id].map(([key, group, half]) => [findSection(scope,key),group,half]);
     if (mapped.some(([el]) => !el) || new Set(mapped.map(([el])=>el)).size !== mapped.length) return;
     const entries = mapped.map(([el,group,half]) => ({el,group:group.split(' '),half}));
+    const layoutFields=id==='new'?
+      [['d','orari'],['lp','percorso'],['presaServizio','gestionali'],['newOperatorCode','operatore']]:
+      [['ddate','orari'],['dlp','percorso'],['dPresaServizio','gestionali']];
+    for(const [field,layout] of layoutFields){
+      const section=findSection(scope,field);
+      if(section?.parentElement===form)section.dataset.nxLayout=layout;
+    }
     if (id === 'new') {
       // The note is in the existing financial section. Keep its original DOM
       // node/form owner, showing it independently without moving any inputs.
@@ -266,6 +287,7 @@
     };
     function select(key){
       active=key;
+      scope.dataset.nxActiveTab=key;
       buttons.forEach(b=>{
         const selected=b.dataset.nxTab===key; b.setAttribute('aria-selected',String(selected)); b.tabIndex=selected?0:-1;
       });
