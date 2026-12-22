@@ -8273,6 +8273,7 @@ function resetServiceDetailForm(){
   form.querySelectorAll('select').forEach(el=>{el.value='';el.disabled=false});
  }
  currentServiceId=null;currentService=null;
+ window.NexusCrewChecks?.clearDetail();
  if($('dRecordedOperator'))$('dRecordedOperator').textContent='—';
  if($('dtitle'))$('dtitle').textContent='Dettaglio servizio';
  if($('dsubtitle'))$('dsubtitle').textContent='Gestione operativa completa del servizio.';
@@ -8436,6 +8437,7 @@ async function loadServiceDetail(id=currentServiceId){
  detailCrewCandidates();
  const crewLocked=['IN CORSO','DA CONTABILIZZARE','CHIUSO','ANNULLATO'].includes(s.stato_gestionale);
  $('dCrewRole').disabled=crewLocked;$('dCrewPerson').disabled=crewLocked;$('dCrewAdd').disabled=crewLocked;
+ if(currentServiceId===s.id)window.NexusCrewChecks?.setDetail(s,crew,crewLocked||!!cr.error||/^(118|EMERGENZA(?:\s*118)?)$/i.test(String(s.tipo_servizio||'').trim()));
 
  const hist=hr.data||[];
  $('dHistory').innerHTML=hist.length?hist.map(x=>'<div class="box"><b>'+esc(dt(x.cambiato_il))+'</b> · '+esc(x.stato_precedente||'CREATO')+' → '+esc(x.stato_nuovo||'—')+'<br><span class="muted">'+esc(x.operatore||x.utente_nome||'SISTEMA')+'</span></div>').join(''):'<div class="notice">Nessun cambio di stato registrato.</div>';
@@ -16115,7 +16117,8 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 })();
 </script>
 
-<script src="nexus-service-beta.js?v=20261222-release3"></script>
+<script src="nexus-crew-checks.js?v=20261222-1"></script>
+<script src="nexus-service-beta.js?v=20261222-release4"></script>
 </body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */
