@@ -833,8 +833,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 #dash.dash-essential #dashEssentialBoard .ops-vehicle-grid {gap:8px;}
 #dash.dash-essential #dashEssentialBoard .ops-card {margin:0;min-width:0;}
 #dash.dash-essential #dashEssentialBoard .ops-board-head {margin-bottom:10px;}
-#dash.dash-essential #dashSmartHours {cursor:pointer;}
-#dash.dash-essential #dashSmartHours:hover {outline:2px solid #f3c400;}
+#dash.dash-essential .ops-smart-card[data-ops-view]{cursor:pointer;position:relative;padding-bottom:22px;}
+#dash.dash-essential .ops-smart-card[data-ops-view]:hover{outline:2px solid #f3c400;outline-offset:1px;}
+#dash.dash-essential .ops-smart-card[data-ops-view]:focus-visible{outline:3px solid #297ac0;outline-offset:2px;}
+#dash.dash-essential .ops-smart-card[data-ops-view]::after{content:"Apri sezione →";display:block;font-size:10px;font-weight:800;color:#245d85;position:absolute;right:9px;bottom:5px;}
+#dash.dash-essential .ops-smart-card.unknown{border-left-color:#64748b;background:#f5f7fa;}
+#dash .ops-expiry-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+#dash .ops-action-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
 #dash.dash-essential #dashPersonnelExpiryAlert.hidden {display:none!important;}
 #dash.dash-essential #dashPersonnelExpiryAlert:not(.hidden) {order:-9;}
 #dash.dash-essential #dashEmployeeCommitments:not(.hidden) {order:-12;display:block!important;position:relative;z-index:1;margin:0;}
@@ -1148,18 +1153,18 @@ document.addEventListener('DOMContentLoaded',()=>{
  </div>
  <div id="dashOpsMsg"></div>
  <div class="ops-smart-grid" id="dashSmartStatus">
-  <div class="ops-smart-card" id="dashSmartEmergency"><small>🚨 EMERGENZA ORA</small><b id="dashSmartEmergencyValue">—</b><span id="dashSmartEmergencyInfo">Verifica in corso…</span></div>
-  <div class="ops-smart-card" id="dashSmartDischarges"><small>🚑 DIMISSIONI OGGI</small><b id="dashSmartDischargesValue">—</b><span id="dashSmartDischargesInfo">Verifica in corso…</span></div>
-  <div class="ops-smart-card" id="dashSmartAssistance"><small>🎪 ASSISTENZE OGGI</small><b id="dashSmartAssistanceValue">—</b><span id="dashSmartAssistanceInfo">Verifica in corso…</span></div>
-  <div class="ops-smart-card" id="dashSmartVehicles"><small>🚐 MEZZI DISPONIBILI</small><b id="dashSmartVehiclesValue">—</b><span id="dashSmartVehiclesInfo">Situazione attuale</span></div>
-  <div class="ops-smart-card" id="dashSmartHours" data-admin-only="true" role="button" tabindex="0" title="Apri le statistiche volontari"><small>👥 SOTTO 28 ORE</small><b id="dashSmartHoursValue">—</b><span id="dashSmartHoursInfo">Apri Statistiche per il dettaglio</span></div>
+  <div class="ops-smart-card" id="dashSmartEmergency" data-ops-view="emergency" role="button" tabindex="0" aria-label="Apri Emergenza 118"><small>🚨 EMERGENZA ORA</small><b id="dashSmartEmergencyValue">—</b><span id="dashSmartEmergencyInfo">Verifica in corso…</span></div>
+  <div class="ops-smart-card" id="dashSmartDischarges" data-ops-view="dimissioni" role="button" tabindex="0" aria-label="Apri calendario dimissioni"><small>🚑 DIMISSIONI OGGI</small><b id="dashSmartDischargesValue">—</b><span id="dashSmartDischargesInfo">Verifica in corso…</span></div>
+  <div class="ops-smart-card" id="dashSmartAssistance" data-ops-view="assistance" role="button" tabindex="0" aria-label="Apri assistenze"><small>🎪 ASSISTENZE OGGI</small><b id="dashSmartAssistanceValue">—</b><span id="dashSmartAssistanceInfo">Verifica in corso…</span></div>
+  <div class="ops-smart-card" id="dashSmartVehicles" data-ops-view="vehicles" role="button" tabindex="0" aria-label="Apri mezzi e scadenze"><small>🚐 MEZZI DISPONIBILI</small><b id="dashSmartVehiclesValue">—</b><span id="dashSmartVehiclesInfo">Situazione attuale</span></div>
+  <div class="ops-smart-card" id="dashSmartHours" data-ops-view="statistics" data-admin-only="true" role="button" tabindex="0" aria-label="Apri le statistiche volontari"><small>👥 SOTTO 28 ORE</small><b id="dashSmartHoursValue">—</b><span id="dashSmartHoursInfo">Apri Statistiche per il dettaglio</span></div>
  </div>
  <section class="section" data-admin-only="true" id="dashHoursSection">
   <div class="ops-title"><div><h3>⏱ Volontari sotto le 28 ore mensili</h3><span class="muted">Calcolo su turni e servizi effettivamente svolti, evitando i doppi conteggi.</span></div><button type="button" class="btn secondary jump" data-v="statistics">Apri Statistiche</button></div>
   <div id="dashHoursBelow"><div class="ops-empty">Calcolo in corso…</div></div>
  </section>
  <div class="ops-vehicles">
-  <div class="ops-title"><h3>🚑 Stato mezzi</h3><span class="muted">Situazione operativa immediata</span></div>
+  <div class="ops-title"><h3>🚑 Stato mezzi</h3><button type="button" class="btn secondary jump" data-v="vehicles">Apri mezzi e scadenze</button></div>
   <div id="dashVehicleStatus" class="ops-vehicle-grid"></div>
  </div>
  <div class="ops-board">
@@ -1174,8 +1179,13 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="ops-title"><button type="button" class="btn secondary jump" data-v="personnelExpiries">Apri scadenze personale</button></div>
    <div id="dashUrgentExpiries"></div>
   </details>
-  <section class="section ops-card">
-   <div class="ops-title"><h3>⚠️ Problemi da verificare</h3><span id="dashOpsProblemBadge" class="pill g">Nessuno</span></div>
+  <details id="dashVehicleExpiriesCard" class="section ops-card ops-compact-detail" open>
+    <summary>🚐 Scadenze mezzi <span id="dashVehicleExpiriesBadge" class="pill" aria-live="polite">Verifica in corso…</span></summary>
+    <div id="dashVehicleExpiriesRows" style="margin-top:8px"><div class="ops-empty">Caricamento…</div></div>
+    <div class="ops-action-list"><button type="button" class="btn secondary" id="dashVehicleExpiriesOpen">Apri tutte le scadenze</button></div>
+   </details>
+   <section class="section ops-card">
+    <div class="ops-title"><h3>⚠️ Problemi da verificare</h3><span id="dashOpsProblemBadge" class="pill g">Nessuno</span></div>
    <div id="dashTodayProblems"></div>
   </section>
  </div>
@@ -2281,7 +2291,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     <button id="paUse" type="button" class="btn secondary">Usa nel Nuovo servizio</button>
     <button id="paDelete" type="button" class="btn danger hidden">🗑 Elimina paziente</button></div>
    <div id="paMsg"></div>
-   <div id="patientTransportHistory" class="hidden" style="margin-top:20px;border-top:1px solid #d6e2ee;padding-top:15px"><div class="actions" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🚑 Storico dei trasporti</h3><button id="patientTransportRefresh" class="btn secondary" type="button">↻ Aggiorna storico</button></div><div id="patientTransportStatus" class="muted" aria-live="polite"></div><div id="patientTransportRows"></div></div>
+   <div id="patientTransportHistory" class="hidden" style="margin-top:20px;border-top:1px solid #d6e2ee;padding-top:15px"><div class="actions" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🚑 Storico dei trasporti</h3><button id="patientTransportRefresh" class="btn secondary" type="button">↻ Aggiorna storico</button></div><div id="patientTransportStatus" class="muted" aria-live="polite" style="margin:8px 0"></div><div id="patientTransportFilters" class="actions hidden" style="align-items:end;margin:10px 0"><div class="field"><label for="patientHistoryYear">Anno</label><select id="patientHistoryYear"><option value="">Tutti gli anni</option></select></div><div class="field"><label for="patientHistoryState">Stato del servizio</label><select id="patientHistoryState"><option value="">Tutti gli stati</option></select></div><button id="patientHistoryReset" class="btn secondary" type="button">Azzera filtri</button></div><div id="patientTransportRows"></div></div>
    <p class="muted">Solo dati anagrafici necessari alla gestione dei trasporti. Non inserire diagnosi o altre informazioni cliniche.</p>
   </div>
  </div>
@@ -6951,7 +6961,7 @@ async function dashMonthlyHours(day){
 }
 function dashSetSmartCard(id,state,value,info){
  const card=$(id);if(!card)return;
- card.classList.remove('ok','warn','alert');if(state)card.classList.add(state);
+ card.classList.remove('ok','warn','alert','unknown');if(state)card.classList.add(state);
  const valueEl=$(id+'Value'),infoEl=$(id+'Info');
  if(valueEl)valueEl.textContent=value;if(infoEl)infoEl.textContent=info;
 }
@@ -6996,7 +7006,7 @@ async function loadOperationalDashboard(){
   sb.rpc('cge_assistenza_fasce_turni',{p_dal:day,p_al:day}),
   sb.from('v_servizi_gestionale').select('*').eq('data_servizio',day).neq('stato_gestionale','ANNULLATO').order('ora_partenza_prevista'),
   sb.from('fogli_viaggio').select('id,numero_foglio,stato,mezzo,tipo_servizio,servizio_giornaliero_id,data_servizio,creato_il').eq('data_servizio',day).order('creato_il'),
-  sb.from('v_mezzi_scadenze_gestionale').select('*').in('stato_scadenza',['SCADUTA','ENTRO_30_GIORNI']).order('data_scadenza').limit(20),
+  sb.from('v_mezzi_scadenze_gestionale').select('*',{count:'exact'}).in('stato_scadenza',['SCADUTA','ENTRO_30_GIORNI']).order('data_scadenza').limit(20),
   sb.from('mezzi').select('codice,targa,tipologia,attivo,stato_operativo,km_attuali').order('codice'),
   hoursPromise,
   adminDocsPromise,
@@ -7026,7 +7036,16 @@ async function loadOperationalDashboard(){
  $('dashOpsServiceCount').textContent=String(activeTodayServices.length);
  $('dashOpsTravelOpen').textContent=String(fogli.filter(x=>x.stato==='APERTO').length);
  $('dashOpsTravelClosed').textContent=String(fogli.filter(x=>x.stato==='CHIUSO').length);
- if($('dashOpsUrgentExpiry'))$('dashOpsUrgentExpiry').textContent=String(expRows.length);
+ const expiryBadge=$('dashVehicleExpiriesBadge'),expiryRows=$('dashVehicleExpiriesRows');
+ if($('dashOpsUrgentExpiry'))$('dashOpsUrgentExpiry').textContent=exp.error?'—':String(exp.count??expRows.length);
+ if(expiryBadge&&expiryRows){
+  const total=Number(exp.count??expRows.length);
+  expiryBadge.textContent=exp.error?'Non verificabili':total?total+' da verificare':'Nessuna entro 30 gg';
+  expiryBadge.className='pill '+(exp.error?'':expRows.some(x=>x.stato_scadenza==='SCADUTA')?'r':total?'b':'g');
+  expiryRows.innerHTML=exp.error?'<div class="ops-row ops-row-warn">Scadenze momentaneamente non disponibili. Apri la sezione o aggiorna il quadro.</div>':
+   !expRows.length?'<div class="ops-row ops-row-ok">Nessuna scadenza mezzi scaduta o entro 30 giorni.</div>':
+   expRows.slice(0,5).map(x=>'<div class="ops-row ops-expiry-row '+(x.stato_scadenza==='SCADUTA'?'ops-row-alert':'ops-row-warn')+'"><div><strong>Mezzo '+esc(x.mezzo||'—')+' · '+esc(x.tipo_scadenza||'Scadenza')+'</strong><br><span class="muted">'+esc(fvItalianDate(x.data_scadenza))+'</span></div><span class="pill '+(x.stato_scadenza==='SCADUTA'?'r':'b')+'">'+(x.stato_scadenza==='SCADUTA'?'SCADUTA':'ENTRO 30 GG')+'</span></div>').join('')+(total>5?'<div class="muted" style="margin-top:5px">Altre '+(total-5)+' scadenze nella sezione completa.</div>':'');
+ }
 
  const activeEmergencyFascia=dashOpsCurrentEmergencyFascia();
  // Il turno NOTTE indicato nel calendario del 31 (24:00-07:00 +1 giorno)
@@ -7094,8 +7113,13 @@ async function loadOperationalDashboard(){
   return m.attivo&&['DISPONIBILE','OPERATIVO'].includes(String(m.stato_operativo||'DISPONIBILE').toUpperCase())&&!assignedVehicles.has(code)&&!openSheetFor(code)&&!busyServiceFor(code);
  }).length;
  const activeVehicles=mezzi.filter(m=>m.attivo).length;
+ const vehicleDataIncomplete=!!(mz.error||sv.error||fg.error||vehicleShifts.error||emg.error||overnightFetchError);
  dashSetSmartCard('dashSmartVehicles',availableVehicles>0?'ok':'alert',availableVehicles+' / '+activeVehicles,
   availableVehicles===1?'1 mezzo immediatamente disponibile':availableVehicles+' mezzi immediatamente disponibili');
+ if(emg.error||overnightFetchError)dashSetSmartCard('dashSmartEmergency','unknown','DA VERIFICARE','Dati turni non disponibili');
+ if(dim.error)dashSetSmartCard('dashSmartDischarges','unknown','DA VERIFICARE','Dati dimissioni non disponibili');
+ if(sv.error)dashSetSmartCard('dashSmartAssistance','unknown','DA VERIFICARE','Dati servizi non disponibili');
+ if(vehicleDataIncomplete)dashSetSmartCard('dashSmartVehicles','unknown','DA VERIFICARE','Dati mezzi o turni incompleti');
 
  if(prof?.ruolo==='AMMINISTRATORE'&&hoursData&&!hoursData.error){
   dashSetSmartCard('dashSmartHours',hoursData.rows.length?'warn':'ok',String(hoursData.rows.length),
@@ -7119,8 +7143,9 @@ async function loadOperationalDashboard(){
   const dischargeBusy=dischargeVehicles.has(String(m.codice).padStart(2,'0'));
   const serviceBusy=openSheet||!!scheduledBusy;
   const busy=emergencyBusy||dischargeBusy||serviceBusy;
-  const cls=alert?'ops-vehicle-alert':busy?'ops-vehicle-busy':'ops-vehicle-ok';
-  const badge=alert?(m.attivo?status:'NON ATTIVO'):emergencyBusy?'EMERGENZA 118':dischargeBusy?'DIMISSIONI':scheduledBusy&&isAssistanceManifestation(scheduledBusy.tipo_servizio)?'ASSISTENZA':busy?'IMPEGNATO':'DISPONIBILE';
+  const unknown=!alert&&!busy&&vehicleDataIncomplete;
+   const cls=alert?'ops-vehicle-alert':busy||unknown?'ops-vehicle-busy':'ops-vehicle-ok';
+  const badge=alert?(m.attivo?status:'NON ATTIVO'):emergencyBusy?'EMERGENZA 118':dischargeBusy?'DIMISSIONI':scheduledBusy&&isAssistanceManifestation(scheduledBusy.tipo_servizio)?'ASSISTENZA':busy?'IMPEGNATO':unknown?'DA VERIFICARE':'DISPONIBILE';
   const detail=emergencyBusy
    ?'In turno Emergenza 118 · '+activeEmergencyFascia+' '+volFasciaOrario(activeEmergencyFascia)
    :dischargeBusy?'In turno Dimissioni · '+activeEmergencyFascia+' '+volFasciaOrario(activeEmergencyFascia)
@@ -7128,8 +7153,8 @@ async function loadOperationalDashboard(){
    :todayServices.length+' servizio/i oggi'+(openSheet?' · foglio aperto':'');
   return '<div class="ops-vehicle-card '+cls+'"><strong>Mezzo '+esc(m.codice)+'</strong>'+
    '<small>'+esc(m.targa||'Targa —')+(m.km_attuali!==null&&m.km_attuali!==undefined?' · '+esc(m.km_attuali)+' km':'')+'</small>'+
-   '<span class="pill '+(alert?'r':busy?'':'g')+'">'+esc(badge)+'</span>'+
-   '<small>'+esc(detail)+'</small></div>';
+   '<span class="pill '+(alert?'r':busy||unknown?'':'g')+'">'+esc(badge)+'</span>'+
+   '<small>'+esc(unknown?'Dati disponibilità incompleti':detail)+'</small></div>';
  }).join(''):'<div class="ops-empty">Impossibile caricare lo stato dei mezzi.</div>';
 
  $('dashTodayCrews').innerHTML=
@@ -7220,38 +7245,43 @@ async function loadOperationalDashboard(){
  }
 
  const problems=[];
- services.filter(x=>!(x=>['SERVIZIO INTERNO','INTERNO'].includes(String(x.tipo_servizio||'').trim().toUpperCase())?Number(x.componenti_equipaggio||0)>=1:!!x.equipaggio_completo)(x)).forEach(x=>problems.push({
+ activeTodayServices.filter(x=>String(x.stato_gestionale||'').toUpperCase()!=='DA CONTABILIZZARE').filter(x=>!(x=>['SERVIZIO INTERNO','INTERNO'].includes(String(x.tipo_servizio||'').trim().toUpperCase())?Number(x.componenti_equipaggio||0)>=1:!!x.equipaggio_completo)(x)).forEach(x=>problems.push({
   level:'warn',title:'Servizio con equipaggio da verificare',
   detail:(x.ora_partenza_prevista||'').slice(0,5)+' · Mezzo '+(x.mezzo||'—')+' · '+(x.tipo_servizio||'Servizio'),
   serviceId:x.id
  }));
  dashOpsGroup(emgRows).forEach(([fascia,members])=>{
   if(!(members.some(x=>x.ruolo==='AUTISTA')&&members.some(x=>x.ruolo==='CAPO_SERVIZIO')))
-   problems.push({level:'alert',title:'Emergenza 118 '+fascia+' incompleta',detail:'Autista e capo servizio non risultano entrambi presenti.'});
-  if(!members.find(x=>x.mezzo)?.mezzo)
-   problems.push({level:'warn',title:'Emergenza 118 '+fascia+' senza mezzo',detail:'Assegna il mezzo all’equipaggio della fascia.'});
+   problems.push({level:'alert',title:'Emergenza 118 '+fascia+' incompleta',detail:'Autista e capo servizio non risultano entrambi presenti.',view:'emergency'});
+   if(!members.find(x=>x.mezzo)?.mezzo)
+   problems.push({level:'warn',title:'Emergenza 118 '+fascia+' senza mezzo',detail:'Assegna il mezzo all’equipaggio della fascia.',view:'emergency'});
  });
  dashOpsGroup(dimRows).forEach(([fascia,members])=>{
   if(!(members.some(x=>x.ruolo==='AUTISTA')&&members.some(x=>x.ruolo==='CAPO_SERVIZIO')))
-   problems.push({level:'warn',title:'Dimissioni '+fascia+' incomplete',detail:'Autista e capo servizio non risultano entrambi presenti.'});
+   problems.push({level:'warn',title:'Dimissioni '+fascia+' incomplete',detail:'Autista e capo servizio non risultano entrambi presenti.',view:'dimissioni'});
  });
  mezzi.filter(m=>!m.attivo||!['DISPONIBILE','OPERATIVO'].includes(String(m.stato_operativo||'').toUpperCase())).forEach(m=>problems.push({
-  level:'alert',title:'Mezzo '+(m.codice||'—')+' non disponibile',detail:'Stato mezzo: '+(m.stato_operativo||'NON ATTIVO')
+  level:'alert',title:'Mezzo '+(m.codice||'—')+' non disponibile',detail:'Stato mezzo: '+(m.stato_operativo||'NON ATTIVO'),view:'vehicles'
  }));
   expRows.filter(x=>x.stato_scadenza==='SCADUTA').forEach(x=>problems.push({
-  level:'alert',title:'Scadenza mezzo superata',detail:'Mezzo '+(x.mezzo||'—')+' · '+(x.tipo_scadenza||'Scadenza')+' · '+(x.data_scadenza||'')
+  level:'alert',title:'Scadenza mezzo superata',detail:'Mezzo '+(x.mezzo||'—')+' · '+(x.tipo_scadenza||'Scadenza')+' · '+(x.data_scadenza||''),view:'vehicles'
  }));
 
- $('dashOpsProblemCount').textContent=String(problems.length);
- $('dashOpsProblemBadge').textContent=problems.length?problems.length+' da verificare':'Nessuno';
- $('dashOpsProblemBadge').className='pill '+(problems.length?'r':'g');
+ const incomplete=!!(sv.error||emg.error||dim.error||mz.error||exp.error||fg.error||vehicleShifts.error||overnightFetchError);
+ const targetLabels={emergency:'Apri Emergenza 118',dimissioni:'Apri Dimissioni',vehicles:'Apri Mezzi e scadenze'};
+ problems.sort((a,b)=>Number(b.level==='alert')-Number(a.level==='alert'));
+ $('dashOpsProblemCount').textContent=String(problems.length)+(incomplete?' + ?':'');
+ $('dashOpsProblemBadge').textContent=incomplete?'Verifica parziale':problems.length?problems.length+' da verificare':'Nessuno';
+ $('dashOpsProblemBadge').className='pill '+(problems.length?'r':incomplete?'b':'g');
  $('dashTodayProblems').innerHTML=problems.length?problems.map(p=>
   '<div class="ops-row '+(p.level==='alert'?'ops-row-alert':'ops-row-warn')+'"><strong>'+esc(p.title)+'</strong><br>'+
   '<span class="muted">'+esc(p.detail)+'</span>'+
-  (p.serviceId?'<div class="actions" style="margin-top:6px"><button type="button" class="btn secondary" data-dash-problem-service="'+esc(p.serviceId)+'">Apri servizio</button></div>':'')+
+  (p.serviceId?'<div class="ops-action-list"><button type="button" class="btn secondary" data-dash-problem-service="'+esc(p.serviceId)+'">Apri servizio</button></div>':p.view?'<div class="ops-action-list"><button type="button" class="btn secondary" data-dash-problem-view="'+esc(p.view)+'">'+esc(targetLabels[p.view])+'</button></div>':'')+
   '</div>'
- ).join(''):'<div class="ops-row ops-row-ok"><strong>✅ Nessun problema operativo rilevato per oggi.</strong></div>';
+ ).join(''):incomplete?'<div class="ops-row ops-row-warn">Verifica incompleta: impossibile escludere criticità.</div>':'<div class="ops-row ops-row-ok"><strong>✅ Nessun problema operativo rilevato per oggi.</strong></div>';
+ if(incomplete&&problems.length)$('dashTodayProblems').insertAdjacentHTML('beforeend','<div class="notice warn">Verifica parziale: alcuni dati non sono disponibili.</div>');
  $('dashTodayProblems').querySelectorAll('[data-dash-problem-service]').forEach(b=>b.onclick=()=>openService(b.dataset.dashProblemService));
+ $('dashTodayProblems').querySelectorAll('[data-dash-problem-view]').forEach(b=>b.onclick=()=>view(b.dataset.dashProblemView));
 
  $('dashOpsUpdated').textContent='Aggiornato '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+' · auto 60s';
  msg('dashOpsMsg',errors.length?'Alcuni dati non sono stati caricati: '+errors.join(' · '):'',errors.length?'warn':'');
@@ -8084,7 +8114,8 @@ if($('accArubaIssuedRefresh'))$('accArubaIssuedRefresh').onclick=cgeLoadArubaIss
 if($('accArubaIssuedMonth'))$('accArubaIssuedMonth').onchange=cgeLoadArubaIssuedArchive;
 if($('navArubaInvoices'))$('navArubaInvoices').onclick=async()=>{const panel=$('accArubaPanel');if(panel)panel.open=true;await loadOperationalDashboard();panel?.scrollIntoView({behavior:'smooth',block:'nearest'});};
 if($('accGoSummary'))$('accGoSummary').onclick=()=>{const el=$('accDue')?.closest('.stats');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
-if($('dashSmartHours')){const goStats=()=>view('statistics');$('dashSmartHours').onclick=goStats;$('dashSmartHours').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goStats();}};}
+document.querySelectorAll('#dash [data-ops-view]').forEach(card=>{const open=()=>view(card.dataset.opsView);card.onclick=open;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
+ if($('dashVehicleExpiriesOpen'))$('dashVehicleExpiriesOpen').onclick=async()=>{await view('vehicles');if(!$('vehicles').classList.contains('hidden')){const f=$('exFilterVehicle'),st=$('exFilterState');f.value='';st.value='';f.dispatchEvent(new Event('change'));$('exbody').closest('.section')?.scrollIntoView({block:'start'});}};
 $('dashOpenCandidates').onclick=()=>openPendingAssistance();
 $('dashCriticalAssistanceOpen').onclick=()=>view('assistance');
 
@@ -9130,6 +9161,8 @@ function patientAdminOpen(p,clearSearch=true){
  if($('paDelete'))$('paDelete').classList.toggle('hidden',!p?.id);
  $('patientTransportHistory').classList.toggle('hidden',!p?.id);
  $('patientTransportRows').innerHTML='';$('patientTransportStatus').textContent=p?.id?'Caricamento trasporti collegati…':'';
+ $('patientTransportFilters').classList.add('hidden');
+ $('patientHistoryYear').onchange=null;$('patientHistoryState').onchange=null;$('patientHistoryReset').onclick=null;
  if(p?.id)loadPatientTransportHistory(p.id);
  msg('paMsg','');
 }
@@ -9166,7 +9199,7 @@ async function loadPatientTransportHistory(id){
  const request=++patientHistoryRequest;
  if(!id)return;
  const status=$('patientTransportStatus'),container=$('patientTransportRows');
- status.textContent='Caricamento trasporti collegati…';container.innerHTML='';
+ status.textContent='Caricamento trasporti collegati…';container.innerHTML='';$('patientTransportFilters').classList.add('hidden');
  const result=await sb.from('servizi_giornalieri').select('id,data_servizio,tipo_servizio,mezzo,destinazione,stato_gestionale').eq('paziente_id',id).order('data_servizio',{ascending:false}).limit(200);
  if(request!==patientHistoryRequest||adminPatientId!==id)return;
  if(result.error){status.textContent='Impossibile leggere lo storico: '+result.error.message;return}
@@ -9177,9 +9210,21 @@ async function loadPatientTransportHistory(id){
  const sheets=await sb.from('fogli_viaggio').select('servizio_giornaliero_id,numero_foglio').in('servizio_giornaliero_id',ids);
  if(request!==patientHistoryRequest||adminPatientId!==id)return;
  const sheetMap=new Map((sheets.data||[]).map(x=>[x.servizio_giornaliero_id,x.numero_foglio]));
- container.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Data</th><th>Tipo</th><th>Destinazione</th><th>Mezzo</th><th>Foglio viaggio</th><th>Stato</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.data_servizio||'—')+'</td><td>'+esc(x.tipo_servizio||'—')+'</td><td>'+esc(x.destinazione||'—')+'</td><td>'+esc(x.mezzo||'—')+'</td><td>'+esc(sheetMap.get(x.id)||'—')+'</td><td>'+esc(x.stato_gestionale||'—')+'</td><td><button class="btn secondary" type="button" data-patient-transport="'+esc(x.id)+'">Apri servizio</button></td></tr>').join('')+'</tbody></table></div>';
- container.querySelectorAll('[data-patient-transport]').forEach(b=>b.onclick=()=>openService(b.dataset.patientTransport));
- if(sheets.error)status.textContent+=' · Numeri foglio viaggio temporaneamente non disponibili.';
+ const yearSelect=$('patientHistoryYear'),stateSelect=$('patientHistoryState');
+ const years=[...new Set(rows.map(x=>String(x.data_servizio||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
+ const states=[...new Set(rows.map(x=>x.stato_gestionale).filter(Boolean))].sort();
+ yearSelect.innerHTML='<option value="">Tutti gli anni</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+'</option>').join('');
+ stateSelect.innerHTML='<option value="">Tutti gli stati</option>'+states.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+ const render=()=>{
+  if(request!==patientHistoryRequest||adminPatientId!==id)return;
+  const filtered=rows.filter(x=>(!yearSelect.value||String(x.data_servizio||'').startsWith(yearSelect.value+'-'))&&(!stateSelect.value||x.stato_gestionale===stateSelect.value));
+  status.textContent=filtered.length+' di '+rows.length+' servizi collegati'+(rows.length===200?' (ultimi 200 caricati)':'')+(sheets.error?' · Numeri foglio viaggio temporaneamente non disponibili.':'');
+  container.innerHTML=filtered.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Data</th><th>Tipo</th><th>Destinazione</th><th>Mezzo</th><th>Foglio viaggio</th><th>Stato</th><th></th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+esc(fvItalianDate(x.data_servizio)||'—')+'</td><td>'+esc(x.tipo_servizio||'—')+'</td><td>'+esc(x.destinazione||'—')+'</td><td>'+esc(x.mezzo||'—')+'</td><td>'+esc(sheetMap.get(x.id)||'—')+'</td><td><span class="pill '+(['CHIUSO','COMPLETATO','CONTABILIZZATO','TERMINATO'].includes(x.stato_gestionale)?'g':x.stato_gestionale==='ANNULLATO'?'r':'b')+'">'+esc(x.stato_gestionale||'—')+'</span></td><td><button class="btn secondary" type="button" data-patient-transport="'+esc(x.id)+'">Apri servizio</button></td></tr>').join('')+'</tbody></table></div>':'<div class="notice">Nessun servizio corrisponde ai filtri scelti.</div>';
+  container.querySelectorAll('[data-patient-transport]').forEach(btn=>btn.onclick=()=>openService(btn.dataset.patientTransport));
+ };
+ yearSelect.onchange=render;stateSelect.onchange=render;$('patientHistoryReset').onclick=()=>{yearSelect.value='';stateSelect.value='';render();};
+ $('patientTransportFilters').classList.remove('hidden');
+ render();
 }
 $('patientTransportRefresh').onclick=()=>adminPatientId&&loadPatientTransportHistory(adminPatientId);
 $('patientDirectoryToggle').onclick=()=>{const panel=$('patientDirectoryPanel');const show=panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);$('patientDirectoryToggle').textContent=show?'✕ Nascondi elenco pazienti':'📋 Visualizza elenco pazienti';$('patientDirectoryToggle').setAttribute('aria-expanded',String(show));if(show)loadPatientDirectory();};
