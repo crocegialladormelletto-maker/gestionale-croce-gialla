@@ -134,6 +134,7 @@
     const chosen=()=>picks.filter(x=>x.select.value).map(x=>({ruolo:x.role,badge_personale:x.select.value}));
     const multi=()=>!!byId('newMultiDateToggle')?.checked;
     const mode=()=>authorized()&&enabled&&!!form.closest('#new')?.classList.contains('nx-beta-on');
+    const checks=window.NexusCrewChecks?.mountDraft(card,chosen,mode,multi);
     function draftTone(){
       const crew=chosen(),mezzo=byId('m')?.value||'';
       if(multi()||(!mezzo&&!crew.length))return ['neutral','Programmato · da salvare'];
@@ -170,6 +171,7 @@
       coverage.textContent=disabled?'Equipaggi da assegnare separatamente dopo la programmazione':tone[1]+' · '+crew.length+'/'+min+' operatori'+(!veh?' · Seleziona il mezzo':'');
       coverage.dataset.tone=tone[0];
       info.textContent=disabled?'Per più date, assegna gli operatori ai singoli servizi dal calendario.':'Seleziona solo gli operatori abilitati. Le assegnazioni vengono registrate insieme al servizio quando premi Salva servizio.';
+      checks?.refresh();
     }
     function collect(){
       if(!mode()||multi())return [];
