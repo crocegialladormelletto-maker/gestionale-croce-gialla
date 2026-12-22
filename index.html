@@ -2081,7 +2081,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="field"><label>Indirizzo partenza</label><input id="dip"></div>
    <div class="field" id="detailLoadPlaceField"><label>Luogo carico paziente</label><input id="dLoadPlace"></div>
    <div class="field" id="detailLoadAddressField"><label>Indirizzo carico paziente</label><input id="dLoadAddress"></div>
-   <div class="field"><label id="detailDestinationLabel">Destinazione</label><input id="ddest"></div>
+   <div class="field"><label id="detailDestinationLabel">Città di destinazione</label><input id="ddest"></div>
    <div class="field"><label id="detailDestinationAddressLabel">Indirizzo destinazione</label><input id="didest"></div>
   </div>
   <div class="field" style="margin-top:9px"><label id="detailStructureLabel">Ospedale / RSA / struttura</label><input id="dstruct"></div>
@@ -2208,7 +2208,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="field" style="grid-column:1/-1"><label>Indirizzo paziente (residenza)</label><div class="grid3"><div class="field"><label for="serviceResVia">Via / Piazza</label><input id="serviceResVia" autocomplete="address-line1"></div><div class="field"><label for="serviceResCivico">Numero civico</label><input id="serviceResCivico"></div><div class="field"><label for="serviceResComune">Comune</label><input id="serviceResComune" autocomplete="address-level2"></div><div class="field"><label for="serviceResCap">CAP</label><input id="serviceResCap" maxlength="5" inputmode="numeric" autocomplete="postal-code"></div><div class="field"><label for="serviceResProvincia">Provincia</label><input id="serviceResProvincia" maxlength="2" style="text-transform:uppercase" autocomplete="address-level1"></div></div><input id="patientAddress" type="hidden"><div id="serviceResLegacyNotice" class="muted hidden">Indirizzo storico riportato nella casella Via/Piazza: verifica e separa i dettagli se necessario.</div></div>
 <div class="field"><label>E-mail paziente</label><input id="patientEmail" type="email" maxlength="254" autocomplete="email"></div></div></div>
 <div class="section hidden" id="newEventContactSection"><h3>Referente manifestazione</h3><div class="grid2"><div class="field"><label>Nome referente</label><input id="eventRefName" maxlength="120" placeholder="Referente sul posto"></div><div class="field"><label>Telefono referente</label><input id="eventRefPhone" type="tel" maxlength="40" placeholder="Recapito del referente"></div></div></div>
-<div class="section"><h3>Percorso</h3><div class="grid2"><div class="field"><label>Luogo partenza</label><input id="lp"></div><div class="field"><label>Indirizzo partenza</label><input id="ip"></div><div class="field" id="newLoadPlaceField"><label>Luogo carico paziente</label><input id="loadPlace" placeholder="Es. domicilio, RSA, ospedale"></div><div class="field" id="newLoadAddressField"><label>Indirizzo carico paziente</label><input id="loadAddress" placeholder="Via, numero civico, Comune"></div><div class="field"><label id="newDestinationLabel">Destinazione</label><input id="dest"></div><div class="field"><label id="newDestinationAddressLabel">Indirizzo destinazione</label><input id="idest"></div></div><div class="field" style="margin-top:9px"><label id="newStructureLabel">Ospedale / RSA / struttura</label><input id="strutt"></div></div>
+<div class="section"><h3>Percorso</h3><div class="grid2"><div class="field"><label>Luogo partenza</label><input id="lp"></div><div class="field"><label>Indirizzo partenza</label><input id="ip"></div><div class="field" id="newLoadPlaceField"><label>Luogo carico paziente</label><input id="loadPlace" placeholder="Es. domicilio, RSA, ospedale"></div><div class="field" id="newLoadAddressField"><label>Indirizzo carico paziente</label><input id="loadAddress" placeholder="Via, numero civico, Comune"></div><div class="field"><label id="newDestinationLabel">Città di destinazione</label><input id="dest"></div><div class="field"><label id="newDestinationAddressLabel">Indirizzo destinazione</label><input id="idest"></div></div><div class="field" style="margin-top:9px"><label id="newStructureLabel">Ospedale / RSA / struttura</label><input id="strutt"></div></div>
 <div class="section" id="newServiceSpecialEquipment" style="display:none!important"><h3>♿ Dotazioni necessarie per il servizio</h3>
 <p class="muted">Indica le dotazioni che il volontario deve conoscere prima di iscriversi.</p>
 <div class="inline-checks">
@@ -4414,7 +4414,7 @@ function renderVolunteerHomeTurns(turns,services){
   if(s.data_servizio<present)continue;
   future.push({date:s.data_servizio,clock:volFmtTime(s.ora_partenza_prevista),end:volFmtTime(s.ora_rientro_previsto),
    type:s.tipo_servizio_altro||s.tipo_servizio||'Servizio',role:s.ruolo_assegnato,
-   detail:[s.ospedale_destinazione||s.destinazione||s.indirizzo_destinazione||'Destinazione da indicare',s.mezzo?'Mezzo '+s.mezzo:''].filter(Boolean).join(' · '),
+   detail:[cgeDestinationLabel(s)||s.indirizzo_destinazione||'Destinazione da indicare',s.mezzo?'Mezzo '+s.mezzo:''].filter(Boolean).join(' · '),
    target:'volServicesSection',key:'service'+s.id});
  }
  for(const [kind,rows,type,target] of [
@@ -4998,7 +4998,7 @@ function updateManifestationTimes(){
  $('newEventContactSection').classList.toggle('hidden',!isEvent);
  $('newLoadPlaceField').classList.toggle('hidden',isEvent);
  $('newLoadAddressField').classList.toggle('hidden',isEvent);
- $('newDestinationLabel').textContent=isEvent?'Luogo manifestazione':'Destinazione';
+ $('newDestinationLabel').textContent=isEvent?'Luogo manifestazione':'Città di destinazione';
  $('newDestinationAddressLabel').textContent=isEvent?'Indirizzo manifestazione':'Indirizzo destinazione';
  $('newStructureLabel').textContent=isEvent?'Nome manifestazione':'Ospedale / RSA / struttura';
  // Per le manifestazioni mostra soltanto l'importo e le note operative.
@@ -5020,7 +5020,7 @@ function updateDetailManifestationTimes(){
  $('detailEventContactSection').classList.toggle('hidden',!isEvent);
  $('detailLoadPlaceField').classList.toggle('hidden',isEvent);
  $('detailLoadAddressField').classList.toggle('hidden',isEvent);
- $('detailDestinationLabel').textContent=isEvent?'Luogo manifestazione':'Destinazione';
+ $('detailDestinationLabel').textContent=isEvent?'Luogo manifestazione':'Città di destinazione';
  $('detailDestinationAddressLabel').textContent=isEvent?'Indirizzo manifestazione':'Indirizzo destinazione';
  $('detailStructureLabel').textContent=isEvent?'Nome manifestazione':'Ospedale / RSA / struttura';
 }
@@ -5565,7 +5565,7 @@ async function load118MonthlySummary(){
  if(r.error)return msg('fv118MonthMsg',r.error.message,'err');
  fv118MonthlyRows=(r.data||[]).map(x=>{
   const vehicle=vehicles.find(v=>String(v.codice)===String(x.mezzo));
-  return {...x,targa:vehicle?.targa||'',destinazione:x.ospedale_destinazione||x.destinazione||''};
+  return {...x,targa:vehicle?.targa||'',destinazione:cgeDestinationLabel(x)};
  });
  const totalKm=fv118MonthlyRows.reduce((s,x)=>s+Number(x.km_percorsi||((x.km_arrivo!=null&&x.km_partenza!=null)?Math.max(0,x.km_arrivo-x.km_partenza):0)),0);
  $('fv118MonthlyCount').textContent=String(fv118MonthlyRows.length);
@@ -6412,7 +6412,7 @@ async function loadOperationalCalendar(){
   const routeParts=[];
   const appendPlace=value=>{const place=String(value||'').trim();if(place&&routeParts[routeParts.length-1]!==place)routeParts.push(place)};
   group.members.forEach(p=>appendPlace([p.luogo_carico_paziente,p.indirizzo_carico_paziente].filter(Boolean).join(', ')||[p.luogo_partenza,p.indirizzo_partenza].filter(Boolean).join(', ')));
-  group.members.forEach(p=>appendPlace([p.ospedale_destinazione||p.destinazione,p.indirizzo_destinazione].filter(Boolean).join(', ')));
+  group.members.forEach(p=>appendPlace([cgeDestinationLabel(p),p.indirizzo_destinazione].filter(Boolean).join(', ')));
   const subtitle=(routeParts.length?routeParts.join(' → '):'Percorso da verificare')+' · '+group.members.length+' trasporti collegati · Equipaggio: '+(crewLabels.join(' · ')||'Da assegnare');
   opCalEvents.push({kind:'multipaziente',date:first.data_servizio,time:calTime(first.ora_partenza_prevista),vehicle:first.mezzo||'',coverageClass:'',title:'MULTITRASPORTO · M'+(first.mezzo||'—'),subtitle,raw:{...first,mpGroup:group,assignments:crewUnique,mpCrewLabels:crewLabels}});
   return;
@@ -6421,7 +6421,7 @@ async function loadOperationalCalendar(){
  const from=[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(' · ')||'—';
  const to=isAssistanceManifestation(s.tipo_servizio)
   ?([s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(' · ')||'—')
-  :([s.ospedale_destinazione||s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(' · ')||'—');
+  :([cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(' · ')||'—');
  const title=(isAssistanceManifestation(s.tipo_servizio)?asServiceName(s):(s.tipo_servizio_altro||s.tipo_servizio||'Servizio'))+' · M'+(s.mezzo||'—');
  const pickup=[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · ');
  const subtitle=isAssistanceManifestation(s.tipo_servizio)
@@ -6443,7 +6443,7 @@ function renderOperationalCalendarDay(){
    const group=e.raw.mpGroup;
    const details=group.members.map((s,i)=>{
     const from=[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(', ')||[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(', ')||'Da verificare';
-    const to=[s.ospedale_destinazione||s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(', ')||'Da verificare';
+    const to=[cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(', ')||'Da verificare';
     return '<div style="padding:10px 0;border-top:1px solid #dbe3ec"><b>Trasporto '+(i+1)+'</b>'+patientLine(s)+'<div>'+esc(from)+' → '+esc(to)+'</div><button type="button" class="btn secondary" style="margin-top:7px" data-cal-open-service="'+esc(s.id)+'">Apri trasporto '+(i+1)+'</button></div>';
    }).join('');
    const team=e.raw.mpCrewLabels||[];
@@ -6856,7 +6856,7 @@ async function loadVolunteerCalendar(){
  if(crewResult.error)return msg('vcalMsg','Copertura equipaggi non disponibile: '+crewResult.error.message,'err');
  const crewRows=crewResult.data||[];
  turns.forEach(t=>{const a=tp.find(x=>x.turno_id===t.id);volCalEvents.push({kind:'turn',date:t.data_turno,time:calTime(t.ora_inizio),vehicle:t.mezzo||'',title:(t.tipo_turno||'Turno')+' · Mezzo '+(t.mezzo||'—'),subtitle:'Ruolo '+(a?.ruolo||'—')+' · Assegnato',raw:{...t,assignment:a}})});
- serviceRows.forEach(s=>volCalEvents.push({kind:'service',crewState:volunteerEventCrewState(crewRows.filter(x=>x.servizio_id===s.id),s.mezzo),date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',title:(isAssistanceManifestation(s.tipo_servizio)?asServiceName(s):(s.tipo_servizio_altro||s.tipo_servizio||'Servizio'))+' · M'+(s.mezzo||'—'),subtitle:(s.luogo_partenza||s.indirizzo_partenza||'—')+' → '+(isAssistanceManifestation(s.tipo_servizio)?(s.destinazione||s.indirizzo_destinazione||'—'):(s.ospedale_destinazione||s.destinazione||s.indirizzo_destinazione||'—')),raw:s}));
+ serviceRows.forEach(s=>volCalEvents.push({kind:'service',crewState:volunteerEventCrewState(crewRows.filter(x=>x.servizio_id===s.id),s.mezzo),date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',title:(isAssistanceManifestation(s.tipo_servizio)?asServiceName(s):(s.tipo_servizio_altro||s.tipo_servizio||'Servizio'))+' · M'+(s.mezzo||'—'),subtitle:(s.luogo_partenza||s.indirizzo_partenza||'—')+' → '+(isAssistanceManifestation(s.tipo_servizio)?(s.destinazione||s.indirizzo_destinazione||'—'):(cgeDestinationLabel(s)||s.indirizzo_destinazione||'—')),raw:s}));
  calAddAvailabilityEvents(volCalEvents,avR.data||[],range,false);refreshVolunteerCalendarView();msg('vcalMsg','')
 }
 function renderVolunteerCalendarDay(){
@@ -7143,7 +7143,7 @@ async function loadOperationalDashboard(){
   return '<div class="ops-row '+(complete?'ops-row-ok':'ops-row-warn')+'">'+
    '<div class="ops-service-head"><div><strong>'+esc(time)+' · Mezzo '+esc(x.mezzo||'—')+'</strong><br>'+
    '<span class="muted">'+esc(x.tipo_servizio||x.tipo_servizio_altro||'Servizio')+
-   (x.destinazione||x.ospedale_destinazione?' · '+esc(x.destinazione||x.ospedale_destinazione):'')+'</span></div>'+
+   (x.destinazione||x.ospedale_destinazione?' · '+esc(cgeDestinationLabel(x)):'')+'</span></div>'+
    '<span class="pill '+(complete?'g':'')+'">'+esc(x.stato_gestionale||'—')+'</span></div>'+
    '<div class="muted" style="margin-top:5px">Equipaggio: '+crew+' componente/i'+
    (x.numero_foglio?' · Foglio '+esc(x.numero_foglio):' · Nessun foglio viaggio')+'</div>'+
@@ -8187,7 +8187,7 @@ async function loadServices(){
    '<td>'+esc(x.mezzo)+'<br><span class="muted">'+esc(x.targa||'')+'</span></td>'+
    '<td>'+esc(x.tipo_servizio||'—')+(x.tipo_servizio_altro?'<br><span class="muted">'+esc(x.tipo_servizio_altro)+'</span>':'')+'</td>'+
    '<td>'+esc([x.paziente_cognome,x.paziente_nome].filter(Boolean).join(' ')||'—')+'</td>'+
-   '<td>'+esc(x.luogo_partenza||'—')+' → '+esc(x.destinazione||x.ospedale_destinazione||'—')+'</td>'+
+   '<td>'+esc(x.luogo_partenza||'—')+' → '+esc(cgeDestinationLabel(x)||'—')+'</td>'+
    '<td>'+crewText+'</td><td>'+sheetText+'</td>'+
    '<td><span class="pill">'+esc(x.stato_gestionale)+'</span></td>'+
    '<td class="'+(prof?.ruolo==='CENTRALINO'?'hidden':'')+'"><span class="pill b">'+esc(x.stato_pagamento||'—')+'</span></td>'+
@@ -13715,7 +13715,7 @@ function renderTabletList(){
  return '<article class="tablet-service-card '+tabletStatusClass(st)+'" data-tablet-card="'+esc(s.id)+'"><div class="tablet-service-head">'+
  '<div><div class="muted">'+esc(tabletDateLabel(s.data_servizio))+'</div><span class="tablet-hour">'+esc(tabletFmt(s.ora_partenza_prevista))+'</span></div>'+
  '<span class="tablet-vehicle">'+esc(s.mezzo)+'</span><span class="tablet-pill">'+esc(st)+'</span></div>'+
- '<div class="tablet-flow">'+esc(s.tipo_servizio_altro||s.tipo_servizio||'Servizio')+'<br>'+esc(s.luogo_partenza||'Sede')+' → '+(s.luogo_carico_paziente||s.indirizzo_carico_paziente?'<b>CARICO:</b> '+esc([s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · '))+' → ':'')+esc(s.ospedale_destinazione||s.destinazione||'—')+'</div>'+
+ '<div class="tablet-flow">'+esc(s.tipo_servizio_altro||s.tipo_servizio||'Servizio')+'<br>'+esc(s.luogo_partenza||'Sede')+' → '+(s.luogo_carico_paziente||s.indirizzo_carico_paziente?'<b>CARICO:</b> '+esc([s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · '))+' → ':'')+esc(cgeDestinationLabel(s)||'—')+'</div>'+
  '<div class="notice" style="margin:8px 0">Importo servizio per il paziente: <b>'+esc(tabletServiceAmount(s))+'</b></div>'+
  '<div class="muted">'+(isAssistanceManifestation(s.tipo_servizio)?'Partenza dalla sede: '+esc(tabletFmt(s.ora_partenza_prevista))+' · Inizio assistenza: '+esc(tabletFmt(s.ora_inizio_assistenza_prevista))+' · Fine assistenza: '+esc(tabletFmt(s.ora_fine_assistenza_prevista))+' · Rientro previsto in sede: '+esc(tabletFmt(s.ora_rientro_previsto)):'Carico previsto: '+esc(tabletFmt(s.ora_carico_paziente_prevista))+' · Arrivo destinazione previsto: '+esc(tabletFmt(s.ora_arrivo_destinazione_prevista))+' · Rientro previsto: '+esc(tabletFmt(s.ora_rientro_previsto)))+'</div>'+
  '<div style="margin-top:6px"><span class="pill '+(ready?'g':'r')+'">'+crew.length+'/'+esc(s.equipaggio_minimo??(String(s.mezzo||'')==='06'?1:2))+' componenti assegnati</span>'+
@@ -13826,7 +13826,7 @@ async function tabletRefreshList(){
 
 
 function tabletArchiveLabel(f){
- const route=[f.luogo_partenza||'Sede',f.destinazione||f.ospedale_destinazione||'—'].filter(Boolean).join(' → ');
+ const route=[f.luogo_partenza||'Sede',cgeDestinationLabel(f)||'—'].filter(Boolean).join(' → ');
  const is118=String(f.tipo_servizio||'').trim()==='118';
  return '<article class="tablet-service-card" style="border:2px solid #94a3b8;background:#f8fafc">'+
   '<div class="tablet-service-head"><div><div class="muted">'+esc(tabletDateLabel(f.data_servizio))+'</div><span class="tablet-hour">'+esc(f.numero_foglio||'Foglio')+'</span></div>'+
@@ -13887,7 +13887,7 @@ async function openTabletArchiveSheet(f){
   tabletReadOnlyField('Data',tabletDateLabel(f.data_servizio))+
   tabletReadOnlyField('Tipo servizio',f.tipo_servizio||'Servizio')+
   tabletReadOnlyField('Partenza',f.luogo_partenza||'—')+
-  tabletReadOnlyField('Destinazione',f.destinazione||f.ospedale_destinazione||'—')+
+  tabletReadOnlyField('Destinazione',cgeDestinationLabel(f)||'—')+
   '</div>';
  $('tabletActionBar').innerHTML='';
  const is118=String(f.tipo_servizio||'').trim()==='118';
@@ -14519,6 +14519,15 @@ async function startTabletArea(){
  tabletRefreshTimer=setInterval(()=>tabletRefreshList().catch(e=>msg('tabletMsg','Aggiornamento non riuscito: '+(e?.message||String(e)),'warn')),20000);
 }
 function stopTabletArea(){if(tabletRefreshTimer)clearInterval(tabletRefreshTimer);tabletRefreshTimer=null}
+function cgeDestinationLabel(row){
+ const place=String(row.destinazione||'').trim(), facility=String(row.ospedale_destinazione||'').trim();
+ if(!place||!facility)return facility||place;
+ const norm=v=>v.toLocaleLowerCase('it').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const includes=(a,b)=>(' '+norm(a)+' ').includes(' '+norm(b)+' ');
+ if(includes(facility,place))return facility;
+ if(includes(place,facility))return place;
+ return facility+' – '+place;
+}
 function tabletReadOnlyField(label,value){return '<div class="field"><label>'+esc(label)+'</label><div class="notice" style="margin:2px 0">'+esc(value||'—')+'</div></div>'}
 function tabletShowSheetIdentity(f){
  if(!f)return;
@@ -14549,7 +14558,7 @@ async function openTabletLinkedSheet(id){
   tabletReadOnlyField('Data',tabletDateLabel(s.data_servizio))+
   tabletReadOnlyField('Tipo servizio',s.tipo_servizio_altro||s.tipo_servizio||'Servizio')+
   tabletReadOnlyField('Partenza',[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(' · '))+
-  tabletReadOnlyField('Destinazione',[s.ospedale_destinazione||s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(' · '))+
+  tabletReadOnlyField('Destinazione',[cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(' · '))+
   '</div>';
  renderTabletDetailHeader();
  await loadTabletSheet(id);
@@ -14572,8 +14581,8 @@ async function openTabletService(id){
  (isAssistanceManifestation(s.tipo_servizio)?'':tabletReadOnlyField('Telefono di servizio',s.telefono))+
  tabletReadOnlyField('Partenza',[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(' · '))+
  (isAssistanceManifestation(s.tipo_servizio)?'':tabletReadOnlyField('Carico paziente',[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · ')))+
- (isAssistanceManifestation(s.tipo_servizio)?'':tabletReadOnlyField('Percorso operativo',[[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(' · '),[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · '),[s.ospedale_destinazione||s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(' · ')].filter(Boolean).join(' → ')))+
- tabletReadOnlyField('Destinazione',[s.ospedale_destinazione||s.destinazione,s.indirizzo_destinazione].filter(Boolean).join(' · '))+
+ (isAssistanceManifestation(s.tipo_servizio)?'':tabletReadOnlyField('Percorso operativo',[[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(' · '),[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(' · '),[cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(' · ')].filter(Boolean).join(' → ')))+
+ tabletReadOnlyField('Destinazione',[cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(' · '))+
  tabletReadOnlyField(isAssistanceManifestation(s.tipo_servizio)?'Importo servizio assistenza':'Importo servizio per il paziente',tabletServiceAmount(s))+
  tabletReadOnlyField('Equipaggio',crew.map(x=>x.nome_completo+' · '+x.ruolo).join(' | '))+
  tabletReadOnlyField('Note operative',isAssistanceManifestation(s.tipo_servizio)?extractEventContact(s.note).notes:s.note)+'</div>';
@@ -15782,7 +15791,7 @@ async function loadVolunteerArea(){
    const basic='<div><b>Partenza:</b> '+esc(volFmtTime(x.ora_partenza_prevista))+
     ' · <b>Rientro previsto:</b> '+esc(volFmtTime(x.ora_rientro_previsto))+'</div>'+
     '<div><b>Da:</b> '+esc(x.luogo_partenza||x.indirizzo_partenza||'Da indicare')+'</div>'+
-    '<div><b>Destinazione:</b> '+esc(x.ospedale_destinazione||x.destinazione||x.indirizzo_destinazione||'Da indicare')+'</div>';
+    '<div><b>Destinazione:</b> '+esc(cgeDestinationLabel(x)||x.indirizzo_destinazione||'Da indicare')+'</div>';
    return '<div class="box" style="margin:7px 0"><b>'+esc(x.data_servizio)+' · '+esc(x.tipo_servizio_altro||x.tipo_servizio||'Servizio')+'</b> <span class="pill b">'+esc(x.ruolo_assegnato||'—')+'</span>'+
     '<div class="muted">Mezzo '+esc(x.mezzo||'—')+' · Stato '+esc(x.stato||'—')+'</div>'+
     volPatientNameHtml(patientMap.get(String(x.id)))+basic+
