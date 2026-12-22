@@ -1,4 +1,4 @@
-/* NEXUS: prova amministratori. Solo presentazione dei moduli già esistenti.
+/* NEXUS: nuova interfaccia amministrativa. Solo presentazione dei moduli già esistenti.
    Non sostituisce campi, listener, form, permessi, chiamate al database o RPC. */
 (() => {
   'use strict';
@@ -19,11 +19,11 @@
   // Presentation only; accounting/payment state never determines this indicator.
   function operationalTone(op, management, crewKnown, crewComplete){
     op=norm(op); management=norm(management);
-    if([op,management].includes('ANNULLATO'))return ['neutral','Annullato'];
-    if([op,management].some(x=>['COMPLETATO','TERMINATO','DA CONTABILIZZARE','CHIUSO'].includes(x)))return ['green','Completato'];
+    if([op,management].some(x=>['ANNULLATO','CANCELLATO'].includes(x)))return ['neutral','Annullato'];
+    if([op,management].some(x=>['COMPLETATO','TERMINATO','DA CONTABILIZZARE','CONTABILIZZATO','CHIUSO'].includes(x)))return ['green','Completato'];
     if([op,management].includes('IN CORSO'))return ['yellow','In corso'];
-    if(op==='PRESO IN CARICO')return ['yellow','Preso in carico'];
-    if(![op,management].some(x=>['DA ESEGUIRE','CONFERMATO','PROGRAMMATO','DA CONFERMARE','BOZZA','CREATO'].includes(x)))return ['neutral','Stato da verificare'];
+    if([op,management].includes('PRESO IN CARICO'))return ['yellow','Preso in carico'];
+    if(![op,management].some(x=>['DA ESEGUIRE','DA ASSEGNARE','EQUIPAGGIO INCOMPLETO','ASSEGNATO','CONFERMATO','PROGRAMMATO','DA CONFERMARE','BOZZA','CREATO'].includes(x)))return ['neutral','Stato da verificare'];
     if(crewKnown===true)return crewComplete?['blue','Assegnato']:['red','Equipaggio da completare'];
     return ['neutral','Programmato · equipaggio da verificare'];
   }
@@ -33,11 +33,26 @@
     return crew.length>=min && crew.some(x=>x.ruolo==='AUTISTA') &&
       (!service.capo_servizio_obbligatorio||crew.some(x=>x.ruolo==='CAPO_SERVIZIO'));
   }
+  // Monitor uses only the existing privacy-filtered snapshot. Today's records
+  // have exact crew requirements; weekly records have the DB's calculated status.
+  function monitorTone(service){
+    if(!service)return ['neutral','Stato da verificare'];
+    const state=norm(service.stato);
+    const known=Array.isArray(service.equipaggio)&&service.equipaggio_minimo!=null&&
+      Number(service.equipaggio_minimo)>0&&typeof service.capo_servizio_obbligatorio==='boolean';
+    if(known)return operationalTone('',state,true,crewComplete(service,service.equipaggio));
+    if(['CONFERMATO','ASSEGNATO'].includes(state))return ['blue','Assegnato'];
+    if(['DA ASSEGNARE','EQUIPAGGIO INCOMPLETO'].includes(state))return ['red','Equipaggio da completare'];
+    return operationalTone('',state,false,false);
+  }
+  window.NexusOperational = Object.freeze({monitorTone});
   const paint = (element, tone) => {
     if(element.dataset.nxTone!==tone[0])element.dataset.nxTone=tone[0];
     if(element.textContent!==tone[1])element.textContent=tone[1];
   };
-  let enabled = false;
+  // Production: the new workspace is the default for authorized administrators.
+  // The classic workspace remains available for the current browser session.
+  let enabled = true;
   const authorized = () => document.body.classList.contains('cge-role-amministrazione') &&
     !document.body.classList.contains('cge-role-centralino') &&
     !!byId('app') && !byId('app').classList.contains('hidden');
@@ -135,6 +150,18 @@
     .nx-beta-indicator[data-nx-tone="blue"]{--nx-signal:#2563eb;color:#174eae;background:#eaf2ff}
     .nx-beta-indicator[data-nx-tone="neutral"]{--nx-signal:#94a3b8;color:#526477;background:#f4f6f9}
     .nx-beta-toolbar>.nx-beta-indicator{margin-left:auto}
+    .monitor-status[data-nx-monitor-tone="red"],.monitor-week-status[data-nx-monitor-tone="red"]{background:#fff1f0;color:#a91e19;border-color:#d92d20}
+    .monitor-status[data-nx-monitor-tone="blue"],.monitor-week-status[data-nx-monitor-tone="blue"]{background:#eaf2ff;color:#174eae;border-color:#2563eb}
+    .monitor-status[data-nx-monitor-tone="yellow"],.monitor-week-status[data-nx-monitor-tone="yellow"]{background:#fff9de;color:#725400;border-color:#ca9800}
+    .monitor-status[data-nx-monitor-tone="green"],.monitor-week-status[data-nx-monitor-tone="green"]{background:#e8f7ed;color:#146039;border-color:#168647}
+    .monitor-status[data-nx-monitor-tone="neutral"],.monitor-week-status[data-nx-monitor-tone="neutral"]{background:#f4f6f9;color:#526477;border-color:#94a3b8}
+    .monitor-status[data-nx-monitor-tone],.monitor-week-status[data-nx-monitor-tone]{border-width:1px;border-style:solid;border-left-width:7px;line-height:1.2}
+    .monitor-week-status{display:inline-block;margin-top:5px;padding:4px 7px;border-radius:6px;font-size:12px;font-weight:800}
+    .monitor-service[data-nx-monitor-tone="red"]{border-left-color:#d92d20}
+    .monitor-service[data-nx-monitor-tone="blue"]{border-left-color:#2563eb}
+    .monitor-service[data-nx-monitor-tone="yellow"]{border-left-color:#ca9800}
+    .monitor-service[data-nx-monitor-tone="green"]{border-left-color:#168647}
+    .monitor-service[data-nx-monitor-tone="neutral"]{border-left-color:#94a3b8}
     .nx-beta-indicator[hidden],body:not(.nx-beta-status-on) .nx-beta-indicator{display:none!important}
     #calendar .cal-event .nx-beta-indicator{display:flex;width:max-content;max-width:100%;margin-bottom:4px;padding:3px 6px;font-size:11px}
     #calendar .cal-detail-item .nx-beta-indicator{margin:4px 0}
@@ -186,10 +213,10 @@
       }
     }
     const toolbar = make('div','nx-beta-toolbar'); toolbar.hidden = true;
-    const toggle=make('button','nx-beta-toggle','Nuova interfaccia – Beta'); toggle.type='button';
+    const toggle=make('button','nx-beta-toggle','Nuova interfaccia'); toggle.type='button';
     toggle.setAttribute('aria-pressed','false');
     const signal=make('span','nx-beta-indicator');signal.hidden=true;signal.setAttribute('aria-live','polite');
-    toolbar.append(toggle,make('span','nx-beta-caption','Prova amministratori · stessi dati e comandi di NEXUS'),signal);
+    toolbar.append(toggle,make('span','nx-beta-caption','Stessi dati e comandi di NEXUS'),signal);
     const typeField=byId(id==='new'?'t':'dtype');
     const originalLabel=typeField?.closest('.field')?.querySelector('label');
     const originalLabelText=originalLabel?.textContent;
@@ -256,7 +283,7 @@
       toolbar.hidden=!allowed;
       const on=allowed&&enabled;
       scope.classList.toggle('nx-beta-on',on);
-      toggle.textContent=on?'← Interfaccia classica':'Nuova interfaccia – Beta';
+      toggle.textContent=on?'← Interfaccia classica':'Nuova interfaccia';
       toggle.setAttribute('aria-pressed',String(on));
       nav.hidden=!on;
       signal.hidden=!on;
@@ -307,10 +334,14 @@
     },true);
     scopes.push({sync}); sync();
   }
+  function syncStatusClass(){
+    const on=enabled&&authorized();
+    if(document.body.classList.contains('nx-beta-status-on')!==on)document.body.classList.toggle('nx-beta-status-on',on);
+  }
   function setEnabled(on){
     if(on&&!authorized())return;
     enabled=on;
-    document.body.classList.toggle('nx-beta-status-on',enabled&&authorized());
+    syncStatusClass();
     scopes.forEach(s=>s.sync());
   }
   function attachCalendar(){
@@ -318,7 +349,7 @@
     if(!scope||!grid||!details)return;
     const hero=scope.querySelector(':scope > .hero');if(!hero)return;
     const toolbar=make('div','nx-beta-toolbar');toolbar.hidden=true;
-    const toggle=make('button','nx-beta-toggle','Semaforo operativo – Beta');toggle.type='button';
+    const toggle=make('button','nx-beta-toggle','Semaforo operativo');toggle.type='button';
     const caption=make('span','nx-beta-caption','Lo stato operativo è distinto dal pagamento');
     toolbar.append(toggle,caption);hero.after(toolbar);
     toggle.addEventListener('click',()=>setEnabled(!enabled));
@@ -349,7 +380,7 @@
     }
     function sync(){
       toolbar.hidden=!authorized();
-      toggle.textContent=enabled&&authorized()?'← Calendario classico':'Semaforo operativo – Beta';
+      toggle.textContent=enabled&&authorized()?'← Calendario classico':'Semaforo operativo';
       toggle.setAttribute('aria-pressed',String(enabled&&authorized()));
       render();
     }
@@ -365,9 +396,10 @@
     // The existing application is responsible for role changes and login.
     // Never unhide admin-only sections or change access permissions.
     const observer=new MutationObserver(()=>{
-      if(!authorized()&&enabled){enabled=false;document.body.classList.remove('nx-beta-status-on')}
+      syncStatusClass();
       scopes.forEach(s=>s.sync());
     });
+    syncStatusClass();
     observer.observe(document.body,{attributes:true,attributeFilter:['class']});
     if(byId('app'))observer.observe(byId('app'),{attributes:true,attributeFilter:['class']});
   }
