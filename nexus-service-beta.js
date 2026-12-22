@@ -53,6 +53,42 @@
     const el = document.createElement(tag); if (cls) el.className = cls;
     if (text) el.textContent = text; return el;
   };
+  // Group only the eligible candidates already supplied by qualifiedPeople().
+  // Keep the original select, option values, role filtering and save handler.
+  const crewOptionOrder = new WeakMap();
+  function syncCrewGroups(on){
+    const select=byId('dCrewPerson');
+    if(!select)return;
+    const groups=Array.from(select.children).filter(el=>el.matches('optgroup[data-nx-crew-group]'));
+    const options=Array.from(select.options);
+    const chosen=select.value;
+    if(!on){
+      if(!groups.length)return;
+      options.sort((a,b)=>(crewOptionOrder.get(a)??0)-(crewOptionOrder.get(b)??0));
+      select.replaceChildren(...options);select.value=chosen;return;
+    }
+    if(groups.length||!options.some(o=>o.value))return;
+    const records=typeof people!=='undefined'&&Array.isArray(people)?people:[];
+    if(!records.length)return;
+    const personByBadge=new Map(records.map(p=>[String(p.badge),p]));
+    const buckets=new Map([['Dipendenti',[]],['Volontari',[]],['Altri operatori',[]]]);
+    const placeholders=[];
+    options.forEach((option,i)=>{
+      crewOptionOrder.set(option,i);
+      if(!option.value){placeholders.push(option);return;}
+      const p=personByBadge.get(option.value);
+      const label=p?.dipendente===true||p?.dipendente==='true'?'Dipendenti':
+        p?.dipendente===false||p?.dipendente==='false'?'Volontari':'Altri operatori';
+      buckets.get(label).push(option);
+    });
+    const children=[...placeholders];
+    for(const [label,items] of buckets){
+      if(!items.length)continue;
+      const group=document.createElement('optgroup');group.label=label;
+      group.dataset.nxCrewGroup='true';group.append(...items);children.push(group);
+    }
+    select.replaceChildren(...children);select.value=chosen;
+  }
   const specs = {
     new: [
       ['d','generale servizio',true],
@@ -234,6 +270,7 @@
         typeProxy.disabled=typeField.disabled;
         if(canMirror&&typeProxy.value!==typeField.value)typeProxy.value=typeField.value;
       }
+      if(id==='serviceDetail')syncCrewGroups(on);
       refreshSignal();
       select(active);
     }
@@ -255,6 +292,8 @@
         if(node)detailObserver.observe(node,{childList:true,subtree:true,attributes:name==='dCrewList',attributeFilter:name==='dCrewList'?['data-nx-crew-known','data-nx-crew-complete']:undefined});
       }
       if(typeField)detailObserver.observe(typeField,{attributes:true,attributeFilter:['disabled']});
+      const selector=byId('dCrewPerson');
+      if(selector)detailObserver.observe(selector,{childList:true});
     }
     toggle.addEventListener('click',()=>setEnabled(!enabled));
     // Preserve native required/number/email checks and reveal the first field
