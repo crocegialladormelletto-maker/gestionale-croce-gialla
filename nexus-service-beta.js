@@ -13,6 +13,30 @@
   ];
   const byId = id => document.getElementById(id);
   const scopes = [];
+  const serviceTypes = Object.freeze(['Dimissione','Trasferimento','Visita','Day Hospital','Ricovero','Assistenza manifestazione','Servizio interno','Servizio Penitenziaria','Altro']);
+  const norm = x => String(x || '').trim().toUpperCase();
+  const isEventType = x => norm(x).includes('ASSISTENZA') && (norm(x).includes('MANIFESTAZION') || norm(x)==='ASSISTENZA');
+  // Presentation only; accounting/payment state never determines this indicator.
+  function operationalTone(op, management, crewKnown, crewComplete){
+    op=norm(op); management=norm(management);
+    if([op,management].includes('ANNULLATO'))return ['neutral','Annullato'];
+    if([op,management].some(x=>['COMPLETATO','TERMINATO','DA CONTABILIZZARE','CHIUSO'].includes(x)))return ['green','Completato'];
+    if([op,management].includes('IN CORSO'))return ['yellow','In corso'];
+    if(op==='PRESO IN CARICO')return ['yellow','Preso in carico'];
+    if(![op,management].some(x=>['DA ESEGUIRE','CONFERMATO','PROGRAMMATO','DA CONFERMARE','BOZZA','CREATO'].includes(x)))return ['neutral','Stato da verificare'];
+    if(crewKnown===true)return crewComplete?['blue','Assegnato']:['red','Equipaggio da completare'];
+    return ['neutral','Programmato · equipaggio da verificare'];
+  }
+  function crewComplete(service,crew){
+    if(!service||!Array.isArray(crew))return false;
+    const min=Number(service.equipaggio_minimo)>0?Number(service.equipaggio_minimo):(String(service.mezzo)==='06'?1:2);
+    return crew.length>=min && crew.some(x=>x.ruolo==='AUTISTA') &&
+      (!service.capo_servizio_obbligatorio||crew.some(x=>x.ruolo==='CAPO_SERVIZIO'));
+  }
+  const paint = (element, tone) => {
+    if(element.dataset.nxTone!==tone[0])element.dataset.nxTone=tone[0];
+    if(element.textContent!==tone[1])element.textContent=tone[1];
+  };
   let enabled = false;
   const authorized = () => document.body.classList.contains('cge-role-amministrazione') &&
     !document.body.classList.contains('cge-role-centralino') &&
@@ -67,6 +91,18 @@
     .nx-beta-toolbar[hidden],.nx-beta-tabs[hidden],.nx-beta-hint[hidden]{display:none!important}
     .nx-beta-toggle{border:1px solid #b89a0d;border-radius:8px;padding:9px 13px;background:#ffcf24;color:#12375d;font-weight:800;cursor:pointer}
     .nx-beta-toolbar .nx-beta-caption{font-size:12px;color:#45617c;font-weight:600}
+    .nx-beta-indicator{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d8e6;border-radius:20px;padding:5px 9px;background:#fff;color:#274966;font-size:12px;font-weight:750;line-height:1.25;white-space:normal}
+    .nx-beta-indicator:before{content:"";display:inline-block;width:11px;height:11px;min-width:11px;border-radius:50%;background:var(--nx-signal,#94a3b8);box-shadow:0 0 0 2px #ffffff,0 0 0 3px #dce5ee}
+    .nx-beta-indicator[data-nx-tone="red"]{--nx-signal:#d92d20;color:#a91e19;background:#fff1f0}
+    .nx-beta-indicator[data-nx-tone="yellow"]{--nx-signal:#e9b400;color:#725400;background:#fff9de}
+    .nx-beta-indicator[data-nx-tone="green"]{--nx-signal:#168647;color:#146039;background:#e8f7ed}
+    .nx-beta-indicator[data-nx-tone="blue"]{--nx-signal:#2563eb;color:#174eae;background:#eaf2ff}
+    .nx-beta-indicator[data-nx-tone="neutral"]{--nx-signal:#94a3b8;color:#526477;background:#f4f6f9}
+    .nx-beta-toolbar>.nx-beta-indicator{margin-left:auto}
+    .nx-beta-indicator[hidden],body:not(.nx-beta-status-on) .nx-beta-indicator{display:none!important}
+    #calendar .cal-event .nx-beta-indicator{display:flex;width:max-content;max-width:100%;margin-bottom:4px;padding:3px 6px;font-size:11px}
+    #calendar .cal-detail-item .nx-beta-indicator{margin:4px 0}
+    .nx-beta-mode-control[hidden],.nx-beta-classic-control[hidden]{display:none!important}
     .nx-beta-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;background:#eaf1f8;padding:0 12px 10px}
     .nx-beta-tab{position:relative;background:#fff;border:1px solid #c7d7e7;border-radius:7px;min-height:44px;padding:9px 6px;font-weight:700;color:#254761;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .nx-beta-tab::before{content:"";height:3px;position:absolute;left:8px;right:8px;top:0;border-radius:0 0 3px 3px;background:var(--nx-accent)}
@@ -116,7 +152,26 @@
     const toolbar = make('div','nx-beta-toolbar'); toolbar.hidden = true;
     const toggle=make('button','nx-beta-toggle','Nuova interfaccia – Beta'); toggle.type='button';
     toggle.setAttribute('aria-pressed','false');
-    toolbar.append(toggle,make('span','nx-beta-caption','Prova amministratori · stessi dati e comandi di NEXUS'));
+    const signal=make('span','nx-beta-indicator');signal.hidden=true;signal.setAttribute('aria-live','polite');
+    toolbar.append(toggle,make('span','nx-beta-caption','Prova amministratori · stessi dati e comandi di NEXUS'),signal);
+    const typeField=byId(id==='new'?'t':'dtype');
+    const originalLabel=typeField?.closest('.field')?.querySelector('label');
+    const originalLabelText=originalLabel?.textContent;
+    // New service already offers the exact nine canonical choices. For existing
+    // ordinary services mirror the original input with a select, never renaming
+    // or replacing the input read by the established save handler.
+    let typeProxy=null;
+    if(id==='serviceDetail'&&typeField){
+      typeProxy=make('select','nx-beta-mode-control');typeProxy.hidden=true;
+      typeProxy.setAttribute('aria-label','Motivo del servizio');
+      for(const type of serviceTypes){const o=make('option','',type);o.value=type;typeProxy.append(o)}
+      typeField.classList.add('nx-beta-classic-control');typeField.after(typeProxy);
+      typeProxy.addEventListener('change',()=>{
+        if(!authorized()||!enabled||typeField.disabled||!serviceTypes.includes(typeProxy.value))return;
+        typeField.value=typeProxy.value;
+        typeField.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    }
     const nav=make('div','nx-beta-tabs'); nav.hidden=true; nav.setAttribute('role','tablist'); nav.setAttribute('aria-label','Sezioni del servizio');
     const hints=make('div','nx-beta-hint'); hints.hidden=true; hints.setAttribute('role','status');
     const buttons=tabs.map(([key,label,accent],i) => {
@@ -152,23 +207,56 @@
         const selected=b.dataset.nxTab===key; b.setAttribute('aria-selected',String(selected)); b.tabIndex=selected?0:-1;
       });
       for(const {el,group} of entries)el.dataset.nxBetaFiltered=String(!group.includes(key));
-      const hint=hintsByTab[key]||'';
-      hints.textContent=hint; hints.hidden=!scope.classList.contains('nx-beta-on')||!hint;
+      const event = isEventType(typeField?.value);
+      const patientTab=buttons.find(b=>b.dataset.nxTab==='paziente');
+      const patientLabel=event?'Referente':'Paziente';
+      if(patientTab.textContent!==patientLabel)patientTab.textContent=patientLabel;
+      const hint=key==='paziente'&&event?'Indica il referente della manifestazione. I dati non vengono memorizzati nell’anagrafica pazienti.':key==='varie'&&event&&id==='new'?'Puoi programmare la stessa assistenza su più date e allegare la documentazione.':hintsByTab[key]||'';
+      if(hints.textContent!==hint)hints.textContent=hint; hints.hidden=!scope.classList.contains('nx-beta-on')||!hint;
     }
     function sync(){
-      const allowed=authorized();
+      const legacy118=id==='serviceDetail'&&/^(118|EMERGENZA(?:\s*118)?)$/i.test(String(typeField?.value||'').trim());
+      const allowed=authorized()&&!legacy118;
       toolbar.hidden=!allowed;
       const on=allowed&&enabled;
       scope.classList.toggle('nx-beta-on',on);
       toggle.textContent=on?'← Interfaccia classica':'Nuova interfaccia – Beta';
       toggle.setAttribute('aria-pressed',String(on));
       nav.hidden=!on;
+      signal.hidden=!on;
+      if(originalLabel&&originalLabelText){
+        const label=on?'Motivo del servizio'+(id==='new'?' *':''):originalLabelText;
+        if(originalLabel.textContent!==label)originalLabel.textContent=label;
+      }
+      if(typeProxy){
+        const canMirror=on&&serviceTypes.includes(typeField.value);
+        typeProxy.hidden=!canMirror;typeField.hidden=canMirror;
+        typeProxy.disabled=typeField.disabled;
+        if(canMirror&&typeProxy.value!==typeField.value)typeProxy.value=typeField.value;
+      }
+      refreshSignal();
       select(active);
     }
-    toggle.addEventListener('click',()=>{
-      if(!authorized())return;
-      enabled=!enabled; scopes.forEach(s=>s.sync());
-    });
+    function refreshSignal(){
+      if(id==='new'){paint(signal,['neutral','Nuovo · da salvare']);return}
+      const crew=byId('dCrewList');
+      paint(signal,operationalTone(byId('dStatOp')?.textContent,byId('dStatGest')?.textContent,
+        crew?.dataset.nxCrewKnown==='true',crew?.dataset.nxCrewComplete==='true'));
+    }
+    const refreshType=()=>{sync()};
+    typeField?.addEventListener('input',refreshType);
+    typeField?.addEventListener('change',refreshType);
+    const detailObserver=new MutationObserver(refreshType);
+    const referent=byId(id==='new'?'newEventContactSection':'detailEventContactSection');
+    if(referent)detailObserver.observe(referent,{attributes:true,attributeFilter:['class']});
+    if(id==='serviceDetail'){
+      for(const name of ['dStatOp','dStatGest','dsubtitle','dCrewList']){
+        const node=byId(name);
+        if(node)detailObserver.observe(node,{childList:true,subtree:true,attributes:name==='dCrewList',attributeFilter:name==='dCrewList'?['data-nx-crew-known','data-nx-crew-complete']:undefined});
+      }
+      if(typeField)detailObserver.observe(typeField,{attributes:true,attributeFilter:['disabled']});
+    }
+    toggle.addEventListener('click',()=>setEnabled(!enabled));
     // Preserve native required/number/email checks and reveal the first field
     // rejected by the browser even when it lives in an inactive tab.
     form.addEventListener('invalid',e=>{
@@ -180,13 +268,65 @@
     },true);
     scopes.push({sync}); sync();
   }
+  function setEnabled(on){
+    if(on&&!authorized())return;
+    enabled=on;
+    document.body.classList.toggle('nx-beta-status-on',enabled&&authorized());
+    scopes.forEach(s=>s.sync());
+  }
+  function attachCalendar(){
+    const scope=byId('calendar'),grid=byId('calGrid'),details=byId('calDayDetails');
+    if(!scope||!grid||!details)return;
+    const hero=scope.querySelector(':scope > .hero');if(!hero)return;
+    const toolbar=make('div','nx-beta-toolbar');toolbar.hidden=true;
+    const toggle=make('button','nx-beta-toggle','Semaforo operativo – Beta');toggle.type='button';
+    const caption=make('span','nx-beta-caption','Lo stato operativo è distinto dal pagamento');
+    toolbar.append(toggle,caption);hero.after(toolbar);
+    toggle.addEventListener('click',()=>setEnabled(!enabled));
+    function indicator(node,tone,prepend){
+      let label=node.querySelector(':scope > .nx-beta-indicator');
+      if(!label){label=make('span','nx-beta-indicator');if(prepend)node.prepend(label);else node.append(label)}
+      paint(label,tone);
+    }
+    function render(){
+      if(!authorized()||!enabled)return;
+      // Use the very records already loaded by the current calendar; no new
+      // request, no matching on patient names, titles or position.
+      const rows=typeof opCalEvents!=='undefined'&&Array.isArray(opCalEvents)?opCalEvents:[];
+      const byService=new Map(rows.filter(e=>e.kind==='service'&&e.raw?.id).map(e=>[String(e.raw.id),e.raw]));
+      function toneFor(service){
+        const known=service.nxCrewKnown===true;
+        return operationalTone(service.stato,service.stato_gestionale,known,known&&crewComplete(service,service.assignments));
+      }
+      for(const button of grid.querySelectorAll('button[data-nx-service-id]')){
+        const record=byService.get(button.dataset.nxServiceId);if(record)indicator(button,toneFor(record),true);
+      }
+      for(const card of details.querySelectorAll('.cal-detail-item.service')){
+        const open=card.querySelectorAll('[data-cal-open-service]');
+        if(open.length!==1)continue; // Shared transports keep their native presentation.
+        const record=byService.get(open[0].dataset.calOpenService);
+        if(record)indicator(card,toneFor(record),true);
+      }
+    }
+    function sync(){
+      toolbar.hidden=!authorized();
+      toggle.textContent=enabled&&authorized()?'← Calendario classico':'Semaforo operativo – Beta';
+      toggle.setAttribute('aria-pressed',String(enabled&&authorized()));
+      render();
+    }
+    const observer=new MutationObserver(render);
+    observer.observe(grid,{childList:true,subtree:true});
+    observer.observe(details,{childList:true,subtree:true});
+    scopes.push({sync});sync();
+  }
   function boot(){
     attach('new');
     attach('serviceDetail');
+    attachCalendar();
     // The existing application is responsible for role changes and login.
     // Never unhide admin-only sections or change access permissions.
     const observer=new MutationObserver(()=>{
-      if(!authorized())enabled=false;
+      if(!authorized()&&enabled){enabled=false;document.body.classList.remove('nx-beta-status-on')}
       scopes.forEach(s=>s.sync());
     });
     observer.observe(document.body,{attributes:true,attributeFilter:['class']});
