@@ -26,14 +26,25 @@ main{padding:0 14px 28px}.card{background:white;border-radius:14px;box-shadow:0 
 @media(max-width:900px){.meta{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.choices{order:2}.note{order:3}}
 @media(max-width:560px){.meta{grid-template-columns:1fr}.tabs button{flex:1}.row{padding:10px 0}}
 @media print{header,.tabs,.top-actions,.archive-only{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.row{grid-template-columns:1fr 1fr}.note{display:none}}
+
+/* NEXUS · controllo rapido e consultazione, senza modifiche al database */
+#checkOverview{position:sticky;top:0;z-index:5;padding:12px 14px;border:1px solid #d5e0ed;border-radius:12px;background:#fff;box-shadow:0 3px 12px #0b2d571b;margin:14px 0}
+.overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.overview-stat{background:#edf4fc;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--navy)}.overview-stat strong{display:block;font-size:20px}.overview-stat.alert-stat{background:#fff0e2;color:#8b3514}
+.progress-line{height:8px;background:#e4ebf3;border-radius:12px;overflow:hidden;margin:8px 0}.progress-line span{display:block;height:100%;background:#168654;width:0;transition:width .15s}
+.filter-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.filter-actions button,.section-toggle,.crew-use{border:1px solid #b9c9dd;border-radius:8px;background:white;color:var(--navy);padding:9px 12px;font-weight:700;cursor:pointer}.filter-actions button[aria-pressed=true]{background:var(--navy);color:white}.section-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#123d6c;color:white;border:0;border-radius:0;font-size:15px;min-height:44px}.section-toggle small{font-size:12px;font-weight:600;white-space:nowrap}.section-toggle .section-indicator{background:#ffffff24;padding:5px 8px;border-radius:7px}.section-toggle.complete .section-indicator{background:#16643c}.section-toggle.anomaly .section-indicator{background:#9e3327}.row[data-anomaly=true]{background:#fff6ee;border-left:3px solid #d85e2b;padding-left:9px}.choices .choice{min-height:42px;min-width:57px}.row[hidden],.card[hidden],.items[hidden],#crewPanel[hidden],#recordDetail[hidden]{display:none!important}.crew-panel{padding:12px 14px;border-top:1px solid #dde5ed}.crew-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.crew-grid button{min-height:40px}.crew-grid .crew-use{background:#f0f5fb;text-align:left}.crew-grid .crew-use:hover{background:#ffe895}.crew-grid small{display:block;font-weight:500;margin-top:3px}
+#anomalySummary{margin:8px 0;padding:10px 12px;background:#fff3dc;border-radius:8px}#anomalySummary ul{padding-left:22px;margin:6px 0}.record-info{padding:14px;line-height:1.55}.record-info p{margin:6px 0}.record-info table{width:100%;border-collapse:collapse}.record-info td,.record-info th{padding:6px;text-align:left;border-bottom:1px solid #ddd}.meta>div{min-width:0}.meta>div[style*="span"]{grid-column:span 2!important}
+@media(max-width:560px){.meta>div[style*="span"]{grid-column:span 1!important}#checkOverview{position:static}.overview-stat{padding:7px;font-size:11px}.overview-stat strong{font-size:18px}}
+@media print{#checkOverview,.crew-panel,#legacyRecovery,#filterActions,#draftStatus{display:none!important}.items[hidden],.row[hidden],#checklist .card[hidden]{display:block!important}.section-toggle{color:#172033;background:#e4edf7}.section-toggle .section-indicator{color:#172033}.row[hidden]{display:grid!important}#recordDetail[hidden]{display:none!important}.note{display:block!important}#archiveView .archive-only{display:none!important}#recordDetail{overflow:visible!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand"><img class="mark" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div><h1>Checklist Ambulanza</h1><div class="sub">Croce Gialla Emergenza ODV · Dormelletto · Checklist completa</div></div></div></div></header>
+<header><div class="wrap"><div class="brand"><img class="mark" src="https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=70" alt="Logo Croce Gialla Emergenza ODV"><div><h1>Checklist Ambulanza</h1><div class="sub">NEXUS · Croce Gialla Emergenza ODV · Controllo mezzi</div></div></div></div></header>
 <main class="wrap">
 <div class="tabs" style="align-items:center">
 <button type="button" id="tabNuova" class="active" onclick="startNewChecklist()">Nuova checklist</button>
 <button type="button" id="tabArchivio" onclick="showView('archive')">Archivio checklist</button>
+<button type="button" id="resumeDraft" class="hidden" onclick="showView('new')">Riprendi bozza</button>
 <a href="../" id="returnMainChecklist" style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;background:#0b2d57;color:white;text-decoration:none;border:2px solid #ffd21c;border-radius:10px;padding:11px 16px;font-weight:800;min-height:42px">← Torna al gestionale principale</a>
 </div>
 
@@ -51,12 +62,24 @@ main{padding:0 14px 28px}.card{background:white;border-radius:14px;box-shadow:0 
 </div>
 </div>
 
+<div id="crewPanel" class="card crew-panel" hidden>
+<strong>Equipaggio del turno 118</strong>
+<div id="crewStatus" role="status" aria-live="polite" style="font-size:13px;margin-top:7px"></div>
+<div id="crewChoices" class="crew-grid"></div>
+<button type="button" class="light crew-use" id="crewRefresh">Aggiorna equipaggio</button>
+<p style="font-size:12px;margin:8px 0 0">Il calendario suggerisce i nominativi del turno; seleziona chi sta realmente compilando. La firma rimane manuale.</p>
+</div>
+<div id="checkOverview" aria-label="Riepilogo controlli">
+<strong>Avanzamento checklist</strong><div class="overview-grid"><div class="overview-stat"><strong id="checkedCount">0</strong>Compilati</div><div class="overview-stat"><strong id="remainingCount">0</strong>Da controllare</div><div class="overview-stat alert-stat"><strong id="anomalyCount">0</strong>Anomalie</div></div>
+<div class="progress-line" role="progressbar" aria-label="Controlli compilati" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressBar"></span></div>
+<div class="filter-actions" id="filterActions"><button type="button" data-filter="all" aria-pressed="true">Tutti</button><button type="button" data-filter="pending" aria-pressed="false">Da controllare</button><button type="button" data-filter="anomaly" aria-pressed="false">Anomalie</button><button type="button" id="toggleSections">Comprimi sezioni</button><a href="#finalOutcome" style="font-weight:700;color:#0b2d57">Vai all’esito ↓</a></div>
+</div>
 <div id="checklist"></div>
 
 <div class="card">
-<div class="section-title">Esito finale e anomalie</div>
+<div class="section-title" id="finalOutcome">Esito finale e anomalie</div>
 <div class="summary">
-<label><strong>Note / anomalie rilevate</strong><textarea id="noteFinali"></textarea></label>
+<div id="anomalySummary" role="status" aria-live="polite"></div><label><strong>Note / anomalie rilevate</strong><textarea id="noteFinali"></textarea></label>
 <div class="meta" style="padding:14px 0 0">
 <div><label>Controllo scadenze<select id="scadenze"><option value="">Seleziona</option><option>OK</option><option>DA VERIFICARE</option><option>SCADUTO</option></select></label></div>
 <div><label>Esito mezzo<select id="esito"><option value="">Seleziona</option><option>OPERATIVO</option><option>OPERATIVO CON RISERVA</option><option>NON OPERATIVO</option></select></label></div>
@@ -83,20 +106,22 @@ main{padding:0 14px 28px}.card{background:white;border-radius:14px;box-shadow:0 
 <div class="card archive-only">
 <div class="section-title">Archivio checklist Ambulanza</div>
 <div class="meta">
-<div><label>Filtra data<input id="filterDate" type="date" oninput="renderArchive()"></label></div>
-<div><label>Filtra compilatore<input id="filterName" oninput="renderArchive()" placeholder="Cerca nome"></label></div>
-<div><label>Esito<select id="filterEsito" onchange="renderArchive()"><option value="">Tutti</option><option>OPERATIVO</option><option>OPERATIVO CON RISERVA</option><option>NON OPERATIVO</option></select></label></div>
+<div><label>Filtra data<input id="filterDate" type="date" oninput="displayArchive()"></label></div>
+<div><label>Filtra compilatore<input id="filterName" oninput="displayArchive()" placeholder="Cerca nome"></label></div>
+<div><label>Esito<select id="filterEsito" onchange="displayArchive()"><option value="">Tutti</option><option>OPERATIVO</option><option>OPERATIVO CON RISERVA</option><option>NON OPERATIVO</option></select></label></div>
+<div id="filterVehicleBox" class="hidden"><label>Mezzo<select id="filterVehicle" onchange="displayArchive()"><option value="">Tutti</option><option>07</option><option>08</option><option>09</option></select></label></div>
 <div style="display:flex;align-items:end;gap:8px"><button class="yellow" onclick="exportData()">Esporta archivio PDF</button></div>
 </div>
 <div style="overflow:auto;padding:0 12px 16px"><table class="archive-table"><thead><tr><th>Mezzo</th><th>Data/Ora</th><th>Compilatore</th><th>KM</th><th>Carburante</th><th>Esito</th><th>KO</th><th>Azioni</th></tr></thead><tbody id="archiveBody"></tbody></table></div>
 </div>
+<div class="card" id="recordDetail" hidden></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script>
 const SUPABASE_URL="https://ihottewckpwpwqzpxusl.supabase.co", SUPABASE_KEY="sb_publishable_K7aTp6hLR_Pcpn7UGvArLg_DEgBjlH4";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-let archiveCache=[],activeMezzo='',draftStorageKey='',draftReady=false,viewingArchivedRecord=false;
+let archiveCache=[],activeMezzo='',draftStorageKey='',draftReady=false,viewingArchivedRecord=false,crewAccess=null,crewRequest=0,activeFilter='all',saving=false;
 const draftFieldIds=['mezzoPc','data','ora','compilatore','km','carburante','passaggio','noteFinali','scadenze','esito','firma'];
 function draftSnapshot(){
  const fields={};
@@ -162,6 +187,7 @@ function updateChecklistChoiceStyles(){
  });
  document.querySelectorAll('[data-note]').forEach(inp=>inp.value=(responses[inp.dataset.note]||{}).note||'');
  document.querySelectorAll('[data-special]').forEach(inp=>inp.value=(responses[inp.dataset.special]||{}).value||'');
+ updateOverview();
 }
 const sections = [
 {title:'Vano guida · Documenti mezzo',items:['Carta circolazione','Assicurazione','Revisione in regola','Fogli marcia','Schede 118']},
@@ -209,7 +235,9 @@ function renderChecklist(){
  const root=document.getElementById('checklist'); root.innerHTML='';
  sections.forEach(s=>{
   const card=document.createElement('div'); card.className='card';
-  card.innerHTML='<div class="section-title">'+esc(s.title)+'</div><div class="items"></div>';
+  card.innerHTML='<button type="button" class="section-toggle" aria-expanded="true"><span>'+esc(s.title)+'</span><small class="section-indicator"></small></button><div class="items"></div>';
+  const toggle=card.querySelector('.section-toggle');
+  toggle.onclick=()=>{const box=card.querySelector('.items');box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden))};
   const box=card.querySelector('.items');
   (s.items||[]).forEach(item=>{
    const k=key(s.title,item);
@@ -229,15 +257,79 @@ function renderChecklist(){
    box.appendChild(row);
   }
   root.appendChild(card);
+  card.querySelectorAll('.row').forEach(row=>{row.dataset.checkKey=row.querySelector('[data-note]').dataset.note;});
  });
+ updateOverview();
 }
 function selectChoice(btn){
  const k=btn.dataset.key,v=btn.dataset.val; responses[k]=responses[k]||{};responses[k].value=v;
  btn.parentElement.querySelectorAll('.choice').forEach(b=>b.classList.remove('sel','ok','ko','na','warn'));
- btn.classList.add('sel',v==='OK'||['4/4','3/4','2/4','1/4','1/2'].includes(v)?'ok':v==='KO'||v==='SCADUTO'||v==='VUOTA'?'ko':v==='N.A.'?'na':'warn');
+ btn.classList.add('sel',v==='OK'||['4/4','3/4','2/4','1/4','1/2'].includes(v)?'ok':v==='KO'||v==='SCADUTO'||v==='VUOTA'?'ko':v==='N.A.'?'na':'warn');updateOverview();
 }
-function setNote(inp){responses[inp.dataset.note]=responses[inp.dataset.note]||{};responses[inp.dataset.note].note=inp.value}
-function setSpecial(inp){responses[inp.dataset.special]=responses[inp.dataset.special]||{};responses[inp.dataset.special].value=inp.value}
+function setNote(inp){responses[inp.dataset.note]=responses[inp.dataset.note]||{};responses[inp.dataset.note].note=inp.value;updateOverview()}
+function setSpecial(inp){responses[inp.dataset.special]=responses[inp.dataset.special]||{};responses[inp.dataset.special].value=inp.value;updateOverview()}
+const byId=id=>document.getElementById(id);
+const anomalyValues=new Set(['KO','SCADUTO','VUOTA','IN SCADENZA']);
+const hasValue=v=>v!=null&&String(v).trim()!=='';
+function updateOverview(){
+ const rows=[...document.querySelectorAll('[data-check-key]')];
+ if(!byId('checkedCount'))return;
+ const done=rows.filter(r=>hasValue(responses[r.dataset.checkKey]?.value));
+ const anomalies=rows.filter(r=>anomalyValues.has(responses[r.dataset.checkKey]?.value));
+ const pending=rows.length-done.length;
+ byId('checkedCount').textContent=done.length;byId('remainingCount').textContent=pending;byId('anomalyCount').textContent=anomalies.length;
+ const pct=rows.length?Math.round(done.length*100/rows.length):0;
+ byId('progressBar').style.width=pct+'%';byId('progressBar').parentElement.setAttribute('aria-valuenow',String(pct));
+ rows.forEach(row=>{const value=responses[row.dataset.checkKey]?.value;row.dataset.anomaly=String(anomalyValues.has(value));row.hidden=activeFilter==='pending'?hasValue(value):activeFilter==='anomaly'?!anomalyValues.has(value):false});
+ document.querySelectorAll('#checklist .card').forEach(card=>{const list=[...card.querySelectorAll('[data-check-key]')],n=list.filter(r=>hasValue(responses[r.dataset.checkKey]?.value)).length,ko=list.filter(r=>anomalyValues.has(responses[r.dataset.checkKey]?.value)).length;const btn=card.querySelector('.section-toggle');btn.querySelector('small').textContent=n+'/'+list.length+(ko?' · ⚠ '+ko:'');btn.classList.toggle('complete',n===list.length&&!ko);btn.classList.toggle('anomaly',ko>0);card.hidden=activeFilter!=='all'&&list.every(row=>row.hidden)});
+ const summary=byId('anomalySummary');
+ summary.innerHTML=anomalies.length?'<strong>'+anomalies.length+' anomalie rilevate</strong><ul>'+anomalies.map(row=>{const k=row.dataset.checkKey,v=responses[k];return '<li>'+esc(k.replace('||',' · '))+' — <b>'+esc(v.value)+'</b>'+(v.note?' · '+esc(v.note):'')+'</li>'}).join('')+'</ul>':'<strong>'+ (pending?'Nessuna anomalia registrata finora. Restano '+pending+' controlli.':'Nessuna anomalia registrata nelle voci compilate.')+'</strong>';
+}
+function setFilter(filter){
+ activeFilter=filter;
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+ if(filter!=='all')document.querySelectorAll('#checklist .items').forEach(el=>{el.hidden=false;el.previousElementSibling.setAttribute('aria-expanded','true')});
+ updateOverview();
+}
+byId('filterActions').addEventListener('click',e=>{const filter=e.target.closest('[data-filter]');if(filter)setFilter(filter.dataset.filter)});
+byId('toggleSections').onclick=()=>{const boxes=[...document.querySelectorAll('#checklist .card:not([hidden]) .items')];const close=boxes.some(el=>!el.hidden);boxes.forEach(el=>{el.hidden=close;el.previousElementSibling.setAttribute('aria-expanded',String(!close))});byId('toggleSections').textContent=close?'Espandi sezioni':'Comprimi sezioni'};
+const crewRoles={AUTISTA:'Autista',CAPO_SERVIZIO:'Capo servizio',SOCCORRITORE:'Soccorritore',SECONDO_SOCCORRITORE:'Secondo soccorritore'};
+const minute=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);return m&&+m[1]<=24&&+m[2]<60?+m[1]*60+ +m[2]:null};
+function crewFor(rows,times,day,time,vehicle){
+ const now=Date.parse(day+'T00:00:00Z')+minute(time)*60000;
+ const byTime=new Map(times.map(t=>[String(t.id),t]));
+ const bands={MATTINO:['07:00','14:00'],POMERIGGIO:['14:00','19:00'],SERA:['19:00','24:00'],NOTTE:['00:00','07:00']};
+ return rows.filter(r=>{
+  if(String(r.mezzo||'').padStart(2,'0')!==vehicle||!crewRoles[r.ruolo]||!r.nome_completo||!bands[r.fascia])return false;
+  const t=byTime.get(String(r.id)),a=minute(t?.ora_inizio||bands[r.fascia][0]),b=minute(t?.ora_fine||bands[r.fascia][1]),base=Date.parse(r.giorno+'T00:00:00Z');
+  if(a===null||b===null||a===b||!Number.isFinite(base))return false;
+  const startDay=base+(r.fascia==='NOTTE'&&a<720?86400000:0);
+  return now>=startDay+a*60000&&now<startDay+(b<a?b+1440:b)*60000;
+ });
+}
+async function refreshCrew(){
+ const req=++crewRequest,panel=byId('crewPanel'),status=byId('crewStatus'),box=byId('crewChoices');
+ box.replaceChildren();
+ const vehicle=crewAccess?.ruolo==='TABLET'?activeMezzo:byId('mezzoPc').value,day=byId('data').value,time=byId('ora').value;
+ panel.hidden=!['07','09'].includes(vehicle);
+ if(panel.hidden||!day||!time)return;
+ status.textContent='Ricerca equipaggio nel calendario 118…';
+ try{
+  const prev=new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10),args={p_dal:prev,p_al:day};
+  const [roster,personal]=await Promise.all([sb.rpc('cge_emergenza_turni_v2',args),sb.rpc('cge_emergenza_orari_personali',args)]);
+  if(req!==crewRequest)return;
+  if(roster.error||personal.error||!Array.isArray(roster.data)||!Array.isArray(personal.data))throw Error('Dati incompleti');
+  const matches=crewFor(roster.data,personal.data,day,time,vehicle);
+  status.textContent=matches.length?'Nominativi risultanti dal calendario. Tocca il tuo nome per compilare il campo Compilatore.':'Nessun equipaggio assegnato al mezzo in questo orario. Inserisci il compilatore manualmente.';
+  for(const person of matches){
+   const b=document.createElement('button');b.type='button';b.className='crew-use';b.textContent=person.nome_completo;
+   const small=document.createElement('small');small.textContent=crewRoles[person.ruolo]+' · '+person.fascia;b.append(small);
+   b.onclick=()=>{if(byId('compilatore').value&&byId('compilatore').value!==person.nome_completo&&!confirm('Sostituire il compilatore?'))return;byId('compilatore').value=person.nome_completo;writeDraft()};box.append(b);
+  }
+ }catch(e){if(req===crewRequest)status.textContent='Equipaggio non verificabile al momento. Inserisci il compilatore manualmente.'}
+}
+byId('crewRefresh').onclick=refreshCrew;
+['mezzoPc','data','ora'].forEach(id=>byId(id).addEventListener('change',refreshCrew));
 function validate(){
  const required=[['data','Data'],['ora','Ora'],['compilatore','Compilatore'],['km','KM a inizio turno'],['carburante','Carburante'],['esito','Esito mezzo'],['firma','Firma / nominativo']];
  for(const [id,label] of required){if(!document.getElementById(id).value){alert('Compila: '+label);document.getElementById(id).focus();return false}}
@@ -259,27 +351,30 @@ async function currentAccess(){
  return data;
 }
 async function saveChecklist(){
- if(!validate())return;
- const access=await currentAccess();
+ if(saving||!draftReady||!validate())return;
+ const missing=[...document.querySelectorAll('[data-check-key]')].filter(row=>!hasValue(responses[row.dataset.checkKey]?.value)).length;
+ if(missing&&!confirm('Restano '+missing+' controlli non compilati. Salvare senza dichiararli eseguiti?'))return;
+ saving=true;
+ let access;try{access=await currentAccess()}catch(e){saving=false;alert('Connessione non disponibile. La bozza resta sul dispositivo.');return}
  if(!access||!['TABLET','AMMINISTRATORE','CENTRALINO'].includes(access.ruolo)){
-  alert('Accesso non autorizzato al salvataggio delle checklist.');
+  saving=false;alert('Accesso non autorizzato al salvataggio delle checklist.');
   return;
  }
  const selectedMezzo=access.ruolo==='TABLET'?String(access.mezzo||''):String(document.getElementById('mezzoPc').value||'');
  if(!['07','08','09'].includes(selectedMezzo)){
-  alert('Seleziona l’ambulanza 07, 08 oppure 09 prima di salvare.');
+  saving=false;alert('Seleziona l’ambulanza 07, 08 oppure 09 prima di salvare.');
   if(access.ruolo!=='TABLET')document.getElementById('mezzoPc').focus();
   return;
  }
  activeMezzo=selectedMezzo;
  const payload={mezzo:activeMezzo,data:data.value,ora:ora.value,compilatore:compilatore.value.trim(),km_iniziali:Number(km.value),carburante:carburante.value,passaggio_consegne:passaggio.value||null,note_finali:noteFinali.value||null,controllo_scadenze:scadenze.value||null,esito:esito.value,firma:firma.value.trim(),risposte:JSON.parse(JSON.stringify(responses))};
  const btn=document.querySelector('.top-actions .primary'); if(btn){btn.disabled=true;btn.textContent='Salvataggio...'}
- const {error}=await sb.from('checklist_ambulanze').insert(payload);
- if(btn){btn.disabled=false;btn.textContent='Salva checklist'}
+ let error;try{({error}=await sb.from('checklist_ambulanze').insert(payload))}catch(e){error=e}finally{saving=false}
+ if(btn){btn.disabled= !error;btn.textContent=error?'Salva checklist':'Checklist salvata'}
  if(error){alert('Salvataggio non riuscito: '+error.message);return}
  clearDraft();
  draftReady=false;
- const status=document.getElementById('draftStatus');if(status)status.textContent='Checklist registrata correttamente nell’archivio. Per un nuovo controllo premi «Nuova / Pulisci».';
+ const status=document.getElementById('draftStatus');if(status)status.textContent='Checklist registrata correttamente nell’archivio. Per un nuovo controllo premi «Nuova checklist».';
  alert('Checklist salvata. È ora visibile anche nell’archivio del gestionale principale.');
  await renderArchive();
 }
@@ -288,15 +383,18 @@ function clearChecklistFields(){
  document.querySelectorAll('#newView input,#newView textarea').forEach(x=>x.value='');
  document.querySelectorAll('#newView select').forEach(x=>x.selectedIndex=0);
  document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel','ok','ko','na','warn'));
- responses={};draftReady=true;viewingArchivedRecord=false;setNow();
+ responses={};draftReady=true;viewingArchivedRecord=false;setNow();setFilter('all');
+ const saveBtn=document.querySelector('.top-actions .primary');saveBtn.disabled=false;saveBtn.textContent='Salva checklist';refreshCrew();
  const status=document.getElementById('draftStatus');
  if(status)status.textContent='Nuova checklist pronta per la compilazione.';
 }
 function resetForm(){
+ if(saving)return;
  if(draftHasWork(draftSnapshot())&&draftReady&&!confirm('Cancellare la compilazione in corso? La bozza non salvata andrà persa.'))return;
  clearChecklistFields();
 }
 function startNewChecklist(){
+ if(saving)return;
  if(draftHasWork(draftSnapshot())&&draftReady&&!confirm('Aprire una nuova checklist? La compilazione attuale non salvata sarà cancellata.'))return;
  clearChecklistFields();
  showView('new');
@@ -315,7 +413,8 @@ async function showView(v){
  archiveTab.classList.toggle('active',archive);
  newTab.setAttribute('aria-selected',String(!archive));
  archiveTab.setAttribute('aria-selected',String(archive));
- if(archive)await renderArchive();
+ byId('resumeDraft').classList.toggle('hidden',!(archive&&draftReady&&draftHasWork(draftSnapshot())));
+ if(archive){await renderArchive()}else refreshCrew();
 }
 async function renderArchive(){
  const access=await currentAccess();
@@ -326,23 +425,28 @@ async function renderArchive(){
   query=query.eq('mezzo',activeMezzo);
  }
  const {data:rows,error}=await query;
- if(error){archiveBody.innerHTML='<tr><td colspan="8">Impossibile caricare l’archivio.</td></tr>';return}
- archiveCache=rows||[];
- const d=filterDate?.value||'',n=(filterName?.value||'').toLowerCase(),e=filterEsito?.value||'';
- const list=archiveCache.filter(r=>(!d||r.data===d)&&(!n||String(r.compilatore||'').toLowerCase().includes(n))&&(!e||r.esito===e));
- archiveBody.innerHTML=list.map(r=>{const ko=Object.values(r.risposte||{}).filter(x=>x.value==='KO'||x.value==='SCADUTO'||x.value==='VUOTA').length;return '<tr><td>'+esc(r.mezzo||'—')+'</td><td>'+esc(r.data)+' '+esc(String(r.ora||'').slice(0,5))+'</td><td>'+esc(r.compilatore)+'</td><td>'+esc(r.km_iniziali)+'</td><td>'+esc(r.carburante)+'</td><td><span class="badge '+(r.esito==='OPERATIVO'?'b-ok':'b-ko')+'">'+esc(r.esito)+'</span></td><td>'+ko+'</td><td><button class="light" onclick="openRecord(\''+r.id+'\')">Apri</button></td></tr>'}).join('')||'<tr><td colspan="8">Nessuna checklist salvata.</td></tr>'
+ if(error){archiveCache=[];archiveBody.innerHTML='<tr><td colspan="8">Impossibile caricare l’archivio.</td></tr>';return}
+ archiveCache=rows||[];displayArchive();
 }
+function filteredArchive(){
+ const d=filterDate?.value||'',n=(filterName?.value||'').toLowerCase(),e=filterEsito?.value||'',v=byId('filterVehicle').value;
+ return archiveCache.filter(r=>(!d||r.data===d)&&(!n||String(r.compilatore||'').toLowerCase().includes(n))&&(!e||r.esito===e)&&(!v||r.mezzo===v));
+}
+function displayArchive(){
+ byId('recordDetail').hidden=true;
+ const list=filteredArchive();
+ archiveBody.innerHTML=list.map(r=>{const ko=Object.values(r.risposte||{}).filter(x=>x.value==='KO'||x.value==='SCADUTO'||x.value==='VUOTA').length;return '<tr><td>'+esc(r.mezzo||'—')+'</td><td>'+esc(r.data)+' '+esc(String(r.ora||'').slice(0,5))+'</td><td>'+esc(r.compilatore)+'</td><td>'+esc(r.km_iniziali)+'</td><td>'+esc(r.carburante)+'</td><td><span class="badge '+(r.esito==='OPERATIVO'?'b-ok':'b-ko')+'">'+esc(r.esito)+'</span></td><td>'+ko+'</td><td><button class="light" data-record-id="'+esc(r.id)+'">Apri</button></td></tr>'}).join('')||'<tr><td colspan="8">Nessuna checklist salvata.</td></tr>'
+}
+byId('archiveBody').addEventListener('click',e=>{const btn=e.target.closest('[data-record-id]');if(btn)openRecord(btn.dataset.recordId)});
 function openRecord(id){
- const r=archiveCache.find(x=>x.id===id);if(!r)return;
- if(draftHasWork(draftSnapshot())&&draftReady&&!confirm('Aprendo una checklist dell’archivio sostituirai la compilazione attualmente aperta. Continuare?'))return;
- showView('new');viewingArchivedRecord=true;if(document.getElementById('mezzoPc'))document.getElementById('mezzoPc').value=r.mezzo||'';data.value=r.data;ora.value=String(r.ora||'').slice(0,5);compilatore.value=r.compilatore;km.value=r.km_iniziali;carburante.value=r.carburante;passaggio.value=r.passaggio_consegne||'';noteFinali.value=r.note_finali||'';scadenze.value=r.controllo_scadenze||'';esito.value=r.esito||'';firma.value=r.firma||'';responses=JSON.parse(JSON.stringify(r.risposte||{}));
- updateChecklistChoiceStyles();writeDraft();window.scrollTo(0,0)
+ const r=archiveCache.find(x=>String(x.id)===String(id));if(!r)return;
+ const detail=byId('recordDetail');
+ const answers=Object.entries(r.risposte||{}).map(([k,v])=>'<tr><td>'+esc(k.replace('||',' · '))+'</td><td>'+esc(v?.value||'—')+'</td><td>'+esc(v?.note||'')+'</td></tr>').join('');
+ detail.innerHTML='<div class="section-title">Checklist registrata · Ambulanza '+esc(r.mezzo)+'</div><div class="record-info"><div class="filter-actions archive-only"><button id="closeRecord" type="button">Chiudi dettaglio</button><button id="printRecord" type="button">Stampa checklist</button></div><p><strong>'+esc(r.data)+' · '+esc(String(r.ora||'').slice(0,5))+'</strong></p><p>Compilatore: '+esc(r.compilatore||'—')+' · Firma: '+esc(r.firma||'—')+'</p><p>KM: '+esc(r.km_iniziali??'—')+' · Carburante: '+esc(r.carburante||'—')+' · Esito: '+esc(r.esito||'—')+'</p><p>Consegne: '+esc(r.passaggio_consegne||'—')+'</p><p>Note finali: '+esc(r.note_finali||'—')+'</p><table><thead><tr><th>Controllo</th><th>Esito</th><th>Note</th></tr></thead><tbody>'+answers+'</tbody></table></div>';
+ detail.hidden=false;byId('closeRecord').onclick=()=>detail.hidden=true;byId('printRecord').onclick=()=>window.print();detail.scrollIntoView({block:'start'});
 }
 function exportData(){
- const d=filterDate?.value||'';
- const n=(filterName?.value||'').toLowerCase();
- const e=filterEsito?.value||'';
- const list=archiveCache.filter(r=>(!d||r.data===d)&&(!n||String(r.compilatore||'').toLowerCase().includes(n))&&(!e||r.esito===e));
+ const list=filteredArchive();
  if(!list.length){alert('Nessuna checklist da esportare con i filtri selezionati.');return}
  const w=window.open('','_blank');
  if(!w){alert('Consenti apertura finestre per creare il PDF.');return}
@@ -409,22 +513,23 @@ window.addEventListener('pagehide',writeDraft);
   return;
  }
  if(access.ruolo==='AMMINISTRATORE'||access.ruolo==='CENTRALINO'){
-  document.getElementById('mezzoPcBox').classList.remove('hidden');
+  document.getElementById('mezzoPcBox').classList.remove('hidden');document.getElementById('filterVehicleBox').classList.remove('hidden');
  }
  if(access.ruolo==='TABLET'){
   activeMezzo=String(access.mezzo||'');
   document.title='Checklist Ambulanza '+activeMezzo+' - Croce Gialla Emergenza ODV';
   const h=document.querySelector('header h1'); if(h)h.textContent='Checklist Ambulanza '+activeMezzo;
   const a=document.querySelector('#archiveView .section-title'); if(a)a.textContent='Archivio checklist Ambulanza '+activeMezzo;
-  const back=document.querySelector('#archiveView a.light'); if(back)back.href='../?area=tablet&mezzo='+encodeURIComponent(activeMezzo);
+  const back=document.getElementById('returnMainChecklist'); if(back)back.href='../?area=tablet&mezzo='+encodeURIComponent(activeMezzo);
  }
  const auth=await sb.auth.getUser();
  if(auth.data?.user?.id)draftStorageKey='cge_checklist_ambulanze_draft_v1_'+auth.data.user.id+(access.ruolo==='TABLET'?'_'+activeMezzo:'_pc');
+ crewAccess=access;
  const wasRestored=restoreDraft();
  draftReady=true;
  if(wasRestored)await showView('new');
  else if(access.ruolo==='AMMINISTRATORE'||access.ruolo==='CENTRALINO')await showView('archive');
- else await renderArchive();
+ else {await renderArchive();refreshCrew();}
 })();
 </script>
 </body>
