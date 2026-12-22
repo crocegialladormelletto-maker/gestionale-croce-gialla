@@ -6292,7 +6292,7 @@ function renderCalendarGrid(prefix,cursor,selected,events,mode){
  let html='',limit=mode==='week'?10:4;
  for(let i=0;i<r.cells;i++){const d=new Date(r.start);d.setDate(r.start.getDate()+i);const ymd=calYmd(d),dayEvents=visible.filter(e=>e.date===ymd).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')),out=mode==='month'&&d.getMonth()!==month;
   html+='<div class="cal-day '+(out?'out ':'')+(ymd===todayY?'today ':'')+(ymd===selected?'selected ':'')+'" data-cal-date="'+ymd+'"><div class="cal-date">'+d.getDate()+'</div>'+
-   dayEvents.slice(0,limit).map(e=>'<button type="button" class="cal-event '+e.kind+' '+(e.coverageClass||'')+'" data-cal-date="'+ymd+'">'+
+   dayEvents.slice(0,limit).map(e=>'<button type="button" class="cal-event '+e.kind+' '+(e.coverageClass||'')+'" data-cal-date="'+ymd+'"'+(prefix==='cal'&&e.kind==='service'&&e.raw?.id?' data-nx-service-id="'+esc(e.raw.id)+'"':'')+'>'+
     (e.crewState&&['vcal','vfcal'].includes(prefix)?'<span class="cal-crew-dot '+e.crewState+'" aria-hidden="true"></span>':'')+esc((e.time?e.time+' ':'')+e.title)+
     (prefix==='cal'&&['service','multipaziente'].includes(e.kind)&&e.subtitle?'<span class="cal-event-sub">'+esc(e.subtitle)+'</span>':'')+
    '</button>').join('')+
@@ -6353,7 +6353,7 @@ async function loadOperationalCalendar(){
  msg('calMsg','Caricamento calendario...');
  const range=calVisibleRange(opCalCursor,opCalMode),startIso=range.startYmd+'T00:00:00',endIso=range.endYmd+'T23:59:59';
  const readCalendar=()=>Promise.all([
-  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_partenza_prevista,ora_carico_paziente_prevista,ora_rientro_previsto,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
+  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_partenza_prevista,ora_carico_paziente_prevista,ora_rientro_previsto,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
   sb.from('turni').select('id,data_turno,ora_inizio,ora_fine,tipo_turno,mezzo,stato,note').gte('data_turno',range.startYmd).lte('data_turno',range.endYmd).order('data_turno').order('ora_inizio'),
   sb.from('disponibilita_personale').select('id,badge_personale,inizio,fine,tipo,preferenza_mezzo,note').lte('inizio',endIso).gte('fine',startIso).order('inizio')
  ]);
@@ -6392,10 +6392,10 @@ async function loadOperationalCalendar(){
    }
   }catch(error){console.warn('Multitrasporti non caricati:',error);msg('calMsg','I multitrasporti non sono stati raggruppati: '+(error.message||String(error)),'warn');}
  }
- let serviceAssignments=[];
+ let serviceAssignments=[],nxCrewKnown=!sr.error;
  if(services.length){
   const srCrew=await sb.from('servizi_equipaggio').select('id,servizio_id,badge_personale,ruolo').in('servizio_id',services.map(x=>x.id));
-  if(srCrew.error){msg('calMsg','Servizi visualizzati senza equipaggio: '+srCrew.error.message,'warn')}
+  if(srCrew.error){nxCrewKnown=false;msg('calMsg','Servizi visualizzati senza equipaggio: '+srCrew.error.message,'warn')}
   else serviceAssignments=srCrew.data||[];
  }
  opCalEvents=ar.error?opCalEvents.filter(e=>['avail','unavail','pref'].includes(e.kind)):[];
@@ -6429,7 +6429,7 @@ async function loadOperationalCalendar(){
   ?'Partenza: '+from+' → Luogo manifestazione: '+to+' · Equipaggio '+assignments.length
   :'Partenza: '+from+' → Carico paziente: '+(pickup||'Da indicare')+' → Destinazione: '+to+' · Equipaggio '+assignments.length;
  const donePast=s.data_servizio<todaySafe()&&['TERMINATO','DA CONTABILIZZARE','CHIUSO'].includes(String(s.stato_gestionale||'').toUpperCase());
- opCalEvents.push({kind:'service',date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',coverageClass:[donePast?'service-done':'',cgeCrewCalendarCategory(assignments)].filter(Boolean).join(' '),title,subtitle,raw:{...s,assignments}});
+ opCalEvents.push({kind:'service',date:s.data_servizio,time:calTime(s.ora_partenza_prevista),vehicle:s.mezzo||'',coverageClass:[donePast?'service-done':'',cgeCrewCalendarCategory(assignments)].filter(Boolean).join(' '),title,subtitle,raw:{...s,assignments,nxCrewKnown}});
 });
  calAddAvailabilityEvents(opCalEvents,avs,range,true);
  refreshOperationalCalendarView();if(!failures.length&&!sr.error&&!tr.error&&!ar.error)msg('calMsg','');
@@ -8246,7 +8246,7 @@ function resetServiceDetailForm(){
  if($('dtitle'))$('dtitle').textContent='Dettaglio servizio';
  if($('dsubtitle'))$('dsubtitle').textContent='Gestione operativa completa del servizio.';
  ['dStatOp','dStatGest','dStatPay','dStatDue','dFoglioNumero','dFoglioStato','dFoglioMezzo','dFoglioVersione'].forEach(id=>{if($(id))$(id).textContent=id==='dStatDue'?'€ 0,00':id==='dFoglioNumero'?'Non predisposto':'—'});
- if($('dCrewList'))$('dCrewList').innerHTML='';
+ if($('dCrewList')){$('dCrewList').innerHTML='';$('dCrewList').dataset.nxCrewKnown='false';$('dCrewList').dataset.nxCrewComplete='false';}
  if($('dHistory'))$('dHistory').innerHTML='';
  if($('dAttachmentsList'))$('dAttachmentsList').innerHTML='';
  if($('dAttachmentsCount'))$('dAttachmentsCount').textContent='0';
@@ -8271,6 +8271,7 @@ window.openService=openService;
 
 async function loadServiceDetail(id=currentServiceId){
  if(!id)return;
+ if($('dCrewList'))$('dCrewList').dataset.nxCrewKnown='false';
  if($('dCancelBox'))$('dCancelBox').classList.add('hidden');
  if($('dCancelReason'))$('dCancelReason').value='';
  msg('dActionMsg','Caricamento...');
@@ -8386,6 +8387,9 @@ async function loadServiceDetail(id=currentServiceId){
  }
 
  const crew=cr.data||[];
+ const nxMin=Number(s.equipaggio_minimo)>0?Number(s.equipaggio_minimo):(String(s.mezzo)==='06'?1:2);
+ $('dCrewList').dataset.nxCrewKnown=String(!cr.error);
+ $('dCrewList').dataset.nxCrewComplete=String(!cr.error&&crew.length>=nxMin&&crew.some(x=>x.ruolo==='AUTISTA')&&(!s.capo_servizio_obbligatorio||crew.some(x=>x.ruolo==='CAPO_SERVIZIO')));
  if(cr.error){
   $('dCrewList').innerHTML='<div class="notice err"><b>Equipaggio non caricato.</b><br>'+esc(cr.error.message)+'</div>';
   msg('dCrewMsg','Errore nella lettura dell’equipaggio: '+cr.error.message,'err');
@@ -16031,7 +16035,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 })();
 </script>
 
-<script src="nexus-service-beta.js?v=20261222-beta1"></script>
+<script src="nexus-service-beta.js?v=20261222-beta2"></script>
 </body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */
