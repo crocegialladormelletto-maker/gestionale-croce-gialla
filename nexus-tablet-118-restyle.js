@@ -237,7 +237,7 @@
 #tabletDetail.nxord-active>.pad{padding:10px 12px calc(var(--nxord-footer-height,112px) + 22px)}
 #tabletDetail.nxord-active #tabletServiceData{padding:12px 14px;margin:6px 0!important;background:white;border:1px solid var(--nxord-line);border-radius:12px}
 #tabletDetail.nxord-active #tabletServiceData h3{margin:0 0 8px;font-size:15px;color:#0b2d57}
-#tabletDetail.nxord-active #tabletServiceData .tablet-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#tabletDetail.nxord-active #tabletServiceData .tablet-fields{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #tabletDetail.nxord-active #tabletServiceData .field{margin:0!important;min-width:0}
 #tabletDetail.nxord-active #tabletServiceData .field .notice{padding:7px 9px;overflow-wrap:anywhere}
 #tabletDetail.nxord-active #tabletActionBar:empty{display:none!important}
@@ -265,6 +265,7 @@
 #tabletDetail.nxord-active .nxord-card.nxord-payment>h3{background:#0b2d57;border-bottom:4px solid #ffd626}
 #tabletDetail.nxord-active .nxord-body{padding:13px}
 #tabletDetail.nxord-active .nxord-grid,#tabletDetail.nxord-active .nxord-body .tablet-fields:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0!important;align-items:start}
+#tabletDetail.nxord-active #nxord-note .nxord-grid{grid-template-columns:1fr}
 #tabletDetail.nxord-active .nxord-grid.nxord-km-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tabletDetail.nxord-active .nxord-card .field{margin:0!important;min-width:0!important;width:100%;max-width:none!important}
 #tabletDetail.nxord-active .nxord-card .field label{color:#36516e!important;font-weight:750!important;font-size:12px!important;line-height:1.35;margin:0 0 5px}
