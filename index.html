@@ -7636,6 +7636,7 @@ async function loadShiftStatistics(from,to,people,volunteersOnly=false){
   });
  });
 
+ const employeeStats=volunteersOnly?window.nexusEmployeeStats?.build(people,shiftRows,serviceRows,fg.data||[],from,to):null;
  if(volunteersOnly){
   const volunteers=new Set((people||[]).filter(p=>p.dipendente!==true).map(p=>String(p.badge)));
   shiftRows=shiftRows.filter(x=>volunteers.has(String(x.badge)));
@@ -7671,7 +7672,7 @@ async function loadShiftStatistics(from,to,people,volunteersOnly=false){
  const specialSlots=new Set(shiftRows.filter(x=>x.source!=='Turni generali').map(x=>x.slot)).size;
 
  return {
-  rows:valid,shiftRows,
+  rows:valid,shiftRows,employeeStats,
   byBadge,byBadgeHours,byRole,byRoleHours,byType,byTypeHours,byTypeSlots,top,topHours,allHours,
   shiftByBadge,shiftByRole,shiftByType,shiftByTypeHours,shiftTop,
   shiftAssignments:shiftRows.length,
@@ -7913,12 +7914,13 @@ async function loadStatistics(){
  if(!$('statsFrom').value){const n=new Date(),f=new Date(n.getFullYear(),0,1);$('statsFrom').value=statsISODate(f);$('statsTo').value=statsISODate(n)}
  const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to)return msg('statsMsg','Controlla il periodo selezionato.','warn');
  msg('statsMsg','Aggiornamento statistiche in corso...');
+ window.nexusEmployeeStats?.loading(from,to);
  const [sr,pr,fr]=await Promise.all([
   sb.from('servizi_giornalieri').select('id,data_servizio,categoria_servizio,tipo_servizio,tipo_servizio_altro,mezzo,stato_gestionale').gte('data_servizio',from).lte('data_servizio',to).neq('stato_gestionale','ANNULLATO').limit(5000),
   sb.from('personale').select('badge,nome_completo,nome,cognome,attivo,stato_anagrafico,dipendente').limit(1000),
   sb.from('fogli_viaggio').select('id,data_servizio,mezzo,numero_foglio,tipo_servizio,tipo_servizio_altro,stato,km_percorsi,km_partenza,km_arrivo,paziente_nome,paziente_cognome,destinazione,ospedale_destinazione').eq('stato','CHIUSO').gte('data_servizio',from).lte('data_servizio',to).limit(5000)
  ]);
- const err=sr.error||pr.error||fr.error;if(err)return msg('statsMsg','Errore caricamento statistiche: '+err.message,'err');
+ const err=sr.error||pr.error||fr.error;if(err){window.nexusEmployeeStats?.fail(from,to);return msg('statsMsg','Errore caricamento statistiche: '+err.message,'err');}
  const programmedServices=sr.data||[],closedSheets=fr.data||[];
  const emergencySheets=closedSheets.filter(x=>statsTypeLabel(x)==='Emergenza / 118');
  const allPeople=pr.data||[],people=allPeople.filter(p=>p.dipendente!==true&&p.attivo!==false&&(p.stato_anagrafico||'ATTIVO')==='ATTIVO');
@@ -7926,7 +7928,7 @@ async function loadStatistics(){
  const serviceCats={};closedSheets.forEach(x=>{const k=statsTypeLabel(x);serviceCats[k]=(serviceCats[k]||0)+1});
  let shiftStats;
  try{shiftStats=await loadShiftStatistics(from,to,allPeople,true)}
- catch(e){msg('statsMsg','Errore caricamento turni: '+(e.message||String(e)),'err');return}
+ catch(e){window.nexusEmployeeStats?.fail(from,to);msg('statsMsg','Errore caricamento turni: '+(e.message||String(e)),'err');return}
  const cats={...serviceCats};
  const emergency=Number(serviceCats['Emergenza / 118']||0);
  const assistance=Number(serviceCats['Assistenze']||0);
@@ -7958,13 +7960,14 @@ async function loadStatistics(){
  const typeRows=Object.entries(shiftStats.shiftByType).sort((a,b)=>b[1]-a[1]);
  $('statsVehicles').innerHTML=typeRows.length?'<div class="stats-vehicle-row"><b>Tipo</b><b>Presenze</b><b>Ore</b><b>Quota</b></div>'+typeRows.map(([k,v])=>'<div class="stats-vehicle-row"><b>'+esc(k)+'</b><span>'+v+'</span><strong>'+Number(shiftStats.shiftByTypeHours[k]||0).toLocaleString('it-IT',{maximumFractionDigits:1})+' h</strong><strong>'+Math.round(v/Math.max(1,shiftStats.shiftAssignments)*100)+'%</strong></div>').join(''):'<div class="notice">Nessun turno caricato nel periodo.</div>';
  lastStatsSnapshot={from,to,services:closedSheets.length,people:people.length,emergency,assistance,km:totalKm,hours,cats,top:shiftStats.topHours,shiftStats,serviceRows:closedSheets,programmedServices,allPeople};
+ window.nexusEmployeeStats?.render(shiftStats.employeeStats,from,to);
  const volSel=$('statsVolunteerSelect'),keep=volSel.value;
- volSel.innerHTML='<option value="">Seleziona volontario</option>'+allPeople.slice().sort((a,b)=>statsPersonName(a).localeCompare(statsPersonName(b),'it')).map(p=>'<option value="'+esc(p.badge)+'">'+esc(statsPersonName(p))+' · '+esc(p.badge)+'</option>').join('');
+ volSel.innerHTML='<option value="">Seleziona volontario</option>'+allPeople.filter(p=>p.dipendente!==true).sort((a,b)=>statsPersonName(a).localeCompare(statsPersonName(b),'it')).map(p=>'<option value="'+esc(p.badge)+'">'+esc(statsPersonName(p))+' · '+esc(p.badge)+'</option>').join('');
  if([...volSel.options].some(o=>o.value===keep))volSel.value=keep;
  await populateReportFilter();
  statsRenderVehicles(programmedServices,closedSheets,from,to);
  await statsLoadComparison();
- if(volSel.value)await statsRenderVolunteer(volSel.value);
+ await statsRenderVolunteer(volSel.value||'');
  $('statsLegend').querySelectorAll('[data-stats-category]').forEach(x=>x.onclick=()=>statsCategoryDetail(x.dataset.statsCategory));
  document.querySelectorAll('#statsTopVolunteers [data-stats-volunteer],#statsTopShiftVolunteers [data-stats-volunteer]').forEach(x=>x.onclick=()=>statsVolunteerDetail(x.dataset.statsVolunteer));
  msg('statsMsg','Dati aggiornati.','ok');
@@ -16129,7 +16132,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 
 <script src="nexus-crew-checks.js?v=20261222-1"></script>
 <script src="nexus-service-beta.js?v=20261222-release4"></script>
-</body></html>
+<script src="nexus-statistiche-dipendenti.js?v=20261223-1"></script></body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */
 #dash .hero{
