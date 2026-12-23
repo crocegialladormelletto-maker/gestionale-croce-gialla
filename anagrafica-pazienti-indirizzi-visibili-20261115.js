@@ -181,3 +181,127 @@ usePatientForService=function(p){
  })();
 };
 })();
+
+/* NEXUS · Storico pagamenti per paziente (sola consultazione amministrativa). */
+(function(){
+'use strict';
+const history=document.getElementById('patientTransportHistory');
+if(!history||document.getElementById('paPaymentHistory'))return;
+const panel=document.createElement('section');
+panel.id='paPaymentHistory';
+panel.className='hidden';
+panel.style.cssText='margin-top:20px;border-top:1px solid #d6e2ee;padding-top:15px';
+panel.innerHTML=`
+ <div class="actions" style="justify-content:space-between;align-items:center">
+  <h3 style="margin:0">💶 Storico pagamenti</h3>
+  <button id="paPaymentRefresh" type="button" class="btn secondary">↻ Aggiorna pagamenti</button>
+ </div>
+ <p class="muted">Dati del Registro Incassi, collegati all’anagrafica tramite i servizi. I pagamenti si registrano esclusivamente nel Registro Incassi.</p>
+ <div id="paPaymentStatus" class="muted" role="status" aria-live="polite"></div>
+ <div id="paPaymentContent"></div>`;
+history.before(panel);
+const status=panel.querySelector('#paPaymentStatus'),content=panel.querySelector('#paPaymentContent');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cents=n=>Math.round(Number(n||0)*100);
+const money=n=>(n/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const date=d=>{const x=String(d||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4):'—'};
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+const admin=()=>prof?.ruolo==='AMMINISTRATORE'&&prof?.attivo===true;
+const internal=t=>/(?:^|\s)INTERN[OIA](?:\s|$)/.test(String(t||'').toUpperCase().replace(/[_-]/g,' '));
+let seq=0;
+function reset(){
+ ++seq;panel.classList.add('hidden');status.textContent='';content.replaceChildren();
+}
+async function pages(factory){
+ const rows=[];
+ for(let offset=0;;offset+=500){
+  const r=await factory().range(offset,offset+499);
+  if(r.error)throw new Error(r.error.message);
+  rows.push(...(r.data||[]));
+  if((r.data||[]).length<500)return rows;
+ }
+}
+async function byIds(table,fields,key,ids,order,extra){
+ const result=[];
+ for(let offset=0;offset<ids.length;offset+=80){
+  const batch=ids.slice(offset,offset+80);
+  result.push(...await pages(()=>{
+   let q=sb.from(table).select(fields).in(key,batch).order(order);
+   if(extra)q=extra(q);
+   return q;
+  }));
+ }
+ return result;
+}
+function render(services,balances,sheets,payments){
+ const serviceMap=new Map(services.map(x=>[x.id,x]));
+ const balanceMap=new Map(balances.map(x=>[x.servizio_id,x]));
+ const sheetMap=new Map(sheets.map(x=>[x.id,x]));
+ const byService=new Map(),byServicePay=new Map();
+ sheets.forEach(x=>{if(!byService.has(x.servizio_giornaliero_id))byService.set(x.servizio_giornaliero_id,[]);byService.get(x.servizio_giornaliero_id).push(x)});
+ // Il movimento ha un identificativo unico; mai sommare anche l'importo della nota o del foglio.
+ const movements=[...new Map(payments.map(p=>[p.id,p])).values()].filter(p=>p.stato==='REGISTRATO'&&serviceMap.has(p.servizio_id));
+ movements.forEach(p=>{if(!byServicePay.has(p.servizio_id))byServicePay.set(p.servizio_id,[]);byServicePay.get(p.servizio_id).push(p)});
+ const now=today();
+ const rows=services.map(s=>{
+  const b=balanceMap.get(s.id),fs=byService.get(s.id)||[],ps=byServicePay.get(s.id)||[];
+  const eligible=!internal(s.tipo_servizio)&&String(s.tipo_servizio||'').trim()!=='118'&&!fs.some(f=>internal(f.tipo_servizio));
+  const due=b?cents(b.importo_dovuto):null,paid=ps.reduce((a,p)=>a+cents(p.importo),0);
+  const mismatch=!b||(cents(b.importo_incassato)!==paid)||ps.some(p=>p.foglio_viaggio_id&&sheetMap.get(p.foglio_viaggio_id)?.servizio_giornaliero_id!==s.id);
+  return {s,b,fs,ps,due,paid,remaining:b?Math.max(0,due-paid):null,future:s.data_servizio>now,cancelled:s.stato_gestionale==='ANNULLATO',eligible,mismatch};
+ }).filter(r=>r.eligible&&(r.due===null||r.due>0||r.ps.length>0)).sort((a,b)=>String(b.s.data_servizio||'').localeCompare(String(a.s.data_servizio||'')));
+ const rowMap=new Map(rows.map(r=>[r.s.id,r]));
+ const years=[...new Set(rows.map(r=>String(r.s.data_servizio||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+ content.innerHTML='<div class="actions" style="margin:12px 0;align-items:end"><div class="field"><label for="paPaymentYear">Anno del servizio</label><select id="paPaymentYear"><option value="">Tutti gli anni</option>'+years.map(y=>'<option>'+safe(y)+'</option>').join('')+'</select></div></div><div id="paPaymentTables"></div>';
+ const selector=content.querySelector('#paPaymentYear'),tables=content.querySelector('#paPaymentTables');
+ function refresh(){
+  const selected=rows.filter(r=>!selector.value||String(r.s.data_servizio||'').startsWith(selector.value+'-'));
+  const selectedIds=new Set(selected.map(r=>r.s.id));
+  const posted=selected.flatMap(r=>r.ps).sort((a,b)=>String(b.data_pagamento||'').localeCompare(String(a.data_pagamento||''))||String(a.id).localeCompare(String(b.id)));
+  const current=selected.filter(r=>!r.future&&!r.cancelled),bad=selected.some(r=>r.mismatch);
+  const sum=(arr,key)=>arr.reduce((a,r)=>a+(r[key]||0),0);
+  const totalPaid=posted.reduce((a,p)=>a+cents(p.importo),0);
+  const cards=[['Totale dovuto (servizi non futuri)',bad?'Da verificare':money(sum(current,'due')),'#11385b'],['Totale incassato',money(totalPaid),'#17653a'],['Residuo da incassare (servizi non futuri)',bad?'Da verificare':money(sum(current,'remaining')),'#a13924']];
+  const fv=r=>r.fs.map(f=>f.numero_foglio).filter(Boolean).join(' · ')||'—';
+  const state=r=>r.mismatch?'⚠ Da verificare':r.cancelled?'Annullato':r.future?(r.paid>0?'Anticipo registrato':'Programmato'):r.due<=0?'Importo da verificare':r.remaining===0?'Saldato':r.paid>0?'Parziale':'Da incassare';
+  const pill=r=>r.mismatch||r.cancelled?'r':r.future?'b':r.remaining===0?'g':r.paid>0?'b':'r';
+  const table=(headers,body,empty)=>'<div style="overflow:auto;max-height:420px"><table style="width:100%;min-width:650px"><thead><tr>'+headers.map(h=>'<th>'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+ (body||'<tr><td colspan="'+headers.length+'" class="muted">'+safe(empty)+'</td></tr>')+'</tbody></table></div>';
+  tables.innerHTML='<div class="grid3" style="margin:10px 0">'+cards.map(([label,val,color])=>'<div class="box" style="border-top:3px solid '+color+';padding:14px"><div class="muted">'+safe(label)+'</div><strong style="font-size:23px;color:'+color+'">'+safe(val)+'</strong></div>').join('')+'</div>'+
+   (bad?'<div class="notice warn">Uno o più saldi non coincidono con i movimenti registrati. Verifica nel Registro Incassi. I totali dovuto e residuo non sono mostrati finché i dati non coincidono.</div>':'')+
+   '<h4>Situazione per servizio</h4><p class="muted">I servizi futuri non sono conteggiati nel dovuto o nel residuo; eventuali anticipi già registrati rientrano nell’incassato.</p>'+
+   table(['Data servizio','Tipo','Foglio viaggio','Dovuto','Incassato','Residuo','Stato'],selected.map(r=>'<tr><td>'+date(r.s.data_servizio)+'</td><td>'+safe(r.s.tipo_servizio||'—')+'</td><td><b>'+safe(fv(r))+'</b></td><td>'+safe(r.due===null?'—':money(r.due))+'</td><td>'+safe(money(r.paid))+'</td><td>'+safe(r.mismatch||r.cancelled||r.future?'—':money(r.remaining))+'</td><td><span class="pill '+pill(r)+'">'+safe(state(r))+'</span></td></tr>').join(''),'Nessun servizio con importo contabile collegato.')+
+   '<h4 style="margin-top:18px">Movimenti di incasso registrati</h4><p class="muted">Solo incassi confermati, compresi quelli parziali e quelli registrati tramite nota di debito; esclusi annullati e segnalazioni del tablet.</p>'+
+   table(['Data incasso','Data servizio','Foglio viaggio','Modalità','Importo'],posted.map(p=>{const r=rowMap.get(p.servizio_id);return '<tr><td>'+date(p.data_pagamento)+'</td><td>'+date(r.s.data_servizio)+'</td><td><b>'+safe(sheetMap.get(p.foglio_viaggio_id)?.numero_foglio||fv(r))+'</b></td><td>'+safe(p.modalita||'—')+'</td><td><b>'+safe(money(cents(p.importo)))+'</b></td></tr>'}).join(''),'Nessun incasso confermato nel periodo.');
+  status.textContent=selected.length+' servizi con importo contabile · '+posted.length+' movimenti registrati';
+ }
+ selector.onchange=refresh;refresh();
+}
+async function load(id){
+ const request=++seq;
+ status.textContent='';content.replaceChildren();
+ if(!id||!admin()){panel.classList.add('hidden');return}
+ panel.classList.remove('hidden');status.textContent='Caricamento pagamenti collegati…';
+ const isCurrent=()=>request===seq&&adminPatientId===id&&admin();
+ try{
+  const services=await pages(()=>sb.from('servizi_giornalieri').select('id,data_servizio,tipo_servizio,stato_gestionale').eq('paziente_id',id).order('id'));
+  if(!isCurrent())return;
+  const ids=services.map(s=>s.id);
+  const [balances,sheets,payments]=await Promise.all([
+   byIds('v_contabilita_servizi','servizio_id,importo_dovuto,importo_incassato,residuo,stato_contabile','servizio_id',ids,'servizio_id'),
+   byIds('fogli_viaggio','id,servizio_giornaliero_id,numero_foglio,tipo_servizio','servizio_giornaliero_id',ids,'id'),
+   byIds('pagamenti_servizi','id,servizio_id,foglio_viaggio_id,data_pagamento,importo,modalita,stato','servizio_id',ids,'id',q=>q.eq('stato','REGISTRATO'))
+  ]);
+  if(!isCurrent())return;
+  render(services,balances,sheets,payments);
+ }catch(e){
+  if(!isCurrent())return;
+  content.replaceChildren();status.textContent='Impossibile leggere i pagamenti. Riprova con “Aggiorna pagamenti”.';
+  console.warn('Storico pagamenti paziente: lettura non riuscita',e?.message||'');
+ }
+}
+const original=patientAdminOpen;
+patientAdminOpen=function(p,clearSearch=true){
+ reset();original(p,clearSearch);if(p?.id&&admin())void load(p.id);
+};
+panel.querySelector('#paPaymentRefresh').onclick=()=>void load(adminPatientId);
+})();
