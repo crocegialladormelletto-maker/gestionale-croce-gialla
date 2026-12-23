@@ -6,7 +6,7 @@
  const $=id=>document.getElementById(id);
  const form=$('tabletSheetForm'),panel=$('tabletSheetPanel'),detail=$('tabletDetail'),app=$('tabletApp'),route=$('tablet118RouteSection');
  if(!form||!panel||!detail||!app||!route||!window.MutationObserver)return;
- const build='20261223-118-v1';
+ const build='20261223-118-v2';
  const css=`
 /* Scoped to a real 118 sheet, never ordinary services. */
 #tabletDetail.nx118-active{--nx118-navy:#0b2d57;--nx118-yellow:#ffd626;--nx118-line:#d7e3ef;--nx118-bg:#edf3f9;--nx118-text:#20354b;color:var(--nx118-text);background:var(--nx118-bg)}
@@ -97,7 +97,7 @@
  const style=document.createElement('style');style.id='nexus-tablet-118-restyle-style';style.textContent=css;document.head.append(style);
  let state=null,queued=false,failed=false;
  const node=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n};
- const timeFields=['ora_partenza_servizio','ora_arrivo_destinazione','ora_arrivo_dea','ora_ripartenza','ora_operativita','ora_arrivo_sede'];
+ const timeFields=['ora_partenza_servizio','ora_arrivo_destinazione','ora_ripartenza','ora_arrivo_dea','ora_operativita','ora_arrivo_sede'];
  const crewIds=['tablet118Driver','tablet118Leader','tablet118Rescuer','tablet118Second'];
  const get=k=>form.querySelector('[data-ts-field="'+k+'"]');
  const field=el=>el?.closest('.field');
