@@ -1706,7 +1706,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p class="muted">Ricerca e filtri limitati ai fogli del mese corrente.</p>
   <div class="grid4">
    <div class="field"><label>Data</label><input id="fvDate" type="date"></div>
-   <div class="field"><label>Stato</label><select id="fvState"><option value="">Tutti</option><option>APERTO</option><option>CHIUSO</option></select></div>
+   <div class="field"><label>Stato</label><select id="fvState"><option value="">Tutti</option><option>APERTO</option><option>SOSPESO</option><option>CHIUSO</option></select></div>
    <div class="field"><label>Mezzo</label><select id="fvVehicle"><option value="">Tutti</option></select></div>
    <div class="field"><label>Tipo servizio</label><select id="fvOrdType"><option value="">Tutti</option></select></div>
     <div class="field"><label>Committente indicativo</label><select id="fvOrdClient"><option value="">Tutti</option><option value="Privati">Privati</option><option value="RSA Palladio">RSA Palladio</option><option value="RSA Mater Dei">RSA Mater Dei</option><option value="RSA Rodari">RSA Rodari</option><option value="Altri enti">Altri enti</option><option value="Da classificare">Da classificare</option></select></div><div class="field"><label>Ricerca</label><input id="fvSearch" placeholder="Numero, paziente, destinazione..."></div>
@@ -5476,6 +5476,7 @@ async function loadTravelSheets(){
   if($('fvState').value)q=q.eq('stato',$('fvState').value);
   if($('fvVehicle').value)q=q.eq('mezzo',$('fvVehicle').value);
  }else{
+  if($('fvState').value)q=q.eq('stato',$('fvState').value);
   const digits=z.replace(/[^0-9]/g,'');
   const suffix=digits.slice(-6).padStart(6,'0');
   q=q.ilike('numero_foglio','%'+suffix);
@@ -5970,8 +5971,9 @@ async function loadTravelSheetDetail(id=currentFoglioId){
  $('fvdService').classList.toggle('hidden',!f.servizio_giornaliero_id);
  $('fvdService').dataset.serviceId=f.servizio_giornaliero_id||'';
 
- const closed=f.stato==='CHIUSO';
- const adminClosedKm=closed&&prof?.ruolo==='AMMINISTRATORE';
+ const suspended=f.stato==='SOSPESO';
+ const closed=f.stato==='CHIUSO'||suspended;
+ const adminClosedKm=f.stato==='CHIUSO'&&prof?.ruolo==='AMMINISTRATORE';
  const adminClosed118=adminClosedKm&&is118;
  document.querySelectorAll('#fvForm input,#fvForm select,#fvForm textarea').forEach(x=>{if(x.dataset.fvEditable==='1')x.disabled=closed;});
  // Anagrafica paziente modificabile dagli amministratori sui fogli ancora aperti.
@@ -5992,13 +5994,14 @@ async function loadTravelSheetDetail(id=currentFoglioId){
  $('fvSaveKmClosed').classList.toggle('hidden',!adminClosedKm);
  $('fvReopen118').classList.toggle('hidden',!adminClosed118);
  $('fvCorrect118Number').classList.toggle('hidden',!(is118&&prof?.ruolo==='AMMINISTRATORE'));
- $('fvCorrectAccounting').classList.toggle('hidden',!(prof?.ruolo==='AMMINISTRATORE'&&closed&&!is118));
- $('fvCorrectTimes').classList.toggle('hidden',!(prof?.ruolo==='AMMINISTRATORE'&&closed&&!is118));
+ $('fvCorrectAccounting').classList.toggle('hidden',!(prof?.ruolo==='AMMINISTRATORE'&&f.stato==='CHIUSO'&&!is118));
+ $('fvCorrectTimes').classList.toggle('hidden',!(prof?.ruolo==='AMMINISTRATORE'&&f.stato==='CHIUSO'&&!is118));
  $('fvClose').classList.toggle('hidden',closed);
  $('fvDelete').classList.toggle('hidden',closed||prof?.ruolo!=='AMMINISTRATORE'||!!f.pdf_path);
  fvPreview();
  if(window.ndRefreshForFoglio)await window.ndRefreshForFoglio(f);
- msg('fvDetailMsg',adminClosedKm?'Foglio chiuso: l’amministratore può rettificare i chilometri senza riaprire il documento.':(closed?'Foglio Viaggio chiuso: documento non più modificabile.':''),closed?'ok':'');
+ $('fvPrint').classList.toggle('hidden',suspended);
+ msg('fvDetailMsg',suspended?'Foglio sospeso: il numero è riservato. Prendere in carico il servizio dalla data prevista.':adminClosedKm?'Foglio chiuso: l’amministratore può rettificare i chilometri senza riaprire il documento.':(closed?'Foglio Viaggio chiuso: documento non più modificabile.':''),closed?'ok':'');
 }
 
 $('fvdBack').onclick=()=>view(String(currentFoglio?.tipo_servizio||'').trim()==='118'?'travelSheets118':'travelSheets');
@@ -6024,6 +6027,7 @@ $('fvCorrect118Number').onclick=async()=>{
 
 async function saveTravelSheet(silent=false){
  if(!currentFoglioId)return false;
+ if(currentFoglio?.stato==='SOSPESO'){msg('fvDetailMsg','Foglio sospeso: prendere in carico il servizio dalla data prevista.','warn');return false;}
  const kmStart=$('fvKmStart').value===''?null:Number($('fvKmStart').value);
  const kmEnd=$('fvKmEnd').value===''?null:Number($('fvKmEnd').value);
  if(kmStart!==null&&kmEnd!==null&&kmEnd<kmStart){
@@ -13797,6 +13801,7 @@ function tabletListFiltered(){
   // amministrativo, ma non deve più comparire nella home del tablet.
   if(['ANNULLATO','COMPLETATO','CHIUSO'].includes(stato))return false;
   if(['ANNULLATO','CHIUSO','DA CONTABILIZZARE','CONTABILIZZATO'].includes(gest))return false;
+  if(tabletListMode==='open'&&x.foglio_collegato?.stato==='SOSPESO')return false;
   if(tabletListMode==='today')return x.data_servizio===t;
   if(tabletListMode==='week')return x.data_servizio>=t&&x.data_servizio<=end;
   return true;
@@ -13829,9 +13834,9 @@ function renderTabletList(){
  '<div class="notice" style="margin:8px 0">Importo servizio per il paziente: <b>'+esc(tabletServiceAmount(s))+'</b></div>'+
  '<div class="muted">'+(isAssistanceManifestation(s.tipo_servizio)?'Partenza dalla sede: '+esc(tabletFmt(s.ora_partenza_prevista))+' · Inizio assistenza: '+esc(tabletFmt(s.ora_inizio_assistenza_prevista))+' · Fine assistenza: '+esc(tabletFmt(s.ora_fine_assistenza_prevista))+' · Rientro previsto in sede: '+esc(tabletFmt(s.ora_rientro_previsto)):'Carico previsto: '+esc(tabletFmt(s.ora_carico_paziente_prevista))+' · Arrivo destinazione previsto: '+esc(tabletFmt(s.ora_arrivo_destinazione_prevista))+' · Rientro previsto: '+esc(tabletFmt(s.ora_rientro_previsto)))+'</div>'+
  '<div style="margin-top:6px"><span class="pill '+(ready?'g':'r')+'">'+crew.length+'/'+esc(s.equipaggio_minimo??(String(s.mezzo||'')==='06'?1:2))+' componenti assegnati</span>'+
- (s.numero_foglio?' <span class="pill b">'+esc(s.numero_foglio)+'</span>':'')+'</div>'+
+ (s.numero_foglio?' <span class="pill b">'+esc(s.numero_foglio)+(s.foglio_collegato?.stato==='SOSPESO'?' · SOSPESO':'')+'</span>':'')+'</div>'+
  '<div class="tablet-actions"><button class="btn blue" type="button" data-tablet-open="'+esc(s.id)+'">Apri servizio / Foglio Viaggio</button>'+
- (s.foglio_viaggio_id?'<button class="btn yellow" type="button" data-tablet-open-sheet="'+esc(s.id)+'">Apri direttamente Foglio Viaggio</button>':'')+
+ (s.foglio_viaggio_id&&s.foglio_collegato?.stato!=='SOSPESO'?'<button class="btn yellow" type="button" data-tablet-open-sheet="'+esc(s.id)+'">Apri direttamente Foglio Viaggio</button>':'')+
  '</div></article>'
  }).join(''):(direct118Cards?'':'<div class="tablet-empty">Nessun servizio in questa vista per il mezzo '+esc(tabletMezzo)+'.<br>Il tablet si aggiorna automaticamente.</div>'));
  $('tabletList').querySelectorAll('[data-open-direct118-top]').forEach(b=>b.onclick=()=>{
@@ -13905,7 +13910,7 @@ async function tabletRefreshList(){
   $('login').classList.remove('hidden');
   return;
  }
- const r=await sb.from('servizi_giornalieri').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,ora_partenza_prevista,ora_carico_paziente_prevista,ora_arrivo_destinazione_prevista,ora_inizio_assistenza_prevista,ora_fine_assistenza_prevista,ora_rientro_previsto,ora_partenza_effettiva,ora_carico_paziente_effettiva,ora_rientro_effettivo,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,paziente_nome,paziente_cognome,data_nascita,codice_fiscale,paziente_indirizzo,paziente_email,telefono,note,stato,stato_gestionale,equipaggio_minimo,capo_servizio_obbligatorio,foglio_viaggio_id,numero_foglio,importo_previsto,importo_finale,modalita_tariffaria,documento_da_emettere').eq('mezzo',tabletMezzo).gte('data_servizio',tabletShiftDays(-7)).lte('data_servizio',tabletShiftDays(365)).order('data_servizio',{ascending:true}).order('ora_partenza_prevista',{ascending:true});
+ const r=await sb.from('servizi_giornalieri').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,ora_partenza_prevista,ora_carico_paziente_prevista,ora_arrivo_destinazione_prevista,ora_inizio_assistenza_prevista,ora_fine_assistenza_prevista,ora_rientro_previsto,ora_partenza_effettiva,ora_carico_paziente_effettiva,ora_rientro_effettivo,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,paziente_nome,paziente_cognome,data_nascita,codice_fiscale,paziente_indirizzo,paziente_email,telefono,note,stato,stato_gestionale,equipaggio_minimo,capo_servizio_obbligatorio,foglio_viaggio_id,numero_foglio,importo_previsto,importo_finale,modalita_tariffaria,documento_da_emettere,foglio_collegato:fogli_viaggio!servizi_giornalieri_foglio_viaggio_id_fkey(stato)').eq('mezzo',tabletMezzo).gte('data_servizio',tabletShiftDays(-7)).lte('data_servizio',tabletShiftDays(365)).order('data_servizio',{ascending:true}).order('ora_partenza_prevista',{ascending:true});
  if(r.error)return msg('tabletMsg','Aggiornamento non riuscito: '+r.error.message,'err');
  tabletServices=r.data||[];
  const ids=tabletServices.map(x=>x.id);
@@ -13928,7 +13933,7 @@ async function tabletRefreshList(){
  msg('tabletMsg','');renderTabletList();renderTabletDirect118();
  if(tabletCurrentService&&!document.getElementById('tabletDetail').classList.contains('hidden')){
   const newer=tabletServices.find(x=>x.id===tabletCurrentService.id);
-  if(newer&&newer.stato_gestionale!==tabletCurrentService.stato_gestionale){
+  if(newer&&(newer.stato_gestionale!==tabletCurrentService.stato_gestionale||newer.foglio_collegato?.stato!==tabletCurrentService.foglio_collegato?.stato)){
    tabletCurrentService=newer;renderTabletDetailHeader();
   }
  }
@@ -14672,7 +14677,7 @@ function renderTabletDetailHeader(){
  $('tabletActionBar').innerHTML='';
  if(!['ANNULLATO','CHIUSO'].includes(s.stato_gestionale)){
   const buttons=[];
-  if(!['PRESO IN CARICO','IN CORSO','COMPLETATO'].includes(s.stato)&&!['DA CONTABILIZZARE','CHIUSO'].includes(s.stato_gestionale)){
+  if(!['PRESO IN CARICO','IN CORSO','COMPLETATO'].includes(s.stato)&&!['DA CONTABILIZZARE','CHIUSO'].includes(s.stato_gestionale)&&!(s.foglio_collegato?.stato==='SOSPESO'&&s.data_servizio>todaySafe())){
    buttons.push(['PRENDI_IN_CARICO','Prendi in carico','yellow']);
   }
   $('tabletActionBar').innerHTML=buttons.map(([az,label,cl])=>'<button type="button" class="btn '+cl+'" data-tablet-act="'+az+'">'+label+'</button>').join('');
@@ -14682,6 +14687,7 @@ function renderTabletDetailHeader(){
 async function openTabletLinkedSheet(id){
  const s=tabletServices.find(x=>x.id===id);
  if(!s)return msg('tabletMsg','Servizio non trovato nell’elenco del mezzo. Aggiorna.','warn');
+ if(s.foglio_collegato?.stato==='SOSPESO')return openTabletService(id);
  tabletCurrentService=s;tabletCurrentSheet=null;
  $('tabletDetail').classList.remove('hidden');
  $('tabletServiceData').innerHTML='<h3>Foglio Viaggio da completare</h3><div class="tablet-fields">'+
@@ -14717,7 +14723,7 @@ async function openTabletService(id){
  tabletReadOnlyField('Equipaggio',crew.map(x=>x.nome_completo+' · '+x.ruolo).join(' | '))+
  tabletReadOnlyField('Note operative',isAssistanceManifestation(s.tipo_servizio)?extractEventContact(s.note).notes:s.note)+'</div>';
  renderTabletDetailHeader();await loadTabletSheet(id);
- msg('tabletDetailMsg','');$('tabletDetail').scrollIntoView({behavior:'smooth',block:'start'});
+ if(s.foglio_collegato?.stato!=='SOSPESO')msg('tabletDetailMsg','');$('tabletDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function tabletAct(action){
  if(!tabletCurrentService||tabletBusy)return;
@@ -14865,6 +14871,10 @@ async function loadTabletSheet(serviceId){
  if(r.error)return msg('tabletDetailMsg','Errore Foglio Viaggio: '+r.error.message,'err');
  if(!r.data){
   msg('tabletDetailMsg','Foglio Viaggio non ancora predisposto. Premi «Prendi in carico» per crearlo, dopo il completamento dell’equipaggio.','warn');return;
+ }
+ if(r.data.stato==='SOSPESO'){
+  tabletShowSheetIdentity(r.data);
+  msg('tabletDetailMsg','Foglio '+r.data.numero_foglio+' sospeso. Numero riservato. Prendi in carico il servizio dalla data prevista.','warn');return;
  }
  tabletCurrentSheet=r.data;let f=r.data,closed=f.stato==='CHIUSO';
  if(!closed&&f.km_partenza==null){
