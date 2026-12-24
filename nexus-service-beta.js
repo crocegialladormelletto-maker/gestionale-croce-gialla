@@ -1,4 +1,4 @@
-/* NEXUS: nuova interfaccia amministrativa. Solo presentazione dei moduli già esistenti.
+/* NEXUS: interfaccia operativa per Amministrazione e Centralino. Solo presentazione dei moduli già esistenti.
    Non sostituisce campi, listener, form, permessi, chiamate al database o RPC. */
 (() => {
   'use strict';
@@ -50,12 +50,14 @@
     if(element.dataset.nxTone!==tone[0])element.dataset.nxTone=tone[0];
     if(element.textContent!==tone[1])element.textContent=tone[1];
   };
-  // Production: the new workspace is the default for authorized administrators.
-  // The classic workspace remains available for the current browser session.
+  // Stessa interfaccia operativa per entrambi i ruoli già autorizzati.
+  // Mantiene i controlli nativi su dati/azioni amministrativi; nessun nuovo permesso.
   let enabled = true;
-  const authorized = () => document.body.classList.contains('cge-role-amministrazione') &&
-    !document.body.classList.contains('cge-role-centralino') &&
-    !!byId('app') && !byId('app').classList.contains('hidden');
+  const isCentralino = () => document.body.classList.contains('cge-role-centralino') && !document.body.classList.contains('cge-role-amministrazione');
+  const authorized = () => {
+    const admin=document.body.classList.contains('cge-role-amministrazione'),central=document.body.classList.contains('cge-role-centralino');
+    return admin!==central && !!byId('app') && !byId('app').classList.contains('hidden');
+  };
 
   // Do not assume a section's order: identify it by an existing, unique field.
   const findSection = (scope, id) => {
@@ -449,12 +451,15 @@
       const patientTab=buttons.find(b=>b.dataset.nxTab==='paziente');
       const patientLabel=event?'Referente':'Paziente';
       if(patientTab.textContent!==patientLabel)patientTab.textContent=patientLabel;
+      const tariffTab=buttons.find(b=>b.dataset.nxTab==='contabilita');
+      const tariffLabel=isCentralino()?'Tariffa':'Contabilità';
+      if(tariffTab.textContent!==tariffLabel)tariffTab.textContent=tariffLabel;
       if(statusBoard)statusBoard.hidden=!scope.classList.contains('nx-beta-on')||key!=='stato';
       if(detailStatusView)detailStatusView.hidden=!scope.classList.contains('nx-beta-on')||key!=='stato';
       if(draftCrew&&scope.classList.contains('nx-beta-on'))draftCrew.refresh();
       refreshSummary();
       refreshSignal();
-      const hint=key==='paziente'&&event?'Indica il referente della manifestazione. I dati non vengono memorizzati nell’anagrafica pazienti.':key==='varie'&&event&&id==='new'?'Puoi programmare la stessa assistenza su più date e allegare la documentazione.':hintsByTab[key]||'';
+      const hint=key==='contabilita'&&isCentralino()?'Tariffe e importi del servizio secondo i permessi già previsti. Emissione e registrazione contabile restano riservate all’Amministrazione.':key==='paziente'&&event?'Indica il referente della manifestazione. I dati non vengono memorizzati nell’anagrafica pazienti.':key==='varie'&&event&&id==='new'?'Puoi programmare la stessa assistenza su più date e allegare la documentazione.':hintsByTab[key]||'';
       if(hints.textContent!==hint)hints.textContent=hint; hints.hidden=!scope.classList.contains('nx-beta-on')||!hint;
     }
     function sync(){

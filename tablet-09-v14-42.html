@@ -6,6 +6,17 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>NEXUS MOBILE · Croce Gialla Emergenza</title>
+<script>
+ // I vecchi collegamenti Centralino devono aprire sempre l'unico gestionale operativo.
+ function cgeOpenCurrentCentralino(){
+  const target=new URL('/gestionale-croce-gialla/index.html',location.origin),current=new URL(location.href);
+  target.searchParams.set('area','centralino');target.searchParams.set('v','20261224-centralino1');
+  const service=current.searchParams.get('openService')||'';
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(service))target.searchParams.set('openService',service);
+  location.replace(target.href);
+ }
+ try{if(new URLSearchParams(location.search).get('area')==='centralino')cgeOpenCurrentCentralino()}catch(_){}
+ </script>
 <meta name="theme-color" content="#12375d">
 <meta name="application-name" content="Croce Gialla Emergenza">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3919,9 +3930,7 @@ async function enter(loginUser=null){
   await refreshMaster();await openRequestedServiceOrDashboard();return;
  }
  if(r.data.ruolo==='CENTRALINO'){
-  $('app').classList.remove('hidden');$('volApp').classList.add('hidden');$('monitorApp').classList.add('hidden');$('tabletApp').classList.add('hidden');$('who').textContent='Centralino Croce Gialla';applyRoleUI();
-  $('d').value=today();$('fd').value='';$('fdTo').value='';$('sd').value=today();$('exdate').value=today();
-  await refreshMaster();await openRequestedServiceOrDashboard();return;
+  cgeOpenCurrentCentralino();return;
  }
  if(r.data.ruolo==='MONITOR_SEDE'){
   $('app').classList.add('hidden');$('volApp').classList.add('hidden');$('tabletApp').classList.add('hidden');$('monitorApp').classList.remove('hidden');
