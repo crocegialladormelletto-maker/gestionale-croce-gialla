@@ -18,7 +18,7 @@ function datesafe(day){return /^\d{4}-\d{2}-\d{2}$/.test(txt(day))}
 function shiftFor(r,key){return arr(r).filter(x=>up(x.fascia)===key)}
 function model(input){
  const current=input.current||{},prev=input.previous||{},now=Number.isFinite(input.minute)?input.minute:romeMinutes(input.now||new Date());
- const slots=[],events=[],unplaced=[],vehicles=new Set(['06','07','08','09']);
+ const slots=[],events=[],unplaced=[],uncertainCodes=new Set(),vehicles=new Set(['06','07','08','09']);
  const actualVehicles=data(current.mz);actualVehicles.forEach(v=>{if(code(v.codice))vehicles.add(code(v.codice))});
  const pushUnplaced=(title,reason,target)=>unplaced.push({title,reason,target});
  for(const [kind,cfg] of Object.entries(kinds)){
@@ -57,7 +57,11 @@ function model(input){
    if(!v){if(!previous&&!closed)pushUnplaced(title,'Mezzo non indicato',target);return}
    vehicles.add(v);
    if(start===null||start>=DAY){
-    if(!previous&&!closed)pushUnplaced('Mezzo '+v+' · '+title,'Orario di partenza non indicato',target);
+    if(!previous&&!closed){
+     pushUnplaced('Mezzo '+v+' · '+title,'Orario di partenza non indicato',target);
+     // Un servizio attivo senza partenza verificabile non permette di dichiarare libero il mezzo.
+     if(s&&activeService(s))uncertainCodes.add(v);
+    }
     if(previous&&f&&open)pushUnplaced('Mezzo '+v+' · '+title,'Foglio del giorno precedente ancora aperto; orari da verificare',target);
     return;
    }
@@ -90,7 +94,7 @@ function model(input){
   const busyEvents=events.filter(e=>e.vehicle===v&&e.busy);
   const busy=busyEvents.length>0||openCodes.has(v);
   if(busy)return {vehicle:v,status:busyEvents.some(e=>e.group===0&&e.title.startsWith('118'))?'118 IN TURNO':openCodes.has(v)?'FOGLIO APERTO':'IMPEGNATO',kind:'busy',detail:txt(record?.tipologia)||'Mezzo'};
-  if(!record||allErrors||!status)return {vehicle:v,status:'DA VERIFICARE',kind:'unknown',detail:txt(record?.tipologia)||'Mezzo'};
+  if(!record||allErrors||!status||uncertainCodes.has(v))return {vehicle:v,status:'DA VERIFICARE',kind:'unknown',detail:txt(record?.tipologia)||'Mezzo'};
   return {vehicle:v,status:'NESSUN IMPEGNO',kind:'free',detail:txt(record.tipologia)||'Mezzo'};
  });
  const emergency=slots.find(s=>s.kind==='EMERGENZA'&&s.current);
