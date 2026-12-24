@@ -133,6 +133,12 @@
 @media(max-width:520px){.doc-quick-btn{align-items:flex-start}.doc-quick-icon{width:29px;height:29px;flex-basis:29px;font-size:15px}.doc-quick-btn strong{font-size:12px}.doc-quick-btn span.muted{font-size:10px}.stat b{font-size:23px}.doc-tabs{gap:3px}.doc-tab{padding:8px;font-size:11px}.doc-filter-box .grid4{grid-template-columns:1fr}.doc-filter-box .doc-search{grid-column:auto}.doc-dash-top .btn{font-size:12px}.doc-dash-row .btn{padding:6px!important}.head{padding:12px}.brand{min-width:170px}.logo{width:46px;height:46px}.brand strong{font-size:18px}}
 }
 
+
+@media screen{
+.doc-mail-overlay{position:fixed;inset:0;background:#142b438e;z-index:1000;display:grid;place-items:center;padding:15px}.doc-mail-dialog{width:min(720px,100%);max-height:92vh;max-height:92dvh;overflow:auto;background:white;border-radius:13px;border:1px solid #dce5ef;box-shadow:0 12px 45px #102e4c40}.doc-mail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:17px 20px;background:#173a5e;color:white;border-bottom:5px solid #f6cb44}.doc-mail-head h2{margin:0;font-size:21px}.doc-mail-head p{margin:5px 0 0;color:#dce8f4;font-size:12px}.doc-mail-body{padding:18px 20px}.doc-mail-attachment{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.doc-mail-confirm{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;background:#fff8df;border:1px solid #e8ce86;border-radius:8px;margin:12px 0;font-weight:650;font-size:12px}.doc-mail-confirm input{width:18px;height:18px;flex-shrink:0;margin:0}.doc-mail-actions{position:sticky;bottom:0;background:white;display:flex;justify-content:flex-end;gap:9px;padding:12px 0 4px;box-shadow:0 -4px 12px #fff}.doc-mail-history-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}.doc-mail-history-row:last-child{border-bottom:0}.doc-mail-history-row strong{font-size:12px}.doc-mail-hint{margin:8px 0;color:#60748a;font-size:12px}.doc-mail-body input:disabled,.doc-mail-body textarea:disabled{background:#f0f3f6}.doc-mail-body textarea{min-height:130px}
+@media(max-width:600px){.doc-mail-overlay{padding:6px}.doc-mail-body{padding:12px}.doc-mail-head{padding:12px}.doc-mail-attachment{grid-template-columns:1fr}.doc-mail-actions{position:static}.doc-mail-dialog{max-height:96dvh}}
+}
+
 </style>
 </head>
 <body>
@@ -140,7 +146,7 @@
  <div class="card">
   <div class="loginhead">
    <img class="js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo">
-   <h2 style="margin-bottom:4px">NEXUS DOCS</h2><div>Versione 1.38</div>
+   <h2 style="margin-bottom:4px">NEXUS DOCS</h2><div>Versione 1.39</div>
   </div>
   <div class="loginbody">
    <div><b>Accesso Amministrazione</b></div>
@@ -160,7 +166,7 @@
 <div id="app" class="shell hidden">
  <div class="top"><div class="head">
   <img class="logo js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo">
-  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>NEXUS DOCS · Documentale V1.38</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div>
+  <div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong>NEXUS DOCS · Documentale V1.39</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div>
   <a class="btn yellow" href="/gestionale-croce-gialla/" style="text-decoration:none">🚑 Gestionale operativo</a>
   <button id="out" class="btn secondary">Esci</button>
  </div><div class="stripe"></div></div>
@@ -225,7 +231,7 @@
     <div class="hero"><h2>📥 Nuovo protocollo</h2><p>Registra documenti in entrata, uscita o interni. Il numero viene assegnato automaticamente.</p></div>
     <div class="pad">
      <div class="section">
-      <div class="actions" style="justify-content:space-between"><div><h3 id="pTitle" style="margin:0">Nuovo protocollo</h3><div id="pCode" class="muted">Numerazione automatica.</div></div><button id="pNew" class="btn secondary">✚ Nuovo</button></div>
+      <div class="actions" style="justify-content:space-between"><div><h3 id="pTitle" style="margin:0">Nuovo protocollo</h3><div id="pCode" class="muted">Numerazione automatica.</div></div><div class="actions"><button id="pMailLetter" class="btn blue hidden" type="button" data-admin-only="true">✉ Invia lettera via email</button><button id="pNew" class="btn secondary">✚ Nuovo</button></div></div>
       <div class="doc-form-heading">1 · Dati del documento</div><div class="grid4" style="margin-top:10px">
        <div class="field"><label>Tipo *</label><select id="pType"><option>ENTRATA</option><option>USCITA</option><option>INTERNO</option></select></div>
        <div class="field"><label>Data documento</label><input id="pDocDate" type="date"></div>
@@ -524,7 +530,7 @@ Consigliere: Ragazzini Luisa</textarea></div>
 <div class="hero"><h1>✉️ Lettere su carta intestata</h1><p>Compila la corrispondenza ufficiale, visualizza l'anteprima e stampa in PDF A4.</p></div>
 <div class="pad">
 <div class="notice warn">Le bozze non protocollate restano in questo browser. Il numero ufficiale è assegnato dal server solo quando premi “Assegna protocollo”. Dopo la protocollazione non modificare il testo da firmare: per correzioni prepara un nuovo documento secondo le procedure interne.</div><div class="actions"><button id="ltAssignProtocol" class="btn orange" type="button">🔢 Assegna protocollo ufficiale</button><span id="ltProtocolState" class="pill b">Non protocollata</span></div>
-<div class="actions"><button id="ltNew" class="btn success" type="button">✚ Nuova lettera</button><button id="ltSave" class="btn yellow" type="button">💾 Salva bozza</button><button id="ltFacsimile" class="btn teal" type="button">👁 Anteprima di stampa</button><button id="ltPrint" class="btn success" type="button">🖨️ Stampa lettera</button><button id="ltPreview" class="btn blue" type="button">📄 Prepara PDF per ArubaSign</button><button id="ltPrintSigned" class="btn violet" type="button">✍️ PDF con firma del Presidente</button><button id="ltRemove" class="btn danger" type="button">Elimina bozza</button></div>
+<div class="actions"><button id="ltNew" class="btn success" type="button">✚ Nuova lettera</button><button id="ltSave" class="btn yellow" type="button">💾 Salva bozza</button><button id="ltFacsimile" class="btn teal" type="button">👁 Anteprima di stampa</button><button id="ltPrint" class="btn success" type="button">🖨️ Stampa lettera</button><button id="ltPreview" class="btn blue" type="button">📄 Prepara PDF per ArubaSign</button><button id="ltPrintSigned" class="btn violet" type="button">✍️ PDF con firma del Presidente</button><button id="ltMailLetter" class="btn blue" type="button" disabled>✉ Invia via email</button><button id="ltRemove" class="btn danger" type="button">Elimina bozza</button></div><p id="ltMailHint" class="doc-mail-hint">L’invio email è disponibile dopo aver archiviato il PDF firmato nel protocollo.</p>
 <div class="section" id="ltArchivePanel" style="margin:12px 0">
  <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
   <div><h3 style="margin:0">📚 Archivio lettere</h3><div class="muted">Lettere già salvate su questo dispositivo, comprese quelle protocollate. I PDF firmati digitalmente allegati al protocollo restano nell'Archivio documenti.</div></div>
@@ -552,6 +558,20 @@ Consigliere: Ragazzini Luisa</textarea></div>
  </div>
 </div>
 
+<div id="docMailOverlay" class="doc-mail-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="docMailTitle"><section class="doc-mail-dialog"><div class="doc-mail-head"><div><h2 id="docMailTitle">Invia lettera via email</h2><p id="docMailProtocol">Protocollo ufficiale · PDF archiviato</p></div><button id="docMailClose" class="btn secondary" type="button">✕ Chiudi</button></div><div class="doc-mail-body">
+<div class="field"><label>Mittente</label><input id="docMailFrom" value="amministrazione@crocegiallaemergenza.it" readonly></div>
+<div class="field" style="margin-top:10px"><label for="docMailTo">Email destinatario *</label><input type="email" id="docMailTo" maxlength="254" autocomplete="email" placeholder="indirizzo@esempio.it"></div>
+<div class="field" style="margin-top:10px"><label for="docMailSubject">Oggetto email *</label><input id="docMailSubject" maxlength="250"></div>
+<div class="field" style="margin-top:10px"><label for="docMailText">Testo email *</label><textarea id="docMailText" maxlength="6000"></textarea></div>
+<div class="doc-mail-attachment" style="margin-top:12px"><div class="field"><label for="docMailFile">PDF da allegare *</label><select id="docMailFile"><option value="">Caricamento…</option></select></div><button id="docMailPreview" class="btn secondary" type="button" disabled>📄 Apri PDF</button></div>
+<p class="doc-mail-hint">Verrà inviato il file esatto già archiviato, senza rigenerarlo o modificarne la firma. Limite invio: 10 MB per PDF. Questo non è un invio PEC.</p>
+<div id="docMailCheckWrap" class="doc-mail-confirm"><input id="docMailVerified" type="checkbox"><label for="docMailVerified">Ho verificato il PDF definitivo e la firma con Aruba, il destinatario e il testo dell’email.</label></div>
+<div id="docMailResendWrap" class="doc-mail-confirm hidden"><input id="docMailResend" type="checkbox"><label for="docMailResend">Questo PDF risulta già inviato a questo destinatario. Confermo un reinvio esplicito.</label></div>
+<div id="docMailMsg" aria-live="polite"></div><div id="docMailPrevious" class="muted"></div>
+<details class="doc-advanced" open><summary>📜 Storico invii del protocollo</summary><div id="docMailHistory" class="doc-mail-hint">Caricamento…</div><button id="docMailRefresh" type="button" class="btn secondary" style="margin-top:5px">↻ Aggiorna storico</button></details>
+<p class="doc-mail-hint">Lo storico è riservato all’amministrazione. L’accettazione da parte del servizio email non prova la consegna o la lettura; la copia è tracciata in NEXUS, non automaticamente nella Posta inviata di Thunderbird.</p>
+<div class="doc-mail-actions"><button id="docMailCancel" class="btn secondary" type="button">Annulla</button><button id="docMailSend" class="btn yellow" type="button" disabled>✉ Conferma e invia PDF</button></div>
+</div></section></div>
 <div id="verbPrint" class="hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
@@ -1001,6 +1021,7 @@ $('fSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renderDossiers
 $('fClear').onclick=()=>{$('fSearch').value='';$('fType').value='';$('fStatus').value='';renderDossiers()};
 
 function resetForm(){
+ $('pMailLetter').classList.add('hidden');
  currentId=null;currentDoc=null;attachments=[];$('pTitle').textContent='Nuovo protocollo';$('pCode').textContent='Numerazione automatica.';
  $('pType').value='ENTRATA';$('pDocDate').value=today();$('pCategory').value='ISTITUZIONALE';$('pStatus').value='ATTIVO';$('pStatus').disabled=true;
  $('pSender').value='';$('pRecipient').value='';$('pDeadline').value='';$('pObject').value='';$('pNotes').value='';$('pReserved').checked=false;$('pFiles').value='';$('pAttachments').innerHTML='';msg('pmsg','');
@@ -1022,10 +1043,12 @@ async function uploadFiles(docId,files){
  return errors;
 }
 async function loadAttachments(id){
+ $('pMailLetter').classList.add('hidden');
  const r=await sb.from('protocollo_allegati').select('id,storage_path,nome_file,dimensione_bytes,created_at').eq('documento_id',id).order('created_at');
  if(r.error)return msg('pmsg','Errore allegati: '+r.error.message,'err');
  attachments=r.data||[];$('pAttachments').innerHTML=attachments.length?'<div class="section"><h3>📎 Allegati</h3>'+attachments.map(a=>'<div class="box" style="margin:6px 0"><div class="actions" style="justify-content:space-between"><div><b>'+esc(a.nome_file)+'</b><br><span class="muted">'+esc(bytes(a.dimensione_bytes))+' · '+esc(dt(a.created_at))+'</span></div><button class="btn secondary" data-down="'+esc(a.id)+'">⬇ Scarica</button></div></div>').join('')+'</div>':'<div class="muted" style="margin-top:8px">Nessun allegato.</div>';
  document.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>downloadAttachment(b.dataset.down));
+ docMailProtocolButton();
 }
 async function downloadAttachment(id){
  const a=attachments.find(x=>x.id===id);if(!a)return;msg('pmsg','Download allegato...');
@@ -2704,7 +2727,7 @@ async function ltUseAI(mode){
 }
 $('ltAiGenerate').onclick=()=>ltUseAI('genera');$('ltAiImprove').onclick=()=>ltUseAI('migliora');
 function ltCurrentRecord(){return ltRead().find(x=>x.id===ltActive)||null}
-function ltState(){const x=ltCurrentRecord(),fixed=!!x?.protocolId;$('ltProtocol').value=x?.Protocol||'';$('ltProtocolState').textContent=fixed?'Protocollo '+x.Protocol+' · IN ATTESA FIRMA':'Non protocollata';$('ltAssignProtocol').disabled=fixed;const fields=['ltType','ltDate','ltRecipient','ltAddress','ltSubject','ltBody','ltRole','ltSigner'];fields.forEach(id=>$(id).readOnly=fixed);$('ltType').disabled=fixed;}
+function ltState(){const x=ltCurrentRecord(),fixed=!!x?.protocolId;docMailLetterButton(x);$('ltProtocol').value=x?.Protocol||'';$('ltProtocolState').textContent=fixed?'Protocollo '+x.Protocol+' · IN ATTESA FIRMA':'Non protocollata';$('ltAssignProtocol').disabled=fixed;const fields=['ltType','ltDate','ltRecipient','ltAddress','ltSubject','ltBody','ltRole','ltSigner'];fields.forEach(id=>$(id).readOnly=fixed);$('ltType').disabled=fixed;}
 async function ltStoreRecord(data){const rows=ltRead();if(!ltActive)ltActive='lettera-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);const i=rows.findIndex(x=>x.id===ltActive),v={...data,id:ltActive,savedAt:new Date().toISOString()};if(i<0)rows.unshift(v);else rows[i]=v;localStorage.setItem(ltKey(),JSON.stringify(rows));ltList();ltState();return v}
 $('ltAssignProtocol').onclick=async()=>{
  if(prof?.ruolo!=='AMMINISTRATORE')return msg('ltMsg','Accesso amministrativo necessario.','warn');
@@ -2738,6 +2761,103 @@ $('ltToProtocol').onclick=async()=>{
  }catch(e){msg('ltMsg','Caricamento non confermato: '+(e.message||String(e))+'. Verifica gli allegati del protocollo prima di riprovare.','err')}
  finally{btn.disabled=false}
 };
+
+/* Invio lettere ufficiali: allegato archiviato, conferma esplicita, storico centralizzato. */
+const DOC_MAIL_FROM='amministrazione@crocegiallaemergenza.it',DOC_MAIL_MAX=10*1024*1024;
+let docMailCtx=null,docMailFiles=[],docMailLogs=[],docMailReady=false,docMailHistoryReady=false,docMailBusy=false,docMailSeq=0,docMailLocalUncertain=new Map();
+function docMailIsLetter(p){return !!p&&p.tipo==='USCITA'&&p.categoria==='ISTITUZIONALE'&&p.stato!=='ANNULLATO'&&String(p.note||'').startsWith('Lettera su carta intestata.')}
+function docMailProtocolButton(){const ok=prof?.ruolo==='AMMINISTRATORE'&&docMailIsLetter(currentDoc)&&attachments.some(a=>String(a.nome_file||'').toLowerCase().endsWith('.pdf'));$('pMailLetter').classList.toggle('hidden',!ok)}
+function docMailLetterButton(rec){const ok=prof?.ruolo==='AMMINISTRATORE'&&!!rec?.protocolId&&rec.signatureStatus==='FIRMATO ARCHIVIATO'&&!!rec.signedFileName;$('ltMailLetter').disabled=!ok;$('ltMailHint').textContent=ok?'PDF firmato archiviato: puoi inviarlo da '+DOC_MAIL_FROM+'.':'L’invio email è disponibile dopo aver archiviato il PDF firmato nel protocollo.'}
+function docMailRecipient(){return $('docMailTo').value.trim().toLowerCase()}
+function docMailSelected(){return docMailFiles.find(f=>String(f.id)===$('docMailFile').value)}
+function docMailValidEmail(v){return v.length<=254&&/^[A-Z0-9.!#$%&'*+/=?^_{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,63}$/i.test(v)&&!v.includes('..')}
+function docMailPrior(){const f=docMailSelected(),to=docMailRecipient();return f&&to?docMailLogs.find(x=>String(x.allegato_id)===String(f.id)&&String(x.destinatario).toLowerCase()===to&&['IN_CORSO','ACCETTATA','ESITO_INCERTO'].includes(x.stato)):null}
+function docMailKey(){return [docMailCtx?.id||'',docMailSelected()?.id||'',docMailRecipient()].join('|')}
+function docMailUpdate(){
+ const f=docMailSelected(),p=docMailPrior(),to=docMailRecipient(),sub=$('docMailSubject').value.trim(),body=$('docMailText').value.trim(),unknown=docMailLocalUncertain.has(docMailKey());
+ $('docMailResendWrap').classList.toggle('hidden',p?.stato!=='ACCETTATA');if(p?.stato!=='ACCETTATA')$('docMailResend').checked=false;
+ const badPrior=p&&p.stato!=='ACCETTATA';
+ $('docMailPrevious').textContent=unknown||badPrior?'Invio precedente in corso o con esito incerto: verifica lo storico prima di qualsiasi reinvio.':p?.stato==='ACCETTATA'?'Il PDF risulta già accettato dal servizio per questo destinatario. Per reinviare, usa la conferma dedicata.':'';
+ $('docMailSend').disabled=!(prof?.ruolo==='AMMINISTRATORE'&&docMailCtx&&docMailReady&&docMailHistoryReady&&!docMailBusy&&f&&Number(f.dimensione_bytes)>0&&Number(f.dimensione_bytes)<=DOC_MAIL_MAX&&docMailValidEmail(to)&&sub&&sub.length<=250&&!/[\r\n]/.test(sub)&&body&&$('docMailVerified').checked&&!badPrior&&!unknown&&(!p||$('docMailResend').checked));
+ $('docMailSend').textContent=docMailBusy?'Invio in corso…':p?.stato==='ACCETTATA'?'✉ Conferma reinvio PDF':'✉ Conferma e invia PDF';
+ $('docMailPreview').disabled=!f||docMailBusy;
+ for(const id of ['docMailTo','docMailSubject','docMailText','docMailFile','docMailVerified','docMailResend','docMailClose','docMailCancel','docMailRefresh'])$(id).disabled=docMailBusy;
+}
+function docMailDrawHistory(){
+ const labels={ACCETTATA:'Accettata dal servizio',IN_CORSO:'In corso',NON_INVIATA:'Non inviata',ESITO_INCERTO:'Esito incerto'};
+ $('docMailHistory').innerHTML=docMailLogs.length?docMailLogs.map(x=>'<div class="doc-mail-history-row"><div><strong>'+esc(x.destinatario)+'</strong><div class="muted">'+esc(dt(x.created_at))+' · '+esc(x.nome_allegato||'PDF')+(x.reinvio_di?' · Reinvio':'')+'</div><div class="muted">'+esc(x.oggetto||'')+'</div>'+(x.errore?'<div class="muted">'+esc(x.errore)+'</div>':'')+'</div><span class="pill '+(x.stato==='ACCETTATA'?'g':x.stato==='NON_INVIATA'?'r':'')+'">'+esc(labels[x.stato]||x.stato)+'</span></div>').join(''):'<p class="muted">Nessun invio registrato per questa lettera.</p>';
+}
+async function docMailLoadHistory(){
+ if(!docMailCtx)return false;const seq=docMailSeq;
+ try{
+  const log=[];for(let off=0;;off+=200){const q=await sb.from('protocollo_email_log').select('id,documento_id,allegato_id,nome_allegato,mittente,destinatario,oggetto,stato,provider_message_id,errore,reinvio_di,created_at').eq('documento_id',docMailCtx.id).order('created_at',{ascending:false}).order('id',{ascending:false}).range(off,off+199);if(q.error)throw q.error;log.push(...(q.data||[]));if((q.data||[]).length<200)break}
+  if(seq!==docMailSeq)return false;docMailLogs=log;docMailHistoryReady=true;
+  // A definite outcome can clear a local uncertain marker; inconclusive cases stay blocked.
+  for(const x of log){const k=[docMailCtx.id,x.allegato_id,String(x.destinatario).toLowerCase()].join('|');if((x.stato==='ACCETTATA'||x.stato==='NON_INVIATA')&&docMailLocalUncertain.get(k)===x.id)docMailLocalUncertain.delete(k);}
+  docMailDrawHistory();docMailUpdate();return true;
+ }catch{if(seq===docMailSeq){docMailHistoryReady=false;$('docMailHistory').textContent='Storico non disponibile. Invio bloccato per evitare duplicazioni.';docMailUpdate()}return false}
+}
+async function docMailOpen(ctx){
+ if(prof?.ruolo!=='AMMINISTRATORE'||!ctx?.id||docMailBusy)return;
+ const seq=++docMailSeq;docMailCtx=ctx;docMailReady=false;docMailHistoryReady=false;docMailFiles=[];docMailLogs=[];
+ $('docMailProtocol').textContent=(ctx.code||'Protocollo ufficiale')+' · '+(ctx.subject||'Lettera');
+ $('docMailTo').value='';$('docMailSubject').value=((ctx.code?ctx.code+' · ':'')+(ctx.subject||'Lettera Croce Gialla Emergenza ODV')).slice(0,250);
+ $('docMailText').value='Buongiorno,\n\nsi trasmette in allegato la lettera'+(ctx.code?' prot. '+ctx.code:'')+'.\n\nCordiali saluti,\nCroce Gialla Emergenza ODV\nAmministrazione';
+ $('docMailFile').innerHTML='<option value="">Caricamento…</option>';$('docMailVerified').checked=false;$('docMailResend').checked=false;
+ $('docMailHistory').textContent='Caricamento…';msg('docMailMsg','Verifica del servizio email e del PDF archiviato…');
+ $('docMailOverlay').classList.remove('hidden');docMailUpdate();$('docMailTo').focus();
+ try{
+  const [config,files]=await Promise.all([
+   sb.functions.invoke('invia-lettera-email',{body:{action:'config'}}),
+   sb.from('protocollo_allegati').select('id,nome_file,dimensione_bytes,mime_type,storage_path,created_at').eq('documento_id',ctx.id).order('created_at',{ascending:false})
+  ]);
+  if(seq!==docMailSeq)return;
+  if(config.error||!config.data?.configured||config.data.mittente!==DOC_MAIL_FROM){msg('docMailMsg','Servizio email non disponibile per il mittente amministrazione. Nessun invio effettuato.','err');return}
+  if(files.error){msg('docMailMsg','PDF archiviato non verificabile. Nessun invio effettuato.','err');return}
+  docMailReady=true;
+  docMailFiles=(files.data||[]).filter(f=>f.mime_type==='application/pdf'&&String(f.nome_file).toLowerCase().endsWith('.pdf')&&(!ctx.fileName||f.nome_file===ctx.fileName));
+  $('docMailFile').innerHTML='<option value="">Seleziona il PDF</option>'+docMailFiles.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.nome_file)+' · '+esc(bytes(f.dimensione_bytes))+' · '+esc(dt(f.created_at))+'</option>').join('');
+  if(docMailFiles.length===1)$('docMailFile').value=String(docMailFiles[0].id);
+  if(!docMailFiles.length)msg('docMailMsg','Nessun PDF definitivo corrispondente trovato nel protocollo. Verifica prima l’archiviazione.','warn');
+  else msg('docMailMsg','');
+  await docMailLoadHistory();if(seq===docMailSeq)docMailUpdate();
+ }catch{if(seq===docMailSeq){docMailReady=false;msg('docMailMsg','Servizio email o allegato non disponibile. Nessun invio avviato.','err');docMailUpdate()}}
+}
+function docMailClose(){if(docMailBusy)return;docMailSeq++;$('docMailOverlay').classList.add('hidden');docMailCtx=null;docMailFiles=[];docMailLogs=[];docMailReady=false;docMailHistoryReady=false;docMailUpdate()}
+$('docMailClose').onclick=docMailClose;$('docMailCancel').onclick=docMailClose;
+$('docMailOverlay').onclick=e=>{if(e.target===$('docMailOverlay'))docMailClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('docMailOverlay').classList.contains('hidden'))docMailClose()});
+$('ltMailLetter').onclick=()=>{const r=ltCurrentRecord();if(prof?.ruolo==='AMMINISTRATORE'&&r?.protocolId&&r.signatureStatus==='FIRMATO ARCHIVIATO'&&r.signedFileName)docMailOpen({id:r.protocolId,code:r.Protocol,subject:r.Subject,fileName:r.signedFileName})};
+$('pMailLetter').onclick=()=>{if(prof?.ruolo==='AMMINISTRATORE'&&docMailIsLetter(currentDoc))docMailOpen({id:currentDoc.id,code:currentDoc.protocollo_codice,subject:currentDoc.oggetto,fileName:null})};
+for(const id of ['docMailTo','docMailFile'])$(id).addEventListener(id==='docMailTo'?'input':'change',()=>{$('docMailVerified').checked=false;$('docMailResend').checked=false;docMailUpdate()});
+for(const id of ['docMailSubject','docMailText'])$(id).addEventListener('input',()=>{$('docMailVerified').checked=false;docMailUpdate()});
+$('docMailVerified').onchange=docMailUpdate;$('docMailResend').onchange=docMailUpdate;$('docMailRefresh').onclick=docMailLoadHistory;
+$('docMailPreview').onclick=async()=>{const f=docMailSelected();if(!f||prof?.ruolo!=='AMMINISTRATORE')return;const w=window.open('','_blank');if(!w)return msg('docMailMsg','Consenti i popup per aprire il PDF archiviato.','warn');try{const r=await sb.storage.from('protocollo-documenti').download(f.storage_path);if(r.error||!r.data)throw Error('PDF non disponibile');const url=URL.createObjectURL(r.data);w.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000)}catch{try{w.close()}catch{}msg('docMailMsg','PDF non disponibile. Verifica l’allegato.','err')}};
+$('docMailSend').onclick=async()=>{
+ docMailUpdate();if($('docMailSend').disabled)return;
+ const f=docMailSelected(),prior=docMailPrior(),ctx=docMailCtx,to=docMailRecipient(),subject=$('docMailSubject').value.trim(),text=$('docMailText').value.trim(),key=docMailKey(),seq=docMailSeq;
+ if(!confirm((prior?'CONFERMA REINVIO':'CONFERMA INVIO')+'\n\nDa: '+DOC_MAIL_FROM+'\nA: '+to+'\nOggetto: '+subject+'\nAllegato: '+f.nome_file+'\n\n'+text+'\n\nConfermi l’invio di questa email con il PDF selezionato?'))return;
+ const requestId=crypto.randomUUID();docMailBusy=true;docMailUpdate();msg('docMailMsg','Invio in corso. Attendi la conferma; non ripetere l’operazione…');
+ try{
+  const r=await sb.functions.invoke('invia-lettera-email',{body:{action:'send',confirmed:true,request_id:requestId,documento_id:ctx.id,allegato_id:f.id,destinatario:to,oggetto:subject,testo:text,reinvio_di:prior?.id||null}});
+  if(seq!==docMailSeq)return;
+  if(r.error){
+   let body=null;try{body=await r.error.context?.json()}catch{}
+   const status=r.error.context?.status;
+   if(status>=400&&status<500){msg('docMailMsg',body?.error||'Invio non autorizzato o non valido. Verifica i dati e lo storico.','err')}
+   else{docMailLocalUncertain.set(key,requestId);msg('docMailMsg','Esito non confermato. Aggiorna lo storico e non ripetere l’invio senza verifica.','warn')}
+  }else if(r.data?.stato==='ACCETTATA'&&r.data?.ok){
+   $('docMailVerified').checked=false;$('docMailResend').checked=false;
+   msg('docMailMsg','Email accettata dal servizio per '+to+'. Invio tracciato in NEXUS; consegna finale non ancora verificata.','ok');
+  }else if(r.data?.stato==='NON_INVIATA'){
+   $('docMailVerified').checked=false;msg('docMailMsg',r.data.errore||'Il servizio ha rifiutato l’email. Nessun invio accettato.','err');
+  }else{
+   docMailLocalUncertain.set(key,requestId);msg('docMailMsg','Esito non confermato. Non ripetere l’invio senza verifica.','warn');
+  }
+ }catch{docMailLocalUncertain.set(key,requestId);msg('docMailMsg','Collegamento interrotto: esito non confermato. Non ripetere l’invio senza verifica.','warn')}
+ finally{if(seq===docMailSeq){await docMailLoadHistory();docMailBusy=false;docMailUpdate()}}
+};
+
 ltFill();ltState();
 
 (async()=>{const s=await sb.auth.getSession();if(s.data.session)enter()})();
