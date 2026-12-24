@@ -157,7 +157,40 @@ main.wrap{max-width:1280px;padding-inline:20px}.card{border:1px solid var(--line
 <script src="anomalie.js?v=20261222-nexus2"></script>
 <script>
 const SUPABASE_URL="https://ihottewckpwpwqzpxusl.supabase.co", SUPABASE_KEY="sb_publishable_K7aTp6hLR_Pcpn7UGvArLg_DEgBjlH4";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+// I tablet NEXUS MOBILE usano una sessione separata da quella del gestionale.
+// Il contesto seleziona solo lo storage: i permessi e il mezzo sono verificati sul server.
+function checklistEntryContext(href,referrer){
+ const page=new URL(href),q=page.searchParams;let ref=null;
+ try{const candidate=new URL(referrer);if(candidate.origin===page.origin&&candidate.pathname.startsWith('/gestionale-croce-gialla/'))ref=candidate}catch(_){}
+ const path=ref?.pathname||'',refArea=ref?.searchParams.get('area')||'';
+ const legacy07=path.endsWith('/tablet-07.html');
+ const legacyRoot=refArea==='tablet'&&(path.endsWith('/gestionale-croce-gialla/')||path.endsWith('/gestionale-croce-gialla/index.html'));
+ const modern=path.endsWith('/tablet-09-v14-42.html')&&refArea==='tablet';
+ const tablet=q.has('mezzo')||q.get('area')==='tablet'||legacy07||legacyRoot||modern;
+ const raw=q.get('mezzo')||(legacy07?'07':(legacyRoot||modern?ref.searchParams.get('mezzo'):''));
+ const mezzo=/^0[6789]$/.test(raw||'')?raw:'';
+ return {tablet,mezzo,legacy07,legacyRoot,isolated:tablet&&!legacy07&&!legacyRoot};
+}
+const checklistEntry=checklistEntryContext(location.href,document.referrer);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{
+ persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,
+ ...(checklistEntry.isolated?{storageKey:'cge-tablet-session-v20261123'}:{})
+}});
+let checklistAccessUser=null;
+function checklistTabletReturn(mezzo){
+ const vehicle=/^0[6789]$/.test(String(mezzo||''))?String(mezzo):'';
+ const file=checklistEntry.legacy07&&vehicle==='07'?'../tablet-07.html':checklistEntry.legacyRoot?'../':'../tablet-09-v14-42.html';
+ return file+'?area=tablet'+(vehicle?'&mezzo='+encodeURIComponent(vehicle):'');
+}
+function checklistReturnToLogin(){
+ if(checklistEntry.tablet){
+  alert('Sessione del tablet non valida o mezzo non corrispondente. Riapri NEXUS MOBILE del tuo mezzo e accedi dal tablet.');
+  location.href=checklistTabletReturn(checklistEntry.mezzo);
+ }else{
+  alert('Sessione non valida. Accedi al gestionale principale oppure apri la checklist dal tablet del mezzo.');
+  location.href='../';
+ }
+}
 let archiveCache=[],activeMezzo='',draftStorageKey='',draftReady=false,viewingArchivedRecord=false,crewAccess=null,crewRequest=0,activeFilter='all',saving=false,anomalyPanel=null,lastSavedId=null;
 const draftFieldIds=['mezzoPc','data','ora','compilatore','km','carburante','passaggio','noteFinali','scadenze','esito','firma'];
 function draftSnapshot(){
@@ -392,15 +425,14 @@ function validate(){
  return true;
 }
 async function currentAccess(){
- const {data:{session}}=await sb.auth.getSession();
- if(!session){
-  const refreshed=await sb.auth.refreshSession();
-  if(refreshed.error||!refreshed.data.session)return null;
- }
- const {data:{user}}=await sb.auth.getUser();
- if(!user)return null;
- const {data,error}=await sb.from('accessi_app').select('nome,ruolo,attivo,mezzo').single();
- if(error||!data?.attivo)return null;
+ const {data:{session},error:sessionError}=await sb.auth.getSession();
+ if(sessionError||!session)return null;
+ const {data:{user},error:userError}=await sb.auth.getUser();
+ if(userError||!user?.id||(checklistAccessUser&&user.id!==checklistAccessUser))return null;
+ const {data,error}=await sb.from('accessi_app').select('user_id,nome,ruolo,attivo,mezzo').eq('user_id',user.id).single();
+ if(error||!data?.attivo||data.user_id!==user.id||!['TABLET','AMMINISTRATORE','CENTRALINO'].includes(data.ruolo))return null;
+ // Mai usare una sessione amministrativa per una pagina aperta dal tablet.
+ if(checklistEntry.tablet&&(data.ruolo!=='TABLET'||!checklistEntry.mezzo||String(data.mezzo||'')!==checklistEntry.mezzo))return null;
  if(data.ruolo==='TABLET')activeMezzo=String(data.mezzo||'');
  return data;
 }
@@ -569,15 +601,13 @@ document.getElementById('newView').addEventListener('change',writeDraft);
 document.getElementById('newView').addEventListener('click',event=>{if(event.target.closest('.choice'))writeDraft()});
 window.addEventListener('pagehide',writeDraft);
 (async()=>{
- const access=await currentAccess();
- if(!access){
-  alert('Sessione non valida. Accedi al gestionale prima di compilare la checklist.');
-  location.href='../';
-  return;
- }
+ let access;
+ try{access=await currentAccess()}catch(e){alert('Connessione non disponibile. Riprova dal tablet o dal gestionale senza cancellare la bozza.');return}
+ if(!access){checklistReturnToLogin();return}
+ checklistAccessUser=access.user_id;
  if(access.ruolo==='TABLET'&&!['07','08','09'].includes(String(access.mezzo||''))){
   alert('La checklist ambulanze è disponibile solo per i mezzi 07, 08 e 09.');
-  location.href='../?area=tablet&mezzo='+encodeURIComponent(access.mezzo||'');
+  location.href=checklistTabletReturn(access.mezzo);
   return;
  }
  if(access.ruolo==='AMMINISTRATORE'||access.ruolo==='CENTRALINO'){
@@ -588,10 +618,9 @@ window.addEventListener('pagehide',writeDraft);
   document.title='Checklist Ambulanza '+activeMezzo+' - Croce Gialla Emergenza ODV';
   const h=document.querySelector('header h1'); if(h)h.textContent='Checklist Ambulanza '+activeMezzo;
   const a=document.querySelector('#archiveView .section-title'); if(a)a.textContent='Archivio checklist Ambulanza '+activeMezzo;
-  const back=document.getElementById('returnMainChecklist'); if(back){back.href='../tablet-09-v14-42.html?area=tablet&mezzo='+encodeURIComponent(activeMezzo);back.textContent='← Torna al tablet '+activeMezzo;}
+  const back=document.getElementById('returnMainChecklist'); if(back){back.href=checklistTabletReturn(activeMezzo);back.textContent='← Torna al tablet '+activeMezzo;}
  }
- const auth=await sb.auth.getUser();
- if(auth.data?.user?.id)draftStorageKey='cge_checklist_ambulanze_draft_v1_'+auth.data.user.id+(access.ruolo==='TABLET'?'_'+activeMezzo:'_pc');
+ draftStorageKey='cge_checklist_ambulanze_draft_v1_'+checklistAccessUser+(access.ruolo==='TABLET'?'_'+activeMezzo:'_pc');
  crewAccess=access;
  if(window.NexusAnomalie&&['TABLET','AMMINISTRATORE','CENTRALINO'].includes(access.ruolo)){
   anomalyPanel=window.NexusAnomalie.mount({client:sb,container:byId('anomalyView'),access});
