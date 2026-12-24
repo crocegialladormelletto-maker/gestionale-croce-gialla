@@ -1153,7 +1153,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="agendaMaintenance" class="surface hidden" data-admin-only="true"><h2>Agenda manutenzioni</h2><div id="agendaMaintenanceMsg"></div></section>
  <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
 <section id="agendaEvents" class="surface hidden" style="padding:22px"><h2>Eventi e manifestazioni</h2><div id="agendaEventsMsg"></div></section>
-<section id="dash" class="surface dash-essential"><div class="hero"><div class="radar-date" id="radarDate"></div><h1>Radar operativo</h1><p>Quadro di mezzi, turni, servizi e criticità di oggi.</p><div class="actions"><button class="btn yellow jump" data-v="calendar">📅 Calendario servizi</button><button class="btn secondary jump" data-v="emergency">🚨 Emergenza 118</button><button class="btn secondary jump" data-v="dimissioni">🚑 Turni Dimissioni</button><button class="btn secondary jump" data-v="assistance">🎪 Assistenze</button><button class="btn secondary jump" data-v="shifts">👥 Turni</button><button class="btn secondary jump" data-v="new">✚ Nuovo servizio</button><button class="btn secondary" id="dashDuplicateService" type="button">📑 Duplica</button><button class="btn secondary jump" data-v="communications">📣 Comunicazioni</button></div></div><div class="pad">
+<section id="dash" class="surface dash-essential"><div class="hero"><div class="radar-date" id="radarDate"></div><h1>Radar operativo</h1><p>Quadro di mezzi, turni, servizi e criticità di oggi.</p></div><div class="pad">
 <div id="cgeDashboardAgendas" class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:16px">
  <div id="cgeDashPresidentBox" data-admin-only="true" class="card" style="padding:16px;border-top:5px solid #ffdb17">
   <h3>📅 Appuntamenti Presidente</h3><div id="cgeDashPresidentList">Caricamento appuntamenti...</div>
@@ -8289,14 +8289,6 @@ $('statsExport')?.addEventListener('click',()=>{
 document.querySelectorAll('[data-stats-go]').forEach(x=>x.addEventListener('click',()=>openStatsDetail(x.dataset.statsGo)));
 
 
-// Dashboard: accesso alla duplicazione già disponibile per ogni riga dei Servizi.
-$('dashDuplicateService').onclick=async()=>{
- if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
- await view('services');
- const search=$('fq');
- if(search){search.focus();search.scrollIntoView({block:'center',behavior:'smooth'});}
- msg('smsg','Cerca il servizio da copiare (paziente, destinazione o numero foglio viaggio), quindi clicca «📑 Duplica» sulla sua riga. La copia sarà da verificare prima del salvataggio.','ok');
-};
 
 async function loadServices(){
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
