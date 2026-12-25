@@ -1540,7 +1540,16 @@ async function enter(){
  academyUserId=user.id;
  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=(r.data.nome||'Amministrazione')+' · '+user.email;await loadAll();
 }
-$('loginBtn').onclick=async()=>{msg('loginMsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});if(r.error)return msg('loginMsg',r.error.message,'err');enter()};
+$('loginBtn').onclick=async()=>{
+ const button=$('loginBtn');if(button.disabled)return;button.disabled=true;
+ msg('loginMsg','Accesso in corso...');
+ try{
+  const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  if(r.error)return msg('loginMsg',r.error.message,'err');
+  await enter();
+ }catch(error){academyLogin('Accesso non riuscito: '+(error?.message||String(error)))}
+ finally{button.disabled=false}
+};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
 $('logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
 $('backMain').onclick=()=>location.href='../';
