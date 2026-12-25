@@ -69,6 +69,16 @@ main.wrap{max-width:1280px;padding-inline:20px}.card{border:1px solid var(--line
 @media(max-width:560px){main.wrap{padding-inline:10px}.meta{padding:12px;gap:10px}#checkOverview{top:0;padding:10px}.overview-stat strong{font-size:20px}.overview-grid{gap:5px}.overview-stat{padding:8px}.quick-nav{gap:7px}.quick-nav>label{min-width:125px}.items .row{grid-template-columns:1fr;gap:7px;padding:13px 3px}.items .choices{justify-content:flex-start}.choices .choice{flex:1;min-width:56px}.row .note[data-note]{grid-column:1}.section-toggle{padding:9px 12px;font-size:14px}.section-toggle small{font-size:11px}.tabs a{margin-left:0!important;width:100%}.tabs button{padding:10px}.items .row,#checklist .card,#finalOutcome{scroll-margin-top:0}.legend{gap:7px;font-size:11px}#checkOverview{position:static}}
 @media print{#anomalyView,.legend,#filterEmpty,.quick-nav{display:none!important}.items .row{display:grid!important;grid-template-columns:1.1fr .9fr 1fr}.section-toggle{min-height:30px;padding:5px 8px;background:#e8eef5;color:#172033}.section-toggle::after{display:none}.choice:not(.sel){display:none}.note{min-height:26px}.card{box-shadow:none}}
 </style>
+<style id="check-functional-css">
+.functional-notice{margin:12px 0;padding:14px 16px;border:1px solid #d5e0ed;border-left:5px solid #ffd21c;background:#f5f9fe;border-radius:12px;color:#0b2d57}
+.functional-notice strong{font-size:16px}.functional-notice p{margin:6px 0 8px;font-size:13px;line-height:1.45}
+#functionalCount{font-weight:750;margin:8px 0}
+#functionalJump{border:1px solid #bdcfe1;border-radius:8px;padding:8px 11px;font-weight:700;cursor:pointer}
+#checklist .functional-row{background:#edf5fc;border-left:4px solid #1b6ba3}
+#checklist .item-name small{display:block;font-size:11px;margin-top:3px;font-weight:700;line-height:1.3}
+#checklist .functional-tag{color:#0b2d57}#checklist .presence-tag{color:#596e82}
+@media print{#functionalJump,.functional-notice button{display:none!important}}
+</style>
 </head>
 <body>
 <header><div class="wrap"><div class="brand"><img class="mark" src="../icons/icon-192-v6.png" alt="Logo Croce Gialla Emergenza ODV"><div><div class="header-kicker">NEXUS / Operatività mezzi</div><h1>Checklist Ambulanza</h1><div class="sub">NEXUS · Croce Gialla Emergenza ODV · Controllo mezzi</div></div></div></div></header>
@@ -102,11 +112,12 @@ main.wrap{max-width:1280px;padding-inline:20px}.card{border:1px solid var(--line
 <button type="button" class="light crew-use" id="crewRefresh">Aggiorna equipaggio</button>
 <p style="font-size:12px;margin:8px 0 0">Il calendario suggerisce i nominativi del turno; seleziona chi sta realmente compilando. La firma rimane manuale.</p>
 </div></div>
+<div id="functionalNotice" class="functional-notice"><strong>Verifica funzionamento dei presidi</strong><p>Presenza del presidio e prova funzionale sono due controlli distinti. Seleziona OK per la prova solo dopo aver verificato il funzionamento secondo le istruzioni del dispositivo e le procedure dell’associazione. Dal 1° gennaio 2027, per dichiarare OPERATIVO occorre completare le verifiche applicabili senza anomalie funzionali. Usa N.A. solo se non applicabile, motivandolo.</p><div id="functionalCount" aria-live="polite">Caricamento verifiche…</div><button type="button" class="light" id="functionalJump">Mostra solo verifiche funzionali</button></div>
 <div id="checkOverview" aria-label="Riepilogo controlli">
 <div class="overview-heading"><strong>Avanzamento checklist</strong><span id="overviewPct" class="overview-pct">0%</span></div><div class="overview-grid"><div class="overview-stat"><strong id="checkedCount">0</strong>Compilati</div><div class="overview-stat pending-stat"><strong id="remainingCount">0</strong>Da controllare</div><div class="overview-stat alert-stat"><strong id="anomalyCount">0</strong>Anomalie</div></div>
 <div class="progress-line" role="progressbar" aria-label="Controlli compilati" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressBar"></span></div>
 <div class="quick-nav"><label>Vai a una sezione<select id="sectionJump"><option value="">Seleziona sezione…</option></select></label><label>Cerca un controllo<input type="search" id="itemSearch" placeholder="Es. DAE, ossigeno, guanti"></label></div>
-<div class="filter-actions" id="filterActions"><button type="button" data-filter="all" aria-pressed="true">Tutti</button><button type="button" data-filter="pending" aria-pressed="false">Da controllare</button><button type="button" data-filter="anomaly" aria-pressed="false">Anomalie</button><button type="button" id="toggleSections">Comprimi sezioni</button><button type="button" class="next-control" id="nextPending">Prossimo da controllare ↓</button><a href="#finalOutcome" style="font-weight:700;color:#0b2d57">Vai all’esito ↓</a></div>
+<div class="filter-actions" id="filterActions"><button type="button" data-filter="all" aria-pressed="true">Tutti</button><button type="button" data-filter="pending" aria-pressed="false">Da controllare</button><button type="button" data-filter="anomaly" aria-pressed="false">Anomalie</button><button type="button" data-filter="functional" aria-pressed="false">Funzionali</button><button type="button" id="toggleSections">Comprimi sezioni</button><button type="button" class="next-control" id="nextPending">Prossimo da controllare ↓</button><a href="#finalOutcome" style="font-weight:700;color:#0b2d57">Vai all’esito ↓</a></div>
 </div>
 <div class="legend"><span><b class="ok-text">OK</b> conforme</span><span><b class="ko-text">KO</b> anomalia / non conforme</span><span><b>N.A.</b> non applicabile al mezzo</span><span>Compila ogni voce singolarmente.</span></div><div id="filterEmpty" hidden>Nessun controllo corrispondente. Prova a cambiare filtro o ricerca.</div><div id="checklist"></div>
 
@@ -139,7 +150,7 @@ main.wrap{max-width:1280px;padding-inline:20px}.card{border:1px solid var(--line
 
 <section id="archiveView" class="hidden">
 <div class="card archive-only">
-<div class="section-title">Archivio checklist Ambulanza</div>
+<div class="section-title">Archivio checklist Ambulanza</div><div class="card hidden" id="archiveDailyPanel" style="margin:12px;padding:13px;border-left:4px solid #0b2d57"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>Controlli registrati oggi · 07 / 08 / 09</strong><button class="light" type="button" id="archiveDailyRefresh">Aggiorna</button></div><div id="archiveDailyGrid" role="status" aria-live="polite">Caricamento…</div></div>
 <div class="meta">
 <div><label>Filtra data<input id="filterDate" type="date" oninput="displayArchive()"></label></div>
 <div><label>Filtra compilatore<input id="filterName" oninput="displayArchive()" placeholder="Cerca nome"></label></div>
@@ -155,6 +166,7 @@ main.wrap{max-width:1280px;padding-inline:20px}.card{border:1px solid var(--line
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script src="anomalie.js?v=20261222-nexus2"></script>
+<script src="sicurezza.js?v=20261225-1"></script>
 <script>
 const SUPABASE_URL="https://ihottewckpwpwqzpxusl.supabase.co", SUPABASE_KEY="sb_publishable_K7aTp6hLR_Pcpn7UGvArLg_DEgBjlH4";
 // I tablet NEXUS MOBILE usano una sessione separata da quella del gestionale.
@@ -289,6 +301,7 @@ const sections = [
 {title:'Zaino principale · Sacca gialla RIA pediatrica',items:['AMBU','Canule Guedel','Raccordo ossigeno','Maschere AMBU','Reservoire','Filtro']}
 ];
 
+const safety=window.NexusChecklistSafety;
 let responses={};
 function key(section,item){return section+'||'+item}
 function choiceButtons(sec,item,opts=['OK','KO','N.A.']){
@@ -312,8 +325,14 @@ function renderChecklist(){
   (s.items||[]).forEach(item=>{
    const k=key(s.title,item);
    const row=document.createElement('div');row.className='row';
-   row.innerHTML='<div class="item-name">'+esc(item)+'</div>'+choiceButtons(s.title,item)+'<input class="note" data-note="'+esc(k)+'" placeholder="Nota (obbligatoria se KO)" oninput="setNote(this)">';
+   const functional=safety?.devices.find(d=>d.presence===k);
+   row.innerHTML='<div class="item-name">'+esc(item)+(functional?' <small class="presence-tag">Presenza / condizioni</small>':'')+'</div>'+choiceButtons(s.title,item)+'<input class="note" data-note="'+esc(k)+'" placeholder="Nota (obbligatoria se KO)" oninput="setNote(this)">';
    box.appendChild(row);
+   if(functional){
+    const functionalItem=item+safety.suffix, fk=key(s.title,functionalItem), functionalRow=document.createElement('div');functionalRow.className='row functional-row';functionalRow.dataset.functional='true';
+    functionalRow.innerHTML='<div class="item-name">'+esc(item)+' <small class="functional-tag">Prova funzionale</small></div>'+choiceButtons(s.title,functionalItem)+'<input class="note" data-note="'+esc(fk)+'" placeholder="Motiva KO o N.A." oninput="setNote(this)">';
+    box.appendChild(functionalRow);
+   }
   });
   (s.special||[]).forEach(sp=>{
    const k=key(s.title,sp.name);const row=document.createElement('div');row.className='row';
@@ -344,6 +363,7 @@ const hasValue=v=>v!=null&&String(v).trim()!=='';
 function updateOverview(){
  const rows=[...document.querySelectorAll('[data-check-key]')];
  if(!byId('checkedCount'))return;
+ const f=safety?.assess(responses), fCount=byId('functionalCount');if(fCount)fCount.textContent=f?('Esiti registrati '+f.recorded+'/'+f.total+' · conformi/applicabilità verificata '+f.ready+'/'+f.total+(f.ko?' · criticità '+f.ko:'')):'Modulo funzionale non disponibile. Ricarica la pagina; la bozza non viene cancellata.';
  const done=rows.filter(r=>hasValue(responses[r.dataset.checkKey]?.value));
  const anomalies=rows.filter(r=>anomalyValues.has(responses[r.dataset.checkKey]?.value));
  const pending=rows.length-done.length;
@@ -351,7 +371,7 @@ function updateOverview(){
  const pct=rows.length?Math.round(done.length*100/rows.length):0;byId('overviewPct').textContent=pct+'%';
  byId('progressBar').style.width=pct+'%';byId('progressBar').parentElement.setAttribute('aria-valuenow',String(pct));
  const search=byId('itemSearch').value.trim().toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- rows.forEach(row=>{const value=responses[row.dataset.checkKey]?.value;row.dataset.anomaly=String(anomalyValues.has(value));const name=row.dataset.checkKey.toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');row.hidden=(activeFilter==='pending'?hasValue(value):activeFilter==='anomaly'?!anomalyValues.has(value):false)||!!(search&&!search.split(/\s+/).every(term=>name.includes(term)));row.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===value)));});
+ rows.forEach(row=>{const value=responses[row.dataset.checkKey]?.value;row.dataset.anomaly=String(anomalyValues.has(value));const name=row.dataset.checkKey.toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');row.hidden=(activeFilter==='pending'?hasValue(value):activeFilter==='anomaly'?!anomalyValues.has(value):activeFilter==='functional'?row.dataset.functional!=='true':false)||!!(search&&!search.split(/\s+/).every(term=>name.includes(term)));row.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===value)));});
  document.querySelectorAll('#checklist .card').forEach(card=>{const list=[...card.querySelectorAll('[data-check-key]')],n=list.filter(r=>hasValue(responses[r.dataset.checkKey]?.value)).length,ko=list.filter(r=>anomalyValues.has(responses[r.dataset.checkKey]?.value)).length;const btn=card.querySelector('.section-toggle');btn.querySelector('small').textContent=n+'/'+list.length+(ko?' · ⚠ '+ko:'');btn.classList.toggle('complete',n===list.length&&!ko);btn.classList.toggle('anomaly',ko>0);card.hidden=list.every(row=>row.hidden);const option=[...byId('sectionJump').options].find(o=>o.value===card.id);if(option)option.textContent=card.querySelector('.section-toggle span').textContent+' · '+n+'/'+list.length+(ko?' · ⚠ '+ko:'');});
  byId('filterEmpty').hidden=rows.some(r=>!r.hidden);
  const summary=byId('anomalySummary');
@@ -364,6 +384,7 @@ function setFilter(filter){
  updateOverview();
 }
 byId('filterActions').addEventListener('click',e=>{const filter=e.target.closest('[data-filter]');if(filter)setFilter(filter.dataset.filter)});
+byId('functionalJump').onclick=()=>{byId('itemSearch').value='';setFilter('functional');byId('checkOverview').scrollIntoView({block:'start'});};
 function openCheckSection(card){
  const box=card.querySelector('.items');box.hidden=false;box.previousElementSibling.setAttribute('aria-expanded','true');
 }
@@ -422,6 +443,9 @@ function validate(){
  for(const [id,label] of required){if(!document.getElementById(id).value){alert('Compila: '+label);document.getElementById(id).focus();return false}}
  const koNoNote=Object.entries(responses).filter(([k,v])=>v.value==='KO'&&!String(v.note||'').trim());
  if(koNoNote.length){alert('Inserisci una nota per tutte le voci segnate KO.');return false}
+ if(!safety){alert('Modulo delle verifiche funzionali non caricato. Ricarica la pagina: la bozza rimane salvata.');return false}
+ const functionalResult=safety.validateFunctional(responses,byId('data').value,byId('esito').value);
+ if(!functionalResult.ok){alert(functionalResult.reason);byId('itemSearch').value='';setFilter('all');const row=[...document.querySelectorAll('[data-check-key]')].find(r=>r.dataset.checkKey===functionalResult.key);if(row){openCheckSection(row.closest('.card'));row.scrollIntoView({block:'center'});row.querySelector('.choice,input')?.focus({preventScroll:true})}return false}
  return true;
 }
 async function currentAccess(){
@@ -516,8 +540,17 @@ async function openAnomalies(id){
  window.scrollTo(0,0);
 }
 byId('savedAnomalies').onclick=()=>openAnomalies(lastSavedId);
+let archiveDailyRequest=0;
+async function refreshArchiveDaily(access){
+ const request=++archiveDailyRequest,panel=byId('archiveDailyPanel'),grid=byId('archiveDailyGrid');
+ const staff=!!access&&['AMMINISTRATORE','CENTRALINO'].includes(access.ruolo);panel.classList.toggle('hidden',!staff);if(!staff)return;
+ if(!safety){grid.textContent='Riepilogo non disponibile. Ricarica la pagina.';return}
+ const day=safety.romeDay();grid.textContent='Aggiornamento controlli di oggi…';const result=await safety.loadToday(sb,day);if(request===archiveDailyRequest)safety.renderDaily(grid,result,day);
+}
+byId('archiveDailyRefresh').onclick=()=>renderArchive();
 async function renderArchive(){
- const access=await currentAccess();
+ let access;try{access=await currentAccess()}catch(e){access=null}
+ const dailyPromise=refreshArchiveDaily(access);
  if(!access){archiveBody.innerHTML='<tr><td colspan="8">Sessione non valida. Accedi dal gestionale principale o dal Tablet del mezzo.</td></tr>';return}
  let query=sb.from('checklist_ambulanze').select('*').order('created_at',{ascending:false});
  if(access.ruolo==='TABLET'){
@@ -526,7 +559,7 @@ async function renderArchive(){
  }
  const {data:rows,error}=await query;
  if(error){archiveCache=[];archiveBody.innerHTML='<tr><td colspan="8">Impossibile caricare l’archivio.</td></tr>';return}
- archiveCache=rows||[];displayArchive();
+ archiveCache=rows||[];displayArchive();await dailyPromise;
 }
 function filteredArchive(){
  const d=filterDate?.value||'',n=(filterName?.value||'').toLowerCase(),e=filterEsito?.value||'',v=byId('filterVehicle').value;
@@ -628,7 +661,8 @@ window.addEventListener('pagehide',writeDraft);
  }
  const wasRestored=restoreDraft();
  draftReady=true;
- if(wasRestored)await showView('new');
+ if(['AMMINISTRATORE','CENTRALINO'].includes(access.ruolo)&&new URLSearchParams(location.search).get('view')==='anomalies'&&anomalyPanel)await openAnomalies();
+ else if(wasRestored)await showView('new');
  else if(access.ruolo==='AMMINISTRATORE'||access.ruolo==='CENTRALINO')await showView('archive');
  else {await renderArchive();refreshCrew();}
 })();
