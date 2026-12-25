@@ -457,7 +457,7 @@ input,select,textarea{width:100%;border:1px solid #c9d5df;border-radius:8px;padd
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script>
 const SUPABASE_URL='https://ihottewckpwpwqzpxusl.supabase.co', KEY='sb_publishable_K7aTp6hLR_Pcpn7UGvArLg_DEgBjlH4';
-const sb=supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const sb=supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'cge-nexus-academy-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const academyRomeDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -1521,15 +1521,28 @@ document.querySelectorAll('[data-kpi-go]').forEach(card=>card.onclick=()=>{
 });
 $('closeNoOperational')?.addEventListener('click',()=>$('noOperationalSection').classList.add('hidden'));
 
+let academyUserId=null;
+function academyLogin(message){
+ academyUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden');
+ if(message)msg('loginMsg',message,'err');
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ if(academyUserId&&(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==academyUserId)))academyLogin('Sessione terminata. Accedi nuovamente.');
+});
 async function enter(){
- const u=await sb.auth.getUser();if(!u.data.user)return;
- const r=await sb.from('accessi_app').select('nome,ruolo,attivo').single();
- if(r.error||!r.data?.attivo||r.data.ruolo!=='AMMINISTRATORE'){await sb.auth.signOut();return msg('loginMsg','Accesso consentito esclusivamente all’Amministrazione.','err')}
- $('login').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=(r.data.nome||'Amministrazione')+' · '+u.data.user.email;await loadAll();
+ const u=await sb.auth.getUser();
+ if(u.error||!u.data.user)return academyLogin('Sessione non disponibile. Accedi nuovamente.');
+ const user=u.data.user;
+ // L'amministratore può vedere più accessi: verificare esclusivamente il proprio.
+ const r=await sb.from('accessi_app').select('user_id,nome,ruolo,attivo').eq('user_id',user.id).maybeSingle();
+ if(r.error)return academyLogin('Verifica dell’accesso non riuscita. Riprova.');
+ if(!r.data?.attivo||r.data.user_id!==user.id||r.data.ruolo!=='AMMINISTRATORE')return academyLogin('Accesso consentito esclusivamente all’Amministrazione.');
+ academyUserId=user.id;
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=(r.data.nome||'Amministrazione')+' · '+user.email;await loadAll();
 }
 $('loginBtn').onclick=async()=>{msg('loginMsg','Accesso in corso...');const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});if(r.error)return msg('loginMsg',r.error.message,'err');enter()};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
-$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
 $('backMain').onclick=()=>location.href='../';
 sb.auth.getSession().then(x=>{if(x.data.session)enter()});
 </script>

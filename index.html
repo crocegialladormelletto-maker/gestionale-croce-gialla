@@ -1162,7 +1162,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.01</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.02</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
 <div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
 <div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
@@ -4343,6 +4343,7 @@ async function refreshDashboardEmployeeCommitments(){
   box.classList.remove('dash-commitments-pulse');
   return;
  }
+ if(!await checkGestionaleAuth({silent:true}))return;
  const requestId=++window.cgeEmployeeCommitmentsRequestId;
  const day=todaySafe();
  const horizonDate=new Date(day+'T12:00:00');horizonDate.setDate(horizonDate.getDate()+7);
@@ -4484,23 +4485,31 @@ setInterval(()=>{
 },60000);
 
 let cgeAuthRecovery=null;
-async function checkGestionaleAuth(){
+function cgeSessionEnded(role){
+ if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return false;
+ // Invalidare stato e aggiornamenti del quadro, non i dati del database.
+ prof=null;cgeAuthorizedUserId=null;cgeCentralOperator=null;
+ window.cgeEmployeeCommitmentsRequestId++;
+ if(window._dashOpsTimer)clearTimeout(window._dashOpsTimer);
+ $('app').classList.add('hidden');
+ $('login').classList.remove('hidden');
+ applyVolunteerOnlyLogin();
+ msg(role==='CENTRALINO'?'cloginmsg':'lmsg','Sessione terminata o account cambiato. Accedi nuovamente.','warn');
+ return false;
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ // Nessuna chiamata asincrona a Supabase nel callback di Auth.
+ if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
+ if(event==='SIGNED_OUT'||(session?.user?.id&&String(session.user.id)!==String(cgeAuthorizedUserId)))
+  cgeSessionEnded(prof.ruolo);
+});
+async function checkGestionaleAuth({silent=false}={}){
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return true;
- const authorizedUserId=String(cgeAuthorizedUserId||'');
- const readStored=()=>{
-  try{return JSON.parse(localStorage.getItem('sb-ihottewckpwpwqzpxusl-auth-token')||'null')}catch(_){return null}
- };
+ const authorizedUserId=String(cgeAuthorizedUserId||''),role=prof.ruolo;
  const valid=s=>!!(authorizedUserId&&String(s?.user?.id||'')===authorizedUserId&&s?.access_token&&Number(s.expires_at||0)>Math.floor(Date.now()/1000));
- const rejectSession=()=>{
-  $('app').classList.add('hidden');
-  $('login').classList.remove('hidden');
-  msg(prof?.ruolo==='CENTRALINO'?'cloginmsg':'lmsg','Sessione terminata o account cambiato. Accedi nuovamente.','warn');
-  return false;
- };
- const stored=readStored();
- if(stored?.user?.id&&String(stored.user.id)!==authorizedUserId)return rejectSession();
- if(valid(stored))return true;
- // Supabase coordina il rinnovo tra schede. Non confondere un errore temporaneo con un logout.
+ const stillAuthorized=()=>String(cgeAuthorizedUserId||'')===authorizedUserId&&prof?.ruolo===role;
+ // Il client Auth ufficiale gestisce la sessione e il rinnovo del token.
+ // Non usare localStorage come prova che le richieste REST saranno autenticate.
  if(!cgeAuthRecovery){
   cgeAuthRecovery=(async()=>{
    try{return await sb.auth.getSession()}catch(error){return {error}}
@@ -4508,15 +4517,15 @@ async function checkGestionaleAuth(){
  }
  let timer;
  const result=await Promise.race([cgeAuthRecovery,new Promise(resolve=>{timer=setTimeout(()=>resolve({temporary:true}),6000)})]).finally(()=>clearTimeout(timer));
- const latest=readStored();
- if(latest?.user?.id&&String(latest.user.id)!==authorizedUserId)return rejectSession();
- if(valid(latest))return true;
+ if(!stillAuthorized())return false;
  const session=result?.data?.session;
- if(session?.user?.id&&String(session.user.id)!==authorizedUserId)return rejectSession();
- if(valid(session))return true;
+ if(session?.user?.id&&String(session.user.id)!==authorizedUserId)return cgeSessionEnded(role);
+ if(valid(session)&&!result?.error)return true;
  const code=String(result?.error?.code||'');
- if(!result?.temporary&&((!result?.error&&!session)||['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','user_not_found'].includes(code)))return rejectSession();
- alert('Verifica della sessione temporaneamente non disponibile. La schermata corrente resta aperta: riprova tra qualche secondo.');
+ if(!result?.temporary&&((!result?.error&&!session)||['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','user_not_found'].includes(code)))return cgeSessionEnded(role);
+ const warning='Verifica della sessione temporaneamente non disponibile. Riprova tra qualche secondo.';
+ if(silent)msg('dashOpsMsg',warning,'warn');
+ else alert(warning);
  return false;
 }
 async function view(v,options={}){
@@ -4676,7 +4685,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.01':'CGE NEXUS · V15.01');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.02':'CGE NEXUS · V15.02');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -4732,7 +4741,7 @@ async function enter(authenticatedUser=null,tabletAccessToken=null){
  try{
   r=tabletAccessToken
    ?await cgeFetchActiveAccess(currentUser,tabletAccessToken,isTabletOnlyMode())
-   :await sb.from('accessi_app').select('user_id,nome,ruolo,attivo,badge_personale,mezzo').single();
+   :await sb.from('accessi_app').select('user_id,nome,ruolo,attivo,badge_personale,mezzo').eq('user_id',currentUser.id).maybeSingle();
  }catch(err){
   msg(isTabletOnlyMode()?'tloginmsg':'lmsg','Impossibile verificare le autorizzazioni: '+(err?.message||String(err)),'err');
   return;
@@ -4741,7 +4750,7 @@ async function enter(authenticatedUser=null,tabletAccessToken=null){
  const role=String(r.data?.ruolo||'').toUpperCase();
  const target=isTabletOnlyMode()?'tloginmsg':isVolunteerOnlyMode()?'vlmsg':role==='CENTRALINO'?'cloginmsg':'lmsg';
  const textMsg=isTabletOnlyMode()||isVolunteerOnlyMode()?'Accesso non autorizzato o disattivato.':role==='CENTRALINO'?'Accesso Centralino non autorizzato o disattivato.':'Questo account non è autorizzato al Gestionale Croce Gialla. Verifica di non usare le credenziali del Magazzino Sanitario.';
- await sb.auth.signOut();return msg(target,textMsg,'err')
+ return msg(target,textMsg,'err')
 }
  // L'apertura del gestionale PRINCIPALE con una sessione tablet già presente
  // deve mostrare il login amministrativo, non deviare alla pagina del mezzo.
@@ -4980,7 +4989,7 @@ $('tpw').onkeydown=e=>{if(e.key==='Enter')$('tgo').click()};
 $('vpinToggle').onclick=()=>{const show=$('vpin').type==='password';$('vpin').type=show?'text':'password';$('vpinToggle').textContent=show?'Nascondi':'Mostra'};
 $('vgo').onclick=async()=>{const badge=$('vbadge').value.trim(),pin=$('vpin').value;if(!badge||!pin)return msg('vlmsg','Inserisci badge e PIN.','warn');const b=$('vgo');b.disabled=true;msg('vlmsg','Accesso in corso...');try{const r=await sb.auth.signInWithPassword({email:volunteerLoginEmail(badge),password:pin});if(r.error)return msg('vlmsg','Badge o PIN non validi: '+r.error.message,'err');try{if($('vremember').checked)localStorage.setItem('cge_volunteer_badge',badge);else localStorage.removeItem('cge_volunteer_badge')}catch(_){}await enter();if(!$('volApp').classList.contains('hidden'))msg('vlmsg','');else if($('vlmsg').textContent==='Accesso in corso...')msg('vlmsg','Accesso non completato: verifica che il badge sia attivo.','err');}catch(e){msg('vlmsg','Accesso non riuscito: '+(e?.message||String(e)),'err')}finally{b.disabled=false}};
 $('vpin').onkeydown=e=>{if(e.key==='Enter')$('vgo').click()};
-$('out').onclick=async()=>{resetPerson();await sb.auth.signOut(cgeCentralOperator?{scope:'local'}:undefined);location.reload()};
+$('out').onclick=async()=>{resetPerson();await sb.auth.signOut({scope:'local'});location.reload()};
 $('vout').onclick=async()=>{
  await sb.auth.signOut();
  // L'icona installata resta valida; ricarica l'HTML aggiornato, non una copia in cache.
@@ -7201,6 +7210,8 @@ function arubaServiceAmount(row){
 
 async function loadOperationalDashboard(){
  if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo))return;
+ if(!await checkGestionaleAuth({silent:true}))return;
+ const radarUserId=cgeAuthorizedUserId;
  const now=new Date(),day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const radarEnabled=!!(window.NexusRadar&&!$('dash').classList.contains('hidden'));
  if(radarEnabled)window.NexusRadar.markLoading?.();
@@ -7236,6 +7247,7 @@ async function loadOperationalDashboard(){
   adminDocsPromise,
   sb.rpc('cge_mezzi_turni_assegnati',{p_giorno:day})
  ]);
+ if(!prof||cgeAuthorizedUserId!==radarUserId)return;
  const errors=[emg,dim,ass,sv,fg,exp,mz,adminDocs,vehicleShifts].filter(x=>x?.error).map(x=>x.error.message);
  if(hoursData?.error)errors.push('Ore volontari: '+(hoursData.error.message||String(hoursData.error)));
  const emgRows=emg.data||[],dimRows=dim.data||[],assRows=ass.data||[],services=sv.data||[],fogli=fg.data||[],expRows=exp.data||[],mezzi=mz.data||[];
@@ -8215,6 +8227,7 @@ function openStatsDetail(kind){
 }
 
 async function dashboard(){
+ if(!['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo)||!await checkGestionaleAuth({silent:true}))return;
  void loadOperationalDashboard();
  const isCentral=prof?.ruolo==='CENTRALINO';
  const kPromise=isCentral?sb.rpc('cge_centralino_dashboard'):sb.from('v_dashboard_gestionale').select('*').single();
@@ -16272,7 +16285,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='15.01-sicurezza-20261225';
+const CGE_APP_BUILD='15.02-auth-session-20261225';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
