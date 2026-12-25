@@ -1042,6 +1042,59 @@ document.addEventListener('DOMContentLoaded',()=>{
 @media(max-width:520px){.em-header{gap:10px}.em-header>img.em-section-logo{width:48px;height:48px;max-width:48px;max-height:48px;flex-basis:48px}}
 @media print{.em-header>img.em-section-logo{width:48px;height:48px;max-width:48px;max-height:48px;flex-basis:48px}}
 </style>
+<style id="cge-grouped-menu-css">
+/* Solo navigazione del gestionale staff: stessi pulsanti e autorizzazioni nativi. */
+#app>.top .cge-menu-toggle{background:#ffffff12;color:#fff;border:1px solid #728da2;border-radius:9px;min-width:38px;min-height:38px;display:grid;place-items:center;position:relative;padding:7px;flex-shrink:0;cursor:pointer}
+#app>.top .cge-menu-toggle:hover{background:#ffffff26}
+#app>.top .cge-menu-toggle:focus-visible,#app #cgeStaffMenu button:focus-visible,#cgeStaffMenu summary:focus-visible{outline:2px solid #ffd324!important;outline-offset:2px}
+.cge-menu-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+.cge-menu-toggle[aria-expanded="false"] svg{transform:rotate(180deg)}
+.cge-menu-toggle.cge-menu-attention::after{content:"";position:absolute;right:3px;top:3px;border:1px solid #102d45;background:#ff6c73;width:9px;height:9px;border-radius:50%}
+@media(min-width:901px){
+ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout{grid-template-columns:clamp(245px,22vw,292px) minmax(0,1fr)!important}
+}
+body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-collapsed{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+#app>.layout.cge-menu-collapsed>#cgeStaffMenu{display:none!important}
+#app #cgeStaffMenu{background:#0d263b;border-color:#17384f;color:#e4edf4;padding:12px 10px 12px;border-radius:13px;scrollbar-color:#466276 transparent;scrollbar-width:thin;overflow-x:hidden}
+#app #cgeStaffMenu .cge-menu-pinbar{position:sticky;top:0;z-index:2;background:#0d263b;padding:3px 1px 11px;margin:-3px 0 9px;border-bottom:1px solid #2a4357}
+#cgeStaffMenu .cge-menu-caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 2px 10px}
+#cgeStaffMenu .cge-menu-caption>span{font-size:10px;font-weight:800;letter-spacing:1.05px;color:#91acbf}
+#cgeStaffMenu .cge-menu-caption small{font-size:9px;font-weight:650;color:#c5d9e7;border:1px solid #31516a;border-radius:5px;padding:3px 5px}
+#cgeStaffMenu .cge-menu-pinned{display:grid;gap:4px}
+#app #cgeStaffMenu .nav:not(.hidden){display:flex;align-items:center;gap:9px;width:100%;margin:0;min-height:38px;text-align:left;white-space:normal;line-height:1.22;font-size:12.5px;font-weight:550;padding:8px 8px;border:1px solid transparent!important;outline:none;box-shadow:none;background:transparent!important;color:#c8dbe8!important;border-radius:8px;filter:none;transform:none;transition:background .12s}
+#app #cgeStaffMenu .cge-menu-pinned .nav:not(.hidden){font-weight:750;background:#17384f!important;min-height:42px}
+#app #cgeStaffMenu .cge-menu-pinned .nav[data-v="new"]:not(.hidden){border-color:#678065!important}
+#app #cgeStaffMenu .nav:not(.hidden):hover{background:#213e53!important;color:#fff!important}
+#app #cgeStaffMenu .nav.active:not(.hidden){background:#29455a!important;color:#fff!important;font-weight:750;box-shadow:inset 3px 0 0 #ffd324}
+#app #cgeStaffMenu .nav.active .cge-menu-icon,#app #cgeStaffMenu .cge-menu-pinned .nav[data-v="new"] .cge-menu-icon{color:#ffd324}
+#app #cgeStaffMenu .nav.active:not(.hidden)::after{content:"";width:6px;height:6px;border-radius:50%;background:#ffd324;margin-left:auto;flex-shrink:0}
+#cgeStaffMenu .nav-label{flex:1;min-width:0;overflow-wrap:anywhere}
+#cgeStaffMenu .cge-menu-icon,#cgeStaffMenu .cge-menu-chevron{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#91b0c7}
+#cgeStaffMenu .cge-menu-group{margin-bottom:5px;border:1px solid transparent;border-radius:10px}
+#cgeStaffMenu .cge-menu-group[open]{background:#132f45;border-color:#264860;padding-bottom:5px}
+#cgeStaffMenu summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;color:#e5eff6;padding:10px 8px;border-radius:9px;font-size:13px;font-weight:750;cursor:pointer;user-select:none}
+#cgeStaffMenu summary::-webkit-details-marker{display:none}
+#cgeStaffMenu summary:hover{background:#203e54}
+#cgeStaffMenu summary .cge-menu-icon{color:#a6c1d5;width:19px;height:19px}
+#cgeStaffMenu .cge-menu-group[open] summary .cge-menu-icon{color:#ffd324}
+#cgeStaffMenu .cge-menu-group-label{flex:1;min-width:0}
+#cgeStaffMenu .cge-menu-group-count{background:#263f53;color:#c7d9e7;border-radius:6px;font-size:10px;padding:2px 5px;min-width:20px;text-align:center}
+#cgeStaffMenu .cge-menu-chevron{width:13px;height:13px;transition:transform .15s ease}
+#cgeStaffMenu .cge-menu-group[open] .cge-menu-chevron{transform:rotate(180deg)}
+#cgeStaffMenu .cge-menu-group.cge-menu-active:not([open]) summary{box-shadow:inset 3px 0 0 #ffd324;background:#203e54}
+#cgeStaffMenu .cge-menu-group.cge-menu-alert summary .cge-menu-group-count{background:#77343a;color:#fff;border:1px solid #f48383}
+#cgeStaffMenu .cge-menu-items{margin:0 5px 0 12px;padding-left:7px;border-left:1px solid #355267;display:grid;gap:2px}
+#app #cgeStaffMenu .nav.expiry-nav-alert:not(.hidden){border-color:#fb8181!important;box-shadow:inset 3px 0 0 #ff6c73;animation:none}
+#cgeStaffMenu .expiry-mini-badge{flex:0 0 auto;margin-left:auto;min-width:20px;height:20px;font-size:10px;background:#ffe5e5;color:#9c1d28}
+#cgeStaffMenu .cge-menu-footer{font-size:10px;color:#9ab4c7;padding:12px 3px 2px;border-top:1px solid #2a4357;margin-top:8px}
+@media(max-width:900px){
+ #app #cgeStaffMenu{display:block;position:relative;max-height:46vh;max-height:46dvh;overflow-y:auto;overflow-x:hidden;min-width:0;width:100%}
+ #app #cgeStaffMenu .cge-menu-pinned{grid-template-columns:1fr 1fr}
+ #app #cgeStaffMenu .nav:not(.hidden){min-height:42px}
+ #app>.top .cge-menu-toggle{min-width:34px;min-height:34px}
+}
+@media print{#app>.top .cge-menu-toggle{display:none!important}}
+</style>
 </head><body>
 
 <div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.96</div></div><div class="loginbody">
@@ -1108,47 +1161,55 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V14.99</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
-<div class="layout"><aside class="side">
-<button class="nav active" data-v="dash">⌂ Dashboard</button>
-<button class="nav" data-v="new">✚ Nuovo servizio</button>
-<!-- Gestione ordinari integrata nel Calendario; sezione storica preservata -->
-<button class="nav" type="button" data-admin-or-centralino="true" data-href="trasporti-multipaziente/">🚑 Trasporti multipaziente</button>
-<button class="nav" data-v="calendar">📅 Calendario servizi</button>
-<button class="nav" data-v="patients">🪪 Anagrafica pazienti</button>
-<button class="nav" data-v="emergency">🚨 Emergenza 118</button>
-<button class="nav" data-v="dimissioni">🚑 Turni Dimissioni</button>
-<button class="nav" type="button" data-admin-only="true" data-href="pedemontana/?v=20261212-preview1">🚑 Turni Pedemontana</button>
-<button class="nav" data-v="assistance">🎪 Manifestazioni e assistenze</button>
-<button class="nav" type="button" data-v="agendaPres" data-admin-only="true">📅 Appuntamenti Presidente</button>
-<button class="nav" type="button" data-v="agendaEvents">🎄 Calendario Eventi</button>
-<!-- Gestionale manifestazioni accessibile dalla sezione Manifestazioni e assistenze -->
-<button class="nav" data-v="travelSheets118">🚨 Fogli Viaggio 118</button>
-<button class="nav" data-v="travelSheets">📄 Fogli Viaggio</button>
-<button class="nav" type="button" data-href="registro-viaggi/?v=1.21" title="Registro ufficiale, report mensili, stampa e controlli">📊 Registro servizi</button>
-<button class="nav" data-v="services" title="Archivio, ricerca e duplicazione dei singoli servizi">🔎 Archivio e ricerca servizi</button>
-<button class="nav" data-v="crew" title="Gestione avanzata degli equipaggi dei servizi">👥 Gestione equipaggi</button>
-<button class="nav sep" data-v="people" data-people-filter="ACTIVE_VOL" data-admin-only="true">👥 Gestione personale</button>
-<button class="nav" type="button" data-admin-only="true" data-href="corsisti-prova/index.html">🎓 Corsisti</button>
-<button class="nav" data-v="communications">📣 Comunicazioni volontari</button>
-<button class="nav" type="button" data-admin-only="true" data-href="personale-formazione/">🎓 Personale e formazione</button>
-<button class="nav" data-v="shifts">🕒 Gestione turni</button>
-<button class="nav" data-v="availability">📅 Disponibilità volontari</button>
-<button class="nav sep" data-v="vehicles">🚐 Mezzi e scadenze</button>
- <button class="nav" type="button" data-v="agendaMaintenance" data-admin-only="true">🔧 Agenda manutenzioni</button><button class="nav" data-v="personnelExpiries">⏰ Scadenze personale <span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
-<button class="nav" type="button" data-href="checklist-ambulanze/?v=20261222-nexus-checklist">✅ Archivio checklist ambulanze</button>
-<button class="nav" data-v="tariffs">€ Tariffari</button>
-<button class="nav" type="button" data-admin-or-centralino="true" data-href="preventivi-rsa/?v=20261119-1">🧾 Preventivi RSA</button>
-<button class="nav" data-v="accounting" data-admin-only="true">🧾 Contabilità</button>
-
-<button class="nav" type="button" data-href="clienti-con-restrizioni/">⚠️ Clienti con Restrizioni</button>
-<button class="nav" data-v="primaNota" data-admin-only="true">📒 Prima Nota</button>
-<button class="nav" type="button" data-admin-only="true" data-href="rimborso-accise/">⛽ Rimborso Accise</button>
-<button class="nav" data-v="activityLog" data-admin-only="true">📋 Registro attività</button>
-<button class="nav" data-v="backup" data-admin-only="true">🔐 Backup & Export</button>
-<button class="nav" data-v="statistics" data-admin-only="true">📊 Statistiche</button>
-<button class="nav" data-v="accessi" data-admin-only="true">🔐 Accessi</button>
-</aside><main>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.00</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
+<div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
+<div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
+<details class="cge-menu-group" data-menu-group="0" open><summary><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8"/></svg><span class="cge-menu-group-label">Operatività</span><span class="cge-menu-group-count" aria-hidden="true">9</span><svg class="cge-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cge-menu-items">
+<button class="nav" type="button" data-admin-or-centralino="true" data-href="trasporti-multipaziente/"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h12v13H3zM15 10h4l3 5v4h-7M7 9v6m-3-3h6"/><circle cx="6" cy="19" r="2" fill="#132f45"/><circle cx="18" cy="19" r="2" fill="#132f45"/></svg><span class="nav-label">Trasporti multipaziente</span></button>
+<button class="nav" data-v="calendar"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="nav-label">Calendario servizi</span></button>
+<button class="nav" data-v="patients"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5 15c1-3 5-3 6 0m3-5h4m-4 4h4"/></svg><span class="nav-label">Anagrafica pazienti</span></button>
+<button class="nav" data-v="emergency"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19v-8a7 7 0 1 1 14 0v8M3 19h18M12 1v2M2 5l2 2m18-2-2 2M12 8v5"/></svg><span class="nav-label">Emergenza 118</span></button>
+<button class="nav" data-v="dimissioni"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h12v13H3zM15 10h4l3 5v4h-7M7 9v6m-3-3h6"/><circle cx="6" cy="19" r="2" fill="#132f45"/><circle cx="18" cy="19" r="2" fill="#132f45"/></svg><span class="nav-label">Turni Dimissioni</span></button>
+<button class="nav" type="button" data-admin-only="true" data-href="pedemontana/?v=20261212-preview1"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h12v13H3zM15 10h4l3 5v4h-7M7 9v6m-3-3h6"/><circle cx="6" cy="19" r="2" fill="#132f45"/><circle cx="18" cy="19" r="2" fill="#132f45"/></svg><span class="nav-label">Turni Pedemontana</span></button>
+<button class="nav" data-v="assistance"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg><span class="nav-label">Manifestazioni e assistenze</span></button>
+<button class="nav" type="button" data-v="agendaEvents"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="nav-label">Calendario Eventi</span></button>
+<button class="nav" type="button" data-href="clienti-con-restrizioni/"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 18H2zM12 9v5m0 3v.2"/></svg><span class="nav-label">Clienti con Restrizioni</span></button>
+</div></details>
+<details class="cge-menu-group" data-menu-group="1"><summary><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h7l2 3h9v12H3z"/></svg><span class="cge-menu-group-label">Registri</span><span class="cge-menu-group-count" aria-hidden="true">4</span><svg class="cge-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cge-menu-items">
+<button class="nav" data-v="travelSheets118"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19v-8a7 7 0 1 1 14 0v8M3 19h18M12 1v2M2 5l2 2m18-2-2 2M12 8v5"/></svg><span class="nav-label">Fogli Viaggio 118</span></button>
+<button class="nav" data-v="travelSheets"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></svg><span class="nav-label">Fogli Viaggio</span></button>
+<button class="nav" type="button" data-href="registro-viaggi/?v=1.21" title="Registro ufficiale, report mensili, stampa e controlli"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5C8 3 5 4 3 5v15c3-2 6-2 9 0 3-2 6-2 9 0V5c-2-1-5-2-9 0Zm0 0v15"/></svg><span class="nav-label">Registro servizi</span></button>
+<button class="nav" data-v="services" title="Archivio, ricerca e duplicazione dei singoli servizi"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="nav-label">Archivio e ricerca servizi</span></button>
+</div></details>
+<details class="cge-menu-group" data-menu-group="2"><summary><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/></svg><span class="cge-menu-group-label">Personale e turni</span><span class="cge-menu-group-count" aria-hidden="true">7</span><svg class="cge-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cge-menu-items">
+<button class="nav" data-v="crew" title="Gestione avanzata degli equipaggi dei servizi"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/></svg><span class="nav-label">Gestione equipaggi</span></button>
+<button class="nav sep" data-v="people" data-people-filter="ACTIVE_VOL" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/></svg><span class="nav-label">Gestione personale</span></button>
+<button class="nav" type="button" data-admin-only="true" data-href="corsisti-prova/index.html"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5-10 5zM6 10v6c4 3 8 3 12 0v-6m4-2v8"/></svg><span class="nav-label">Corsisti</span></button>
+<button class="nav" data-v="communications"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v13H9l-5 4zM8 8h8m-8 4h6"/></svg><span class="nav-label">Comunicazioni volontari</span></button>
+<button class="nav" type="button" data-admin-only="true" data-href="personale-formazione/"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5-10 5zM6 10v6c4 3 8 3 12 0v-6m4-2v8"/></svg><span class="nav-label">Personale e formazione</span></button>
+<button class="nav" data-v="shifts"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span class="nav-label">Gestione turni</span></button>
+<button class="nav" data-v="availability"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="nav-label">Disponibilità volontari</span></button>
+</div></details>
+<details class="cge-menu-group" data-menu-group="3"><summary><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 8 3v7c0 4-4 7-8 9-4-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span class="cge-menu-group-label">Mezzi e sicurezza</span><span class="cge-menu-group-count" aria-hidden="true">4</span><svg class="cge-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cge-menu-items">
+<button class="nav sep" data-v="vehicles"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h12v13H3zM15 10h4l3 5v4h-7M7 9v6m-3-3h6"/><circle cx="6" cy="19" r="2" fill="#132f45"/><circle cx="18" cy="19" r="2" fill="#132f45"/></svg><span class="nav-label">Mezzi e scadenze</span></button>
+<button class="nav" type="button" data-v="agendaMaintenance" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 6 18 2a7 7 0 0 1-7 11L5 19a2 2 0 0 1-3-3l6-6a7 7 0 0 1 6-8z"/></svg><span class="nav-label">Agenda manutenzioni</span></button>
+<button class="nav" data-v="personnelExpiries"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span class="nav-label">Scadenze personale</span><span id="personnelExpiryNavCount" class="expiry-mini-badge hidden">0</span></button>
+<button class="nav" type="button" data-href="checklist-ambulanze/?v=20261222-nexus-checklist"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg><span class="nav-label">Archivio checklist ambulanze</span></button>
+</div></details>
+<details class="cge-menu-group" data-menu-group="4"><summary><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 17v-6m5 6V7m5 10V4"/></svg><span class="cge-menu-group-label">Amministrazione</span><span class="cge-menu-group-count" aria-hidden="true">10</span><svg class="cge-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cge-menu-items">
+<button class="nav" data-v="tariffs"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 5a7 7 0 1 0 0 14M5 10h10M5 14h9"/></svg><span class="nav-label">Tariffari</span></button>
+<button class="nav" type="button" data-admin-or-centralino="true" data-href="preventivi-rsa/?v=20261119-1"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></svg><span class="nav-label">Preventivi RSA</span></button>
+<button class="nav" data-v="accounting" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 5a7 7 0 1 0 0 14M5 10h10M5 14h9"/></svg><span class="nav-label">Contabilità</span></button>
+<button class="nav" data-v="primaNota" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5C8 3 5 4 3 5v15c3-2 6-2 9 0 3-2 6-2 9 0V5c-2-1-5-2-9 0Zm0 0v15"/></svg><span class="nav-label">Prima Nota</span></button>
+<button class="nav" type="button" data-admin-only="true" data-href="rimborso-accise/"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h11v18M3 21h14M7 6h5v5H7zM15 12h3v6a2 2 0 0 0 4 0v-7l-4-5"/></svg><span class="nav-label">Rimborso Accise</span></button>
+<button class="nav" type="button" data-v="agendaPres" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="nav-label">Appuntamenti Presidente</span></button>
+<button class="nav" data-v="activityLog" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></svg><span class="nav-label">Registro attività</span></button>
+<button class="nav" data-v="backup" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 8 3v7c0 4-4 7-8 9-4-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span class="nav-label">Backup & Export</span></button>
+<button class="nav" data-v="statistics" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 17v-6m5 6V7m5 10V4"/></svg><span class="nav-label">Statistiche</span></button>
+<button class="nav" data-v="accessi" data-admin-only="true"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span class="nav-label">Accessi</span></button>
+</div></details>
+<div class="cge-menu-footer">CGE NEXUS · Croce Gialla Emergenza</div></aside><main>
 
 <section id="agendaMaintenance" class="surface hidden" data-admin-only="true"><h2>Agenda manutenzioni</h2><div id="agendaMaintenanceMsg"></div></section>
  <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
@@ -3782,9 +3843,42 @@ const euro=n=>'€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:
 const dt=x=>x?new Date(x).toLocaleString('it-IT'):'—';
 function msg(id,t,c=''){const e=$(id);if(e)e.innerHTML=t?'<div class="notice '+c+'">'+esc(t)+'</div>':''}
 function opts(list,val,label){return '<option value="">—</option>'+list.map(x=>'<option value="'+esc(x[val])+'">'+esc(label(x))+'</option>').join('')}
+/* Il menu modifica solo la presentazione: view(), permessi e collegamenti restano quelli nativi. */
+function cgeRefreshGroupedMenu(revealActive=false){
+ const side=document.getElementById('cgeStaffMenu'),toggle=document.getElementById('cgeStaffMenuToggle');if(!side||!toggle)return;
+ const central=document.body.classList.contains('cge-role-centralino'),admin=document.body.classList.contains('cge-role-amministrazione');
+ const roleLabel=document.getElementById('cgeStaffMenuRole'),roleName=central?'CENTRALINO':admin?'AMMINISTRAZIONE':'NEXUS';if(roleLabel&&roleLabel.textContent!==roleName)roleLabel.textContent=roleName;
+ // L'integrazione turni esistente accorpa equipaggi e disponibilità e sostituisce l'etichetta.
+ const shifts=side.querySelector('.nav[data-v="shifts"]');
+ if(shifts&&!shifts.querySelector('.nav-label')){const label=shifts.textContent.trim().replace(/^[^\p{L}]+/u,'');shifts.innerHTML='<svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span class="nav-label"></span>';shifts.querySelector('.nav-label').textContent=label;}
+ const visible=b=>!b.hidden&&!b.classList.contains('hidden')&&!(central&&b.dataset.adminOnly==='true');
+ const expiry=document.getElementById('personnelExpiryNavCount'),expiryNav=expiry?.closest('.nav'),expiryAlert=!!(expiry&&expiryNav&&visible(expiryNav)&&!expiry.classList.contains('hidden')&&Number(expiry.textContent)>0);
+ toggle.classList.toggle('cge-menu-attention',expiryAlert);
+ const active=side.querySelector('.nav.active');
+ side.querySelectorAll('.nav').forEach(button=>{if(button===active&&visible(button))button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
+ side.querySelectorAll('.cge-menu-group').forEach(group=>{
+  const allowed=[...group.querySelectorAll('.nav')].filter(visible),count=group.querySelector('.cge-menu-group-count'),contains=allowed.includes(active),alert=expiryAlert&&allowed.includes(expiryNav);
+  if(count&&count.textContent!==String(allowed.length))count.textContent=String(allowed.length);
+  group.classList.toggle('hidden',!allowed.length);group.classList.toggle('cge-menu-active',contains);group.classList.toggle('cge-menu-alert',alert);
+  if(revealActive&&contains&&!group.open)group.open=true;
+ });
+}
+function cgeBindGroupedMenu(){
+ const side=document.getElementById('cgeStaffMenu'),button=document.getElementById('cgeStaffMenuToggle'),layout=side?.parentElement;
+ if(!side||!button||!layout)return;
+ const update=closed=>{layout.classList.toggle('cge-menu-collapsed',closed);button.setAttribute('aria-expanded',String(!closed));const label=closed?'Riapri menu laterale':'Chiudi menu laterale';button.title=label;button.setAttribute('aria-label',label)};
+ button.onclick=()=>update(!layout.classList.contains('cge-menu-collapsed'));update(false);
+ // Altri moduli storici inseriscono Preventivi aziende e accorpano le voci dei turni.
+ // Osserva solo modifiche ai figli del menu, senza riscrivere i pulsanti o i permessi.
+ if(typeof MutationObserver!=='undefined')new MutationObserver(()=>cgeRefreshGroupedMenu(false)).observe(side,{childList:true,subtree:true});
+ cgeRefreshGroupedMenu(false);
+}
+cgeBindGroupedMenu();
+
 function selectView(v){
  document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('hidden',x.id!==v));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+ cgeRefreshGroupedMenu(true);
 }
 function serviceAttachmentSafeName(name){
  return String(name||'allegato.pdf').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,120)||'allegato.pdf';
@@ -4203,6 +4297,7 @@ function updatePersonnelExpiryNav(){
  const nav=document.querySelector('.nav[data-v="personnelExpiries"]'),badge=$('personnelExpiryNavCount');
  if(nav)nav.classList.toggle('expiry-nav-alert',urgent>0);
  if(badge){badge.textContent=String(alerts);badge.classList.toggle('hidden',alerts===0)}
+ cgeRefreshGroupedMenu(false);
 }
 function renderDashboardPersonnelExpiryAlert(){
  const box=$('dashPersonnelExpiryAlert'),countEl=$('dashPersonnelExpiryCount'),itemsEl=$('dashPersonnelExpiryItems');
@@ -4580,7 +4675,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V14.99':'CGE NEXUS · V14.99');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.00':'CGE NEXUS · V15.00');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -4592,6 +4687,7 @@ function applyRoleUI(){
  });
  if($('servicePayHead'))$('servicePayHead').classList.toggle('hidden',isCentral);
  if($('fvTotalHead'))$('fvTotalHead').classList.toggle('hidden',isCentral);
+ cgeRefreshGroupedMenu(false);
 }
 // Carica le autorizzazioni tablet tramite il token appena rilasciato da Auth.
 // Evita una seconda richiesta gestita dal lock di supabase-js durante signInWithPassword.
@@ -16173,7 +16269,7 @@ async function cgeAdminRefreshOpenAmount(){
 }
 setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
-const CGE_APP_BUILD='14.99-centralino-20261224';
+const CGE_APP_BUILD='15.00-menu-20261225';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
