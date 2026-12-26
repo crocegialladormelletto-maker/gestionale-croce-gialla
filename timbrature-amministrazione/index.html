@@ -2,7 +2,7 @@
 <html lang="it">
 <!-- NEXUS TIME 1.3 · 26/12/2026 -->
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.3.2-2026-12-26">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.4.0-2026-12-26">
 <title>NEXUS TIME · Croce Gialla Emergenza</title>
 <style>
 :root{--y:#ffdf00;--b:#173b72;--bg:#f4f7fb;--bd:#d7deea;--g:#15803d;--r:#b42318;--o:#a85b00;--m:#667085}
@@ -351,6 +351,14 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 @media print{.topHeader .timeMenuArrow{display:none!important}}
 @media screen{#sideMenu{top:102px;max-height:calc(100vh - 120px);overflow-y:auto}#sideMenu .cge-menu-pinned{grid-template-columns:1fr!important}#sideMenu .menuBadge{height:20px;min-width:20px;font-size:10px;padding:0 6px;flex-shrink:0}#sideMenu .menuGroupInner{background:transparent}#sideMenu .menuGroup summary{background:transparent}#sideMenu .menuGroup[open] summary{background:transparent}#sideMenu summary:hover{background:#203e54}#sideMenu .menuBadge.okBadge{background:#235c45;color:#e3f7ea}#sideMenu .menuBadge.dangerBadge{background:#77343a;color:white}#sideMenu .menuBadge.neutralBadge{background:#263f53;color:#c7d9e7}}
 @media(max-width:900px){#sideMenu{top:auto;max-height:46vh;max-height:46dvh}}
+</style><style id="timeCorrectionSimple">
+@media screen{
+.correctPick{display:grid;grid-template-columns:1.3fr minmax(210px,1fr) auto;gap:12px;align-items:end}.correctPick label,.correctSavePanel label{font-size:12px;color:#12375d;margin:0 0 6px}
+.correctDateNav{display:flex;align-items:center;gap:6px;min-width:0}.correctDateNav input{min-width:0;flex:1}.correctDateNav button{flex:none;padding:10px;min-height:43px}.correctDayMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.correctDayMetrics>div{border:1px solid #d5e0ea;border-left:4px solid #3c72a5;padding:12px;border-radius:10px;background:#f8fbff}.correctDayMetrics small{display:block;color:#60768a;font-size:10px;letter-spacing:.3px;font-weight:850}.correctDayMetrics b{display:block;font-size:24px;color:#12375d;margin-top:5px}
+.correctListHead{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;gap:8px}.simpleCorrectRow{display:grid;grid-template-columns:minmax(135px,1fr) minmax(115px,.9fr) minmax(116px,.9fr) auto;align-items:center;gap:12px;border:1px solid #d5e0ea;border-left:5px solid #aeb9c4;border-radius:10px;padding:12px;margin:7px 0;background:#fff}.simpleCorrectRow.entry{border-left-color:#2b9664}.simpleCorrectRow.exit{border-left-color:#376fa3}.simpleCorrectRow.pause{border-left-color:#dfa22a}.simpleCorrectRow.cancelled{opacity:.55;background:#f3f5f7}.simpleCorrectRow.pendingCancel{background:#fff1f1;border-left-color:#b42318}.simpleCorrectRow.newRow{background:#f0f8ff;border-left-color:#3a73a8}.simpleCorrectRow small{display:block;color:#60768a;font-size:11px;margin:2px 0}.simpleCorrectRow input{width:100%;font-size:17px;font-weight:750;color:#12375d;border:1px solid #cbd9e6;padding:10px}.simpleCorrectRow .correctOriginal b{font-size:18px;color:#456178}.correctTypePill{display:inline-block;font-size:12px;color:#12375d;font-weight:850}.correctAddBar{margin:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed #b3c9de;background:#f6faff;border-radius:10px;padding:12px}.correctAddBar .actions,.correctSaveActions .actions{display:flex;gap:8px;flex-wrap:wrap}.correctSavePanel{margin-top:16px;padding:15px;background:#f7fbff;border:1px solid #cbd9e8;border-radius:12px}.correctSaveActions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.correctPrimary{background:#ffdf00;color:#12375d;border:1px solid #e8c82e;padding:12px 18px;font-size:15px}.correctBottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}.correctBottom span{max-width:70%}.correctAdvanced{display:inline-block;margin-left:4px}.correctAdvanced summary{color:#60768a;cursor:pointer;font-size:11px}.correctAdvanced[open] summary{margin-bottom:5px}.registerCorrectionButton{white-space:nowrap}#correctResult{white-space:pre-line}#correctState,#correctResult{scroll-margin-top:115px}
+@media(max-width:850px){.correctPick{grid-template-columns:1fr 1fr}.correctPick>button{grid-column:1/-1;justify-self:start}.simpleCorrectRow{grid-template-columns:minmax(105px,1fr) minmax(85px,1fr) minmax(110px,1fr)}.simpleCorrectRow .correctRowAction{grid-column:1/-1;justify-self:end}}
+@media(max-width:520px){.correctPick{grid-template-columns:1fr}.correctDayMetrics{grid-template-columns:1fr 1fr}.simpleCorrectRow{grid-template-columns:1fr 1fr;gap:8px}.simpleCorrectRow .correctKind{grid-column:1/-1}.simpleCorrectRow .correctRowAction{grid-column:1/-1}.correctBottom{flex-direction:column;align-items:stretch}.correctBottom span{max-width:none}.correctSaveActions .actions{width:100%}.correctSaveActions .actions button{flex:1}}
+}
 </style></head>
 <body>
 <header class="topHeader">
@@ -578,12 +586,16 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 </div>
 </section>
 <section id="page-correggi" class="adminPage">
- <div class="pageHead"><div><h2>✏️ Correggi giornata</h2><div class="muted">Verifica i movimenti di un dipendente e correggili con motivazione obbligatoria e tracciamento nell'Audit.</div></div></div>
- <div class="card">
-  <div class="profileFilters"><div><label for="correctEmp">Dipendente</label><select id="correctEmp"></select></div><div><label for="correctDate">Giorno da correggere</label><input type="date" id="correctDate" min="2026-09-01"></div><button type="button" id="correctLoad" class="secondary">Visualizza giornata</button></div>
-  <div id="correctState" class="notice">Seleziona il dipendente e la giornata.</div>
+ <div class="pageHead timeHero"><div><div class="timeEyebrow">NEXUS TIME · RETTIFICA PRESENZE</div><h2>Correggi giornata</h2><div class="muted">Scegli una giornata, sistema gli orari e salva tutte le modifiche da qui.</div></div></div>
+ <div class="card correctDayCard">
+  <div class="correctPick"><div><label for="correctEmp">Dipendente</label><select id="correctEmp"></select></div><div><label for="correctDate">Giornata</label><div class="correctDateNav"><button id="correctPrev" type="button" class="secondary" aria-label="Giorno precedente">‹</button><input type="date" id="correctDate" min="2026-09-01"><button id="correctNext" type="button" class="secondary" aria-label="Giorno successivo">›</button></div></div><button type="button" id="correctLoad" class="secondary">↻ Aggiorna</button></div>
+  <div id="correctState" class="notice" role="status">Seleziona il dipendente e la giornata.</div>
+  <div class="correctDayMetrics hidden" id="correctMetrics"><div><small>ENTRATE / USCITE</small><b id="correctMovementCount">—</b></div><div><small>ORE COMPLETE IN GIORNATA</small><b id="correctWorked">—</b></div><div><small>PAUSE COMPLETE</small><b id="correctPauseHours">—</b></div></div>
   <div id="correctTable"></div>
-  <div class="notice">Ogni correzione viene salvata singolarmente e registrata nell'Audit. Le timbrature annullate non vengono eliminate definitivamente. I mesi chiusi sono protetti.</div>
+  <div id="correctAddBar" class="correctAddBar hidden"><div><b>Manca una timbratura?</b><div class="muted">Aggiungila senza salvare ancora.</div></div><div class="actions"><button id="correctAddEntry" type="button" class="secondary">＋ Entrata</button><button id="correctAddExit" type="button" class="secondary">＋ Uscita</button></div></div>
+  <div id="correctSavePanel" class="correctSavePanel hidden"><label for="correctMotivo">Motivazione della rettifica (obbligatoria)</label><input id="correctMotivo" placeholder="Es. errore di timbratura verificato" maxlength="400"><div class="correctSaveActions"><div><b id="correctPendingCount">Nessuna modifica</b><div class="muted">Ogni rettifica rimane tracciata nell’Audit.</div></div><div class="actions"><button id="correctDiscard" type="button" class="secondary">Annulla modifiche</button><button id="correctSave" type="button" class="correctPrimary" disabled>💾 Salva giornata</button></div></div></div>
+  <div id="correctResult" class="notice hidden" role="status"></div>
+  <div class="correctBottom"><span class="muted">I turni notturni possono avere l’uscita il giorno successivo. Scegli la data del movimento per correggerlo. Le ore qui sono indicative: le pause restano separate.</span><button id="correctOpenRegister" type="button" class="primary" disabled>Apri nel registro →</button></div>
  </div>
 </section>
 <section id="page-verifica" class="adminPage">
@@ -599,8 +611,8 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 <section id="page-storico" class="adminPage">
 <div class="card noPrint">
 <h3>Filtro e stampa mensile</h3>
-<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">STAMPA</button></div></div>
-<div class="muted">La stampa mostra Data, Entrata, Uscita, Totale ore giornaliere, Straordinari e le eventuali causali del mese.</div>
+<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div><label for="registerDay">Giorno (facoltativo)</label><div class="correctDateNav"><input type="date" id="registerDay" min="2026-09-01"><button id="registerClearDay" type="button" class="secondary">Tutto</button></div></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">STAMPA</button></div></div>
+<div class="muted">La stampa resta relativa all’intero mese del dipendente selezionato, anche quando a video filtri una giornata.</div>
 </div>
 
 <div class="card">
@@ -864,7 +876,7 @@ function renderDashboard(){
  $('kpiHours').textContent=fmtMin(total);$('kpiAnom').textContent=anomalyCount;$('kpiRest').textContent=allAn.filter(a=>a.rest).length;$('timeMonthHoursLabel').textContent='ORE TIMBRATE · '+formatMonthLabel($('month').value);$('timeMonthAnomLabel').textContent='ANOMALIE · '+formatMonthLabel($('month').value);$('timeAnomalyMonth').textContent='Anomalie · '+formatMonthLabel($('month').value);$('timeKpiMonthState').textContent=monthClosed?'Chiuso':'Aperto';
  $('currentService').innerHTML=inNow.length?'<h4>Attualmente in servizio</h4>'+inNow.map(x=>'<div class="serviceNow"><b>'+esc(x.nome_completo)+'</b> · entrata '+dt(x.open.evento_at)+'</div>').join(''):'';
  const box=$('anomalyBox'),box2=$('anomalyPageBox');let html;if(!allAn.length){html='<b>✅ Nessuna anomalia rilevata nel mese selezionato.</b>';box.className='alertBox okBox';box2.className='alertBox okBox'}else{html='<b>⚠ Anomalie da verificare</b>'+allAn.map(a=>'<div class="anom '+(a.type==='RIPOSO < 11 ORE'?'':'warnA')+'"><b>'+esc(person(a.badge))+' · '+esc(a.type)+'</b><br>'+esc(dt(a.at))+' · '+esc(a.msg)+'<br><button type="button" class="secondary mini" data-time-anomaly="'+esc(a.badge)+'" data-time-day="'+esc(new Date(a.at).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'}))+'">Apri giornata</button></div>').join('');box.className='alertBox blink';box2.className='alertBox blink'}box.innerHTML=html;box2.innerHTML=html;
- document.querySelectorAll('[data-time-anomaly]').forEach(b=>b.onclick=()=>{$('correctEmp').value=b.dataset.timeAnomaly;$('correctDate').value=b.dataset.timeDay;showPage('correggi')});
+ document.querySelectorAll('[data-time-anomaly]').forEach(b=>b.onclick=()=>openCorrectionDay(b.dataset.timeAnomaly,b.dataset.timeDay));
 }
 function renderSummary(){
  const rows=monthlyAnalyses(),nowBadges=new Set(timeOpenNow().map(x=>x.p.badge));$('monthlySummary').innerHTML='<table><thead><tr><th>Dipendente</th><th>Ore registrate</th><th>Giornate</th><th>Riposi &lt; 11h</th><th>Anomalie</th><th>Stato registrato adesso</th><th>Azioni</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.nome_completo)+'</b></td><td>'+fmtMin(x.total)+'</td><td>'+x.days+'</td><td>'+x.rest+'</td><td>'+x.an.length+'</td><td>'+(nowBadges.has(x.badge)?'Entrata aperta':'Nessuna entrata aperta')+'</td><td><button type="button" class="secondary mini" data-time-summary-person="'+esc(x.badge)+'">Apri scheda</button></td></tr>').join('')+'</tbody></table>';document.querySelectorAll('[data-time-summary-person]').forEach(b=>b.onclick=()=>{$('profileEmp').value=b.dataset.timeSummaryPerson;$('profileMonth').value=$('month').value;timeSetProfileTab('presenze');showPage('scheda')})
@@ -1196,26 +1208,27 @@ function printRows(selectedBadge='',selectedMonth=''){
 }
 function renderRegister(){
  const badge=$('filterEmp').value,month=$('month').value;
- const filteredEvents=events.filter(e=>(!badge||String(e.badge)===String(badge))&&(!month||monthKey(e.evento_at)===month));
- const filteredPauses=pauseEvents.filter(p=>(!badge||String(p.badge)===String(badge))&&(!month||monthKey(p.evento_at)===month));
+ if($('registerDay').value&&$('registerDay').value.slice(0,7)!==month)$('registerDay').value='';const day=$('registerDay').value;
+ const filteredEvents=events.filter(e=>(!badge||String(e.badge)===String(badge))&&(!month||monthKey(e.evento_at)===month)&&(!day||romeDay(e.evento_at)===day));
+ const filteredPauses=pauseEvents.filter(p=>(!badge||String(p.badge)===String(badge))&&(!month||monthKey(p.evento_at)===month)&&(!day||romeDay(p.evento_at)===day));
  const rows=[...filteredEvents.map(e=>({...e,isPause:false})),...filteredPauses.map(p=>({...p,isPause:true}))].sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
  let h='<div class="registerInfo">Movimenti in ordine cronologico · entrate, uscite e pause · le registrazioni annullate rimangono visibili per controllo amministrativo.</div><div class="registerScroll"><table class="registerTable"><thead><tr><th>Data e ora</th><th>Dipendente</th><th>Movimento</th><th>Origine</th><th>Nota interna</th><th>Azioni</th></tr></thead><tbody>';
  for(const e of rows){
   const pause=e.isPause,annullata=!!e.eliminato_at;
   const name=pause?(e.tipo==='INIZIO_PAUSA'?'INIZIO PAUSA':'FINE PAUSA'):(e.tipo==='USCITA'&&nightExit(e)?'USCITA · SMONTO NOTTE':e.tipo);
   const klass=pause?'regPause':e.tipo==='ENTRATA'?'regEntry':'regExit';
-  const action=annullata?'Annullata':monthClosed?'🔒 Mese chiuso':pause?'<button class="secondary mini" onclick="editPause(\''+e.id+'\')">Correggi pausa</button>':'<button class="secondary mini" onclick="editEvent(\''+e.id+'\')">Modifica</button><button class="danger mini" onclick="deleteEvent(\''+e.id+'\')">Annulla</button>';
+  const action=annullata?'Annullata':monthClosed?'🔒 Mese chiuso':'<button class="secondary mini registerCorrectionButton" type="button" data-register-correction="'+esc(e.badge)+'" data-register-day="'+esc(romeDay(e.evento_at))+'">Correggi giornata</button>'+(!pause?'<details class="correctAdvanced"><summary>Avanzate</summary><button class="secondary mini" onclick="editEvent(\''+e.id+'\')">Tipo, data o nota</button></details>':'');
   h+='<tr class="'+(annullata?'deleted ':'')+klass+'"><td class="regDate">'+esc(dt(e.evento_at))+'</td><td>'+esc(person(e.badge))+'</td><td><strong>'+esc(name)+'</strong></td><td>'+esc(pause?'APP PAUSA':e.origine||'')+'</td><td>'+esc(e.nota_interna||'—')+'</td><td>'+action+'</td></tr>';
  }
  h+='</tbody></table></div>';
- $('register').innerHTML=rows.length?h:'<div class="muted">Nessuna timbratura.</div>';
+ $('register').innerHTML=rows.length?h:'<div class="muted">Nessuna timbratura nei filtri selezionati.</div>';document.querySelectorAll('[data-register-correction]').forEach(b=>b.onclick=()=>openCorrectionDay(b.dataset.registerCorrection,b.dataset.registerDay));
  const fe=$('filterEmp').value,meseLabel=formatMonthLabel($('month').value||'');
  $('printHead').innerHTML='<div class="printBrand"><div class="printBrandRow"><img src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="printBrandText"><div class="line1">CROCE GIALLA EMERGENZA ODV</div><div class="line2">Registro mensile presenze'+(fe?' · '+esc(person(fe)):'')+'</div></div></div><div class="printBrandMonth">'+esc(meseLabel)+'</div>'+(monthClosed?'<div class="printClosedStamp">MESE CHIUSO – REGISTRO DEFINITIVO</div>':'')+'</div>';
 }
 function renderAudit(){$('audit').innerHTML=auditRows.length?'<table><thead><tr><th>Quando</th><th>Azione</th><th>Dipendente</th><th>Motivo / dettaglio</th></tr></thead><tbody>'+auditRows.map(x=>'<tr><td>'+esc(dt(x.avvenuto_il))+'</td><td>'+esc(x.azione)+'</td><td>'+esc(x.badge?person(x.badge):'Amministrazione')+'</td><td>'+esc((x.dopo&&x.dopo.motivo)||(x.dopo&&x.dopo.note)||'')+'</td></tr>').join('')+'</tbody></table>':'<div class="muted">Nessuna attività.</div>'}
 
 
-let correctRows=[];
+let correctRows=[],correctDraft=new Map(),correctAdded=[],correctKey=null,correctLocked=true,correctBusy=false,correctSequence=0,correctAddSequence=0;
 const romeDay=x=>new Date(x).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 const romeLocalInput=x=>{const d=new Date(x);const str=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return str.replace(' ','T')};
 function initializeChecks(){
@@ -1223,57 +1236,178 @@ function initializeChecks(){
  if(!$('correctDate').value)$('correctDate').value=romeDay(new Date());
  if(!$('verifyMonth').value)$('verifyMonth').value=$('month').value||currentMonth;
 }
-async function loadCorrectionDay(){
- const badge=$('correctEmp').value,day=$('correctDate').value;
- if(!badge||!day)return;
- $('correctState').textContent='Caricamento giornata…';$('correctTable').innerHTML='';
- try{
-  const r=await api({action:'data',badge,month:day.slice(0,7)});
-  const ev=(r.events||[]).filter(e=>String(e.badge)===String(badge)&&romeDay(e.evento_at)===day);
-  const pa=(r.pauseEvents||[]).filter(e=>String(e.badge)===String(badge)&&romeDay(e.evento_at)===day);
-  correctRows=[...ev.map(e=>({...e,pause:false})),...pa.map(e=>({...e,pause:true}))].sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
-  const locked=(r.months||[]).some(m=>String(m.mese).slice(0,7)===day.slice(0,7)&&m.chiuso);
-  $('correctState').textContent=person(badge)+' · '+new Date(day+'T12:00:00').toLocaleDateString('it-IT')+(locked?' · MESE CHIUSO, modifiche bloccate':'');
-  let h='<div class="correctReason"><label for="correctMotivo">Motivo della rettifica (obbligatorio)</label><input id="correctMotivo" placeholder="Es. Orario concordato verificato su foglio presenza" maxlength="400"></div><h3>Movimenti presenti</h3>';
-  for(const e of correctRows){
-   const label=e.pause?(e.tipo==='INIZIO_PAUSA'?'Inizio pausa':'Fine pausa'):e.tipo;
-   h+='<div class="correctRow"><div><b>'+esc(label)+'</b>'+(e.eliminato_at?'<div class="muted">ANNULLATA</div>':'')+'</div><div><label>Data e ora effettiva</label><input class="correctTime" type="datetime-local" data-event="'+esc(e.id)+'" value="'+esc(romeLocalInput(e.evento_at))+'" '+(e.eliminato_at||locked?'disabled':'')+'></div><div><small>'+esc(e.origine||'App pausa')+'</small></div><div><button type="button" data-correct-event="'+esc(e.id)+'" '+(e.eliminato_at||locked?'disabled':'')+'>Salva orario</button></div></div>';
-  }
-  if(!correctRows.length)h+='<div class="notice">Nessuna timbratura registrata in questo giorno.</div>';
-  h+='<h3>Aggiungi timbratura mancante</h3><div class="correctRow"><div><select id="correctNewType"><option value="ENTRATA">Entrata</option><option value="USCITA">Uscita</option></select></div><div><input id="correctNewTime" type="datetime-local" value="'+esc(day)+'T13:00" '+(locked?'disabled':'')+'></div><div><small>Inserimento storico con motivazione</small></div><div><button id="correctAdd" type="button" '+(locked?'disabled':'')+'>Aggiungi</button></div></div>';
-  $('correctTable').innerHTML=h;
-  $('correctTable').querySelectorAll('[data-correct-event]').forEach(b=>b.onclick=()=>saveCorrectionEvent(b.dataset.correctEvent));
-  $('correctAdd').onclick=addCorrectionEvent;
- }catch(e){$('correctState').textContent='Caricamento non riuscito: '+(e.message||String(e))}
-}
-function correctionReason(){const reason=$('correctMotivo')?.value.trim()||'';if(reason.length<5)throw Error('Inserisci una motivazione di almeno 5 caratteri.');return reason}
+function correctClock(e){return romeLocalInput(e.evento_at).slice(11,16)}
 function correctionTimestamp(v){
- if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v))throw Error('Inserisci data e ora.');
- const d=new Date(v);if(!Number.isFinite(d.getTime()))throw Error('Data e ora non valide.');
- return d.toISOString();
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v))throw Error('Inserisci un orario valido.');
+ const base=Date.parse(v+':00Z');if(!Number.isFinite(base))throw Error('Data e ora non valide.');
+ // Converte l'orario civile di Roma, indipendentemente dal fuso del PC.
+ const matches=[60,120].map(off=>new Date(base-off*60000)).filter(d=>romeLocalInput(d.toISOString())===v);
+ if(matches.length!==1)throw Error('Orario non univoco a causa del cambio dell’ora legale. Usa un altro orario verificato.');
+ return matches[0].toISOString();
 }
-async function saveCorrectionEvent(id){
+function correctionReason(){const reason=$('correctMotivo').value.trim();if(reason.length<5)throw Error('Inserisci una motivazione di almeno 5 caratteri.');return reason}
+function correctSelectedKey(){return {badge:String($('correctEmp').value||''),day:$('correctDate').value}}
+function correctSameKey(a,b){return !!(a&&b&&a.badge===b.badge&&a.day===b.day)}
+function correctPending(){
+ let n=correctAdded.length;
+ for(const e of correctRows){const d=correctDraft.get(e.id);if(d&&(d.remove||d.clock!==correctClock(e)))n++}
+ return n;
+}
+function correctResetDraft(){correctDraft=new Map();correctAdded=[];for(const e of correctRows)if(!e.eliminato_at)correctDraft.set(e.id,{clock:correctClock(e),remove:false});$('correctMotivo').value=''}
+function correctMayDiscard(){return !correctPending()||confirm('Ci sono modifiche non salvate. Vuoi abbandonarle?')}
+function correctResult(t,kind=''){const e=$('correctResult');e.textContent=t;e.className='notice '+kind+(t?'':' hidden')}
+function correctSetBusy(busy){
+ correctBusy=busy;
+ for(const id of ['correctEmp','correctDate','correctPrev','correctNext','correctLoad'])$(id).disabled=busy;
+ $('correctTable').inert=busy;$('correctMotivo').disabled=busy;$('correctAddEntry').disabled=busy;$('correctAddExit').disabled=busy;
+ $('correctOpenRegister').disabled=busy||!correctKey;
+ correctUpdateMetrics();
+}
+function correctReadRows(r,badge,day){
+ if(!r||!Array.isArray(r.events)||!Array.isArray(r.context)||!Array.isArray(r.pauseEvents)||!Array.isArray(r.months))throw Error('Risposta incompleta del registro.');
+ const rows=[...r.events.filter(e=>String(e.badge)===badge&&romeDay(e.evento_at)===day).map(e=>({...e,pause:false})),...r.pauseEvents.filter(e=>String(e.badge)===badge&&romeDay(e.evento_at)===day).map(e=>({...e,pause:true}))].sort((a,b)=>Date.parse(a.evento_at)-Date.parse(b.evento_at)||String(a.id).localeCompare(String(b.id)));
+ const activeFromContext=Array.isArray(r.context)?r.context.filter(e=>!e.eliminato_at&&String(e.badge)===badge&&romeDay(e.evento_at)===day):[];
+ if(activeFromContext.some(e=>!rows.some(x=>x.id===e.id&&!x.eliminato_at)))throw Error('I movimenti non coincidono con il registro centrale. Riprova.');
+ return {rows,locked:r.months.some(m=>String(m.mese).slice(0,7)===day.slice(0,7)&&m.chiuso),audit:Array.isArray(r.audit)?r.audit:[]};
+}
+function correctSignature(rows){return JSON.stringify(rows.map(e=>[String(e.id),e.tipo,Date.parse(e.evento_at),!!e.eliminato_at,e.updated_at||'',!!e.pause]).sort((a,b)=>a[0].localeCompare(b[0])))}
+function correctLabel(e){return e.tipo==='ENTRATA'?'Entrata':e.tipo==='USCITA'?'Uscita':e.tipo==='INIZIO_PAUSA'?'Inizio pausa':'Fine pausa'}
+function correctTypeClass(e){return e.pause?'pause':e.tipo==='ENTRATA'?'entry':'exit'}
+function correctPreview(){
+ const rows=[];
+ for(const e of correctRows){
+  const d=correctDraft.get(e.id);if(e.eliminato_at||d?.remove)continue;
+  const clock=d?.clock||correctClock(e);if(/^\d{2}:\d{2}$/.test(clock))rows.push({tipo:e.tipo,clock,pause:e.pause});
+ }
+ for(const e of correctAdded)if(/^\d{2}:\d{2}$/.test(e.clock))rows.push({tipo:e.tipo,clock:e.clock,pause:false});
+ const pair=(items,start,end)=>{let open=null,total=0,n=0,invalid=false;for(const e of items.sort((a,b)=>a.clock.localeCompare(b.clock))){const [h,m]=e.clock.split(':').map(Number),t=h*60+m;if(e.tipo===start){if(open!==null)invalid=true;open=t}else if(e.tipo===end){if(open===null)invalid=true;else{total+=Math.max(0,t-open);n++;open=null}}}if(open!==null)invalid=true;return {total,n,invalid}};
+ return {count:rows.filter(x=>!x.pause).length,work:pair(rows.filter(x=>!x.pause),'ENTRATA','USCITA'),pause:pair(rows.filter(x=>x.pause),'INIZIO_PAUSA','FINE_PAUSA')};
+}
+function correctUpdateMetrics(){
+ const n=correctPending(),p=correctPreview();$('correctMovementCount').textContent=String(p.count);
+ $('correctWorked').textContent=p.work.n?fmtMin(p.work.total)+(p.work.invalid?' *':''):'—';
+ $('correctPauseHours').textContent=p.pause.n?fmtMin(p.pause.total)+(p.pause.invalid?' *':''):'—';
+ $('correctPendingCount').textContent=n?n+' '+(n===1?'modifica da salvare':'modifiche da salvare'):'Nessuna modifica';
+ $('correctSave').disabled=correctBusy||correctLocked||!correctKey||!n;$('correctDiscard').disabled=correctBusy||!n;
+}
+function correctRender(){
+ const visible=!!correctKey;for(const id of ['correctMetrics','correctAddBar','correctSavePanel'])$(id).classList.toggle('hidden',!visible||(id!=='correctMetrics'&&correctLocked));$('correctOpenRegister').disabled=!visible||correctBusy;
+ if(!visible){$('correctTable').innerHTML='';return}
+ const renderExisting=e=>{
+  const d=correctDraft.get(e.id)||{clock:correctClock(e),remove:false};const disabled=correctLocked||e.eliminato_at||d.remove;
+  return '<div class="simpleCorrectRow '+correctTypeClass(e)+(e.eliminato_at?' cancelled':d.remove?' pendingCancel':'')+'"><div class="correctKind"><b class="correctTypePill">'+esc(correctLabel(e))+'</b><small>'+esc(e.eliminato_at?'ANNULLATA':e.origine||'Pausa registrata')+'</small></div><div class="correctOriginal"><small>Registrato</small><b>'+esc(correctClock(e))+'</b></div><div><small>Orario corretto</small><input type="time" aria-label="'+esc(correctLabel(e))+' orario corretto" value="'+esc(d.clock)+'" data-correct-clock="'+esc(e.id)+'" '+(disabled?'disabled':'')+'></div><div class="correctRowAction">'+(!e.pause&&!e.eliminato_at&&!correctLocked?'<button type="button" class="'+(d.remove?'secondary':'orange')+' mini" data-correct-remove="'+esc(e.id)+'">'+(d.remove?'Ripristina':'Annulla movimento')+'</button>':'')+(d.remove?'<small>Da annullare al salvataggio</small>':'')+'</div></div>';
+ };
+ const renderNew=e=>'<div class="simpleCorrectRow newRow '+correctTypeClass(e)+'"><div class="correctKind"><b class="correctTypePill">'+esc(correctLabel(e))+'</b><small>NUOVO · non ancora salvato</small></div><div class="correctOriginal"><small>Registrato</small><b>—</b></div><div><small>Orario effettivo</small><input type="time" aria-label="'+esc(correctLabel(e))+' nuova timbratura" value="'+esc(e.clock)+'" data-correct-new="'+esc(e.id)+'"></div><div class="correctRowAction"><button type="button" class="orange mini" data-correct-new-remove="'+esc(e.id)+'">Rimuovi</button></div></div>';
+ const host=$('correctTable');host.innerHTML='<div class="correctListHead"><h3>Movimenti della giornata</h3><span class="muted">* ore complete parziali se manca un movimento</span></div>'+[...correctRows.map(renderExisting),...correctAdded.map(renderNew)].join('')+(!correctRows.length&&!correctAdded.length?'<div class="notice">Nessun movimento registrato. Aggiungi soltanto le timbrature che hai verificato.</div>':'');
+ host.querySelectorAll('[data-correct-clock]').forEach(x=>x.oninput=()=>{const d=correctDraft.get(x.dataset.correctClock);if(d){d.clock=x.value;correctUpdateMetrics()}});
+ host.querySelectorAll('[data-correct-remove]').forEach(x=>x.onclick=()=>{const d=correctDraft.get(x.dataset.correctRemove);if(d){d.remove=!d.remove;correctRender()}});
+ host.querySelectorAll('[data-correct-new]').forEach(x=>x.oninput=()=>{const d=correctAdded.find(y=>y.id===x.dataset.correctNew);if(d){d.clock=x.value;correctUpdateMetrics()}});
+ host.querySelectorAll('[data-correct-new-remove]').forEach(x=>x.onclick=()=>{correctAdded=correctAdded.filter(y=>y.id!==x.dataset.correctNewRemove);correctRender()});
+ correctUpdateMetrics();
+}
+async function loadCorrectionDay(force=false){
+ if(correctBusy)return false;
+ const key=correctSelectedKey();
+ if(!key.badge||!key.day){if(!correctMayDiscard()&&correctKey){$('correctEmp').value=correctKey.badge;$('correctDate').value=correctKey.day;return false}correctSequence++;correctKey=null;correctRows=[];correctLocked=true;correctResetDraft();correctRender();$('correctState').textContent='Seleziona un dipendente e una giornata.';return false}
+ if(!force&&correctSameKey(key,correctKey))return true;
+ if(!correctMayDiscard()){if(correctKey){$('correctEmp').value=correctKey.badge;$('correctDate').value=correctKey.day}return false}
+ const seq=++correctSequence;correctKey=null;correctRows=[];correctLocked=true;correctResetDraft();correctRender();correctResult('');
+ $('correctState').className='notice';$('correctState').textContent='Caricamento giornata…';
  try{
-  const e=correctRows.find(x=>x.id===id);if(!e||e.eliminato_at)throw Error('Movimento non modificabile');
-  const raw=$('correctTable').querySelector('[data-event="'+id+'"]').value;
-  if(raw.slice(0,10)!==romeDay(e.evento_at))throw Error('La correzione deve restare nella stessa giornata: seleziona la giornata corretta per altri casi.');
-  const newTime=correctionTimestamp(raw),motivo=correctionReason();
-  if(!confirm('Salvare la rettifica di '+e.tipo+' da '+dt(e.evento_at)+' a '+dt(newTime)+'?'))return;
-  await api(e.pause?{action:'pause_update',id,evento_at:newTime,motivo}:{action:'update',id,evento_at:newTime,motivo});
-  await loadData();await loadCorrectionDay();$('correctState').textContent='Correzione salvata e tracciata nell’Audit.';
- }catch(err){alert('Correzione non salvata: '+(err.message||String(err)))}
+  const r=await api({action:'data',badge:key.badge,month:key.day.slice(0,7)});
+  if(seq!==correctSequence||!correctSameKey(correctSelectedKey(),key))return false;
+  const d=correctReadRows(r,key.badge,key.day);correctRows=d.rows;correctLocked=d.locked;correctKey=key;correctResetDraft();
+  $('correctState').textContent=person(key.badge)+' · '+new Date(key.day+'T12:00:00').toLocaleDateString('it-IT')+(correctLocked?' · MESE CHIUSO, modifiche bloccate':' · Modifica soltanto gli orari da correggere');
+  $('correctState').className='notice '+(correctLocked?'warn':'ok');correctRender();return true;
+ }catch(e){if(seq===correctSequence){$('correctState').className='notice err';$('correctState').textContent='Caricamento non riuscito: '+(e.message||String(e));correctKey=null;correctRender()}return false}
 }
-async function addCorrectionEvent(){
+function correctAddStaged(tipo){if(!correctKey||correctLocked||correctBusy)return;correctAdded.push({id:'new'+(++correctAddSequence),tipo,clock:'',pause:false});correctRender()}
+function correctPauseValid(rows){
+ let open=false;const seen=new Set();for(const e of rows.slice().sort((a,b)=>Date.parse(a.evento_at)-Date.parse(b.evento_at))){const ts=Date.parse(e.evento_at);if(seen.has(ts))return false;seen.add(ts);if(e.tipo==='INIZIO_PAUSA'){if(open)return false;open=true}else if(e.tipo==='FINE_PAUSA'){if(!open)return false;open=false}}return true;
+}
+function correctPlan(){
+ const motivo=correctionReason(),day=correctKey.day,badge=correctKey.badge,regular=[],pauses=[],newOps=[];
+ const timeFor=clock=>{if(!/^\d{2}:\d{2}$/.test(clock))throw Error('Completa tutti gli orari inseriti.');return correctionTimestamp(day+'T'+clock)};
+ for(const e of correctRows){
+  const d=correctDraft.get(e.id);if(!d||e.eliminato_at)continue;
+  if(d.remove){if(e.pause)throw Error('Le pause non possono essere annullate da questa scheda.');regular.push({kind:'delete',id:e.id,badge,tipo:e.tipo,from:e.evento_at,body:{action:'delete',id:e.id,motivo}});continue}
+  if(d.clock!==correctClock(e)){const when=timeFor(d.clock),op={kind:e.pause?'pause':'update',id:e.id,badge,tipo:e.tipo,from:e.evento_at,when,body:{action:e.pause?'pause_update':'update',id:e.id,evento_at:when,motivo}};(e.pause?pauses:regular).push(op)}
+ }
+ for(const e of correctAdded){
+  const when=timeFor(e.clock);if(!['ENTRATA','USCITA'].includes(e.tipo))throw Error('Tipo di timbratura non valido.');
+  newOps.push({kind:'insert',badge,tipo:e.tipo,when,body:{action:'historical',badge,tipo:e.tipo,evento_at:when,motivo,nota_interna:motivo}});
+ }
+ const projected=correctRows.filter(e=>!e.eliminato_at&&!e.pause&&!regular.some(o=>o.kind==='delete'&&o.id===e.id)).map(e=>({id:e.id,tipo:e.tipo,when:regular.find(o=>o.id===e.id)?.when||e.evento_at}));
+ for(const op of regular.filter(x=>x.kind==='update')){if(projected.some(x=>x.id!==op.id&&x.tipo===op.tipo&&romeLocalInput(x.when)===romeLocalInput(op.when)))throw Error('L’orario corretto coincide con un movimento dello stesso tipo già presente.');}
+ for(const op of newOps){if(projected.some(x=>x.tipo===op.tipo&&romeLocalInput(x.when)===romeLocalInput(op.when)))throw Error('Esiste già una timbratura '+op.tipo+' a quell’orario.');projected.push({tipo:op.tipo,when:op.when})}
+ // Per più pause, cerca un ordine di correzione che rispetti anche ogni passaggio intermedio del controllo server.
+ let working=correctRows.filter(e=>e.pause).map(e=>({...e})),remaining=[...pauses],ordered=[];
+ while(remaining.length){
+  const i=remaining.findIndex(op=>correctPauseValid(working.map(e=>e.id===op.id?{...e,evento_at:op.when}:e)));
+  if(i<0)throw Error('Gli orari delle pause non formano una sequenza valida. Verifica inizio e fine pausa.');
+  const op=remaining.splice(i,1)[0];working=working.map(e=>e.id===op.id?{...e,evento_at:op.when}:e);ordered.push(op);
+ }
+ return [...regular.filter(o=>o.kind==='delete'),...regular.filter(o=>o.kind!=='delete'),...ordered,...newOps];
+}
+function correctOpText(op){const label=correctLabel(op);return op.kind==='delete'?'Annulla '+label+' '+time(op.from):op.kind==='insert'?'Aggiungi '+label+' '+time(op.when):label+' '+time(op.from)+' → '+time(op.when)}
+function correctVerified(op,rows){
+ const e=rows.find(x=>x.id===op.id);
+ if(op.kind==='delete')return !!e?.eliminato_at&&String(e.badge)===op.badge&&e.tipo===op.tipo;
+ return !!e&&!e.eliminato_at&&e.tipo===op.tipo&&String(e.badge)===op.badge&&Date.parse(e.evento_at)===Date.parse(op.when);
+}
+function correctAuditVerified(op,audit,beforeAudit){
+ return audit.some(x=>String(x.badge)===op.badge&&!beforeAudit.has(String(x.id))&&String(x.evento_id||x.dopo?.id)===String(op.id)&&String(x.azione)===(op.kind==='delete'?'DELETE':op.kind==='insert'?'INSERT':'UPDATE')&&String(x.dopo?.motivo||'')===op.body.motivo);
+}
+async function saveCorrectionDay(){
+ if(correctBusy||correctLocked||!correctKey||!correctSameKey(correctKey,correctSelectedKey()))return;
+ let plan;
+ try{plan=correctPlan();if(!plan.length)return;}catch(e){correctResult(e.message||String(e),'warn');return}
+ if(!confirm('Salvare '+plan.length+' modifiche per '+person(correctKey.badge)+' del '+correctKey.day+'?\n\n'+plan.map(correctOpText).join('\n')))return;
+ const key={...correctKey},signature=correctSignature(correctRows),applied=[];let failure=null,beforeAudit=new Set();
+ correctSetBusy(true);correctResult('Verifica e salvataggio in corso…');
  try{
-  const tipo=$('correctNewType').value,raw=$('correctNewTime').value;
-  if(raw.slice(0,10)!==$('correctDate').value)throw Error('La nuova timbratura deve appartenere alla giornata selezionata.');
-  const evento_at=correctionTimestamp(raw),motivo=correctionReason();
-  if(!confirm('Inserire '+tipo+' alle '+raw.slice(11)+'? Il movimento sarà riconoscibile come inserimento storico.'))return;
-  await api({action:'historical',badge:$('correctEmp').value,tipo,evento_at,motivo,nota_interna:motivo});
-  await loadData();await loadCorrectionDay();$('correctState').textContent='Timbratura inserita nello storico con motivazione e Audit.';
- }catch(err){alert('Inserimento non riuscito: '+(err.message||String(err)))}
+  const fresh=correctReadRows(await api({action:'data',badge:key.badge,month:key.day.slice(0,7)}),key.badge,key.day);
+  if(fresh.locked)throw Error('Il mese è chiuso. Nessuna modifica eseguita.');
+  if(correctSignature(fresh.rows)!==signature)throw Error('La giornata è stata modificata. Aggiorna i dati prima di salvare.');
+  beforeAudit=new Set(fresh.audit.map(x=>String(x.id)));
+  for(const op of plan){
+   try{const r=await api(op.body);if(!r?.ok)throw Error('Risposta di salvataggio non confermata');if(op.kind==='insert'){if(!r.event?.id)throw Error('Inserimento non confermato, controlla il registro prima di ripeterlo');op.id=String(r.event.id)}applied.push(op)}
+   catch(e){failure=e;break}
+  }
+ }catch(e){failure=e}
+ if(!applied.length&&failure){
+  // Non ripetere una scrittura dall'esito incerto; rileggere il giorno prima di sbloccare.
+  correctSetBusy(false);correctResetDraft();correctKey=null;await loadCorrectionDay(true);
+  correctResult('Nessuna modifica confermata. '+(failure.message||failure)+' Controlla i movimenti ricaricati prima di riprovare.','err');return;
+ }
+ let verified=0,audited=0,readFailed=false;
+ try{
+  const fresh=correctReadRows(await api({action:'data',badge:key.badge,month:key.day.slice(0,7)}),key.badge,key.day);
+  verified=applied.filter(op=>correctVerified(op,fresh.rows)).length;audited=applied.filter(op=>correctAuditVerified(op,fresh.audit,beforeAudit)).length;
+  correctRows=fresh.rows;correctLocked=fresh.locked;correctKey=key;correctResetDraft();
+ }catch(e){readFailed=true;correctKey=null;correctRows=[];correctResetDraft()}
+ // Imposta esplicitamente lo stesso dipendente, mese e giorno nel registro, non il filtro precedente.
+ $('month').value=key.day.slice(0,7);$('filterEmp').value=key.badge;$('registerDay').value=key.day;
+ const registryOk=await loadData();
+ if(!registryOk&&verified){const host=$('timeDataStatus');host.innerHTML+=' <b>Registrate '+verified+' modifiche della giornata. Il registro deve essere ricaricato: non reinserirle.</b>';$('timeRetry').onclick=()=>loadData()}
+ correctSetBusy(false);correctRender();
+ if(failure||readFailed||verified!==plan.length||audited!==plan.length||!registryOk){
+  correctResult((verified?verified+' di '+plan.length+' modifiche verificate. ':'Nessuna verifica completa. ')+(failure?'Salvataggio interrotto: '+(failure.message||String(failure))+'. ':'')+(readFailed?'Impossibile rileggere la giornata. ':'')+(audited!==applied.length?'Verifica l’Audit delle modifiche confermate. ':'')+(!registryOk?'Registro non aggiornato. ':'')+'Controlla i movimenti prima di riprovare.','warn');
+ }else correctResult('✓ Giornata salvata: '+verified+' '+(verified===1?'modifica verificata':'modifiche verificate')+' anche nell’Audit. Registro aggiornato.','ok');
 }
-
+async function openCorrectionRegister(){
+ if(correctBusy||!correctKey||!correctMayDiscard())return;
+ const key={...correctKey};correctResetDraft();correctRender();
+ $('month').value=key.day.slice(0,7);$('filterEmp').value=key.badge;$('registerDay').value=key.day;
+ if(await loadData())showPage('storico');else correctResult('Il registro non è stato aggiornato. Riprova.','err');
+}
+function openCorrectionDay(badge,day){
+ if(correctBusy||!correctMayDiscard())return;
+ if(correctPending()){correctResetDraft();correctRender()}
+ $('correctEmp').value=String(badge);$('correctDate').value=day;showPage('correggi');
+}
+$('correctEmp').onchange=()=>loadCorrectionDay();$('correctDate').onchange=()=>loadCorrectionDay();$('correctPrev').onclick=()=>{if(!$('correctDate').value)return;$('correctDate').value=timeAddDays($('correctDate').value,-1);loadCorrectionDay()};$('correctNext').onclick=()=>{if(!$('correctDate').value)return;$('correctDate').value=timeAddDays($('correctDate').value,1);loadCorrectionDay()};
+$('correctAddEntry').onclick=()=>correctAddStaged('ENTRATA');$('correctAddExit').onclick=()=>correctAddStaged('USCITA');$('correctSave').onclick=saveCorrectionDay;$('correctDiscard').onclick=()=>{if(correctMayDiscard()){correctResetDraft();correctRender();correctResult('Modifiche non salvate annullate.','ok')}};$('correctOpenRegister').onclick=openCorrectionRegister;
 let verifySequence=0, lastVerifyResult=null;
 function reportIssue(issues,badge,day,label,detail){
  issues.push({badge,day,label,detail});
@@ -1438,7 +1572,7 @@ $('profilePrint').onclick=()=>{
  if(!$('printEmp').value)return alert('Seleziona un dipendente');
  printFromSection();
 };
-$('profileEdit').onclick=()=>{$('correctEmp').value=$('profileEmp').value;$('correctDate').value=romeDay(new Date());showPage('correggi')};
+$('profileEdit').onclick=()=>{const month=$('profileMonth').value,today=romeDay(new Date());openCorrectionDay($('profileEmp').value,month===today.slice(0,7)?today:month+'-01')};
 $('profileAbsence').onclick=()=>{
  $('absEmp').value=$('profileEmp').value;$('month').value=$('profileMonth').value;loadData().then(ok=>{if(ok){$('absEmp').value=$('profileEmp').value;showPage('causali')}});
 };
@@ -1532,7 +1666,7 @@ $('weekNext').onclick=()=>{if(!weekStartDate)weekStartDate=weeklyMonday(new Date
 $('weekDetails').onclick=()=>{$('riepView').value='week';$('riepEmp').value='';$('riepDate').value=weeklyKey(weekStartDate||weeklyMonday(new Date()));showPage('controlli')};
 
 function renderAll(){initializeChecks();initProfile();initRiepilogo();renderMonthState();renderTodayBanner();renderCommitments();renderDashboard();renderSummary();renderRegister();renderAudit();renderAbsences()}
-function showPage(name){if(!timeDataReady&&name!=='dashboard')return;if(name==='banca')loadBank();if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay();if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('#sideMenu .sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));timeRefreshGroupedMenu(true);if(window.innerWidth<=900)timeSetMenu(true);window.scrollTo({top:0,behavior:'smooth'})}
+function showPage(name){if(correctBusy)return;const wasCorrect=$('page-correggi')?.classList.contains('active');if(wasCorrect&&name!=='correggi'&&!correctMayDiscard())return;if(wasCorrect&&name!=='correggi'&&correctPending()){correctResetDraft();correctRender()}if(!timeDataReady&&name!=='dashboard')return;if(name==='banca')loadBank();if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay(!wasCorrect);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('#sideMenu .sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));timeRefreshGroupedMenu(true);if(window.innerWidth<=900)timeSetMenu(true);window.scrollTo({top:0,behavior:'smooth'})}
 async function printFromSection(preview=false){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;if(!await loadData())return;const html=printRows(pe,pm);if(preview){$('monthlyPreview').innerHTML='<h3>'+esc(person(pe))+' · '+esc(formatMonthLabel(pm))+'</h3><p class="muted">'+(monthClosed?'Mese chiuso':'Mese aperto · registro provvisorio')+'</p>'+html;$('monthlyPreview').classList.remove('hidden');return}const old=$('register').innerHTML;$('register').innerHTML=html;document.body.classList.add('printingRegister');try{window.print()}finally{document.body.classList.remove('printingRegister');$('register').innerHTML=old}}
 
 /* Riepilogo operativo: solo lettura; usa la stessa sessione amministrativa e i turni salvati. */
@@ -1690,14 +1824,14 @@ function initRiepilogo(){
  if([...sel.options].some(x=>x.value===current))sel.value=current;
  if(!$('riepDate').value)$('riepDate').value=riepDate(new Date());
 }
-$('correctLoad').onclick=loadCorrectionDay;$('closureMonth').onchange=async()=>{const m=$('closureMonth').value;if(!m)return;const buttons=[$('closeMonthBtn'),$('reopenMonthBtn'),$('monthRunCheck')];buttons.forEach(b=>b.disabled=true);$('month').value=m;$('verifyMonth').value=m;const ok=await loadData();if(ok)buttons.forEach(b=>b.disabled=false);};$('verifyGoClose').onclick=async()=>{const m=$('verifyMonth').value;if(!m)return;$('month').value=m;if(await loadData())showPage('chiusura');};$('monthRunCheck').onclick=()=>{$('verifyMonth').value=$('closureMonth').value;showPage('verifica');runMonthVerification()};$('verifyRun').onclick=runMonthVerification;
+$('correctLoad').onclick=()=>loadCorrectionDay(true);$('closureMonth').onchange=async()=>{const m=$('closureMonth').value;if(!m)return;const buttons=[$('closeMonthBtn'),$('reopenMonthBtn'),$('monthRunCheck')];buttons.forEach(b=>b.disabled=true);$('month').value=m;$('verifyMonth').value=m;const ok=await loadData();if(ok)buttons.forEach(b=>b.disabled=false);};$('verifyGoClose').onclick=async()=>{const m=$('verifyMonth').value;if(!m)return;$('month').value=m;if(await loadData())showPage('chiusura');};$('monthRunCheck').onclick=()=>{$('verifyMonth').value=$('closureMonth').value;showPage('verifica');runMonthVerification()};$('verifyRun').onclick=runMonthVerification;
 $('riepRefresh').onclick=renderRiepilogo;
 $('riepEmp').onchange=renderRiepilogo;
 $('riepDate').onchange=renderRiepilogo;
 $('riepView').onchange=renderRiepilogo;
 
 document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));document.querySelectorAll('[data-time-destination="today"]').forEach(b=>b.onclick=()=>$('timeTodayPanel').scrollIntoView({behavior:'smooth',block:'start'}));$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=()=>printFromSection(false);$('previewMonthlyBtn').onclick=()=>printFromSection(true);for(const id of ['printEmp','printMonth','printPremiumDetails'])$(id).addEventListener('change',()=>$('monthlyPreview').classList.add('hidden'));
-$('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('month').onchange=async()=>{if(!$('month').value)return;const m=$('month').value;$('verifyMonth').value=m;$('printMonth').value=m;$('profileMonth').value=m;await loadData();};$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
+$('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('registerDay').onchange=async()=>{const day=$('registerDay').value;if(day&&day.slice(0,7)!==$('month').value){$('month').value=day.slice(0,7);await loadData()}else renderRegister()};$('registerClearDay').onclick=()=>{$('registerDay').value='';renderRegister()};$('month').onchange=async()=>{if(!$('month').value)return;const m=$('month').value;$('verifyMonth').value=m;$('printMonth').value=m;$('profileMonth').value=m;await loadData();};$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
 $('printBtn').onclick=()=>{const badge=$('filterEmp').value;if(!badge)return alert('Seleziona un dipendente per la stampa.');$('printEmp').value=badge;$('printMonth').value=$('month').value;printFromSection(false)};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 const d=new Date();const currentMonth=timeTodayDate().slice(0,7);$('month').value=currentMonth;$('printMonth').value=currentMonth;$('absFrom').value=timeTodayDate();$('absTo').value=$('absFrom').value;$('commitDate').value=timeTodayDate();
 updateLoginMonthState();
