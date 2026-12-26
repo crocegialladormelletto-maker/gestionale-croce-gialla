@@ -2,7 +2,7 @@
 <html lang="it">
 <!-- NEXUS TIME 1.3 · 26/12/2026 -->
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.5-2026-12-26">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.5.1-2026-12-26">
 <title>NEXUS TIME · Croce Gialla Emergenza</title>
 <style>
 :root{--y:#ffdf00;--b:#173b72;--bg:#f4f7fb;--bd:#d7deea;--g:#15803d;--r:#b42318;--o:#a85b00;--m:#667085}
@@ -370,6 +370,11 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 .timePreviewPaper .printTable tbody tr.timePrintWeekTotal td,.printTable.monthlyClean tr.timePrintWeekTotal td{background:#dce8f4!important;color:#12375d;font-weight:900;border-top:1px solid #7795b1;border-bottom:1px solid #7795b1;font-size:10px;overflow-wrap:anywhere;white-space:normal!important;text-align:center}.printTable.monthlyClean tr.timePrintWeekTotal td:first-child{text-align:left}
 #timeRegisterCloseEdit{display:none}body.timeRegisterEdit #timeRegisterCloseEdit{display:inline-block}body.timeRegisterEdit #page-storico{display:block;pointer-events:none}body.timeRegisterEdit::before{content:"";position:fixed;inset:0;background:#0d263b94;z-index:9000}body.timeRegisterEdit #page-correggi.active{position:fixed;z-index:9001;top:3vh;bottom:3vh;left:50%;transform:translateX(-50%);width:min(920px,94vw);padding:16px;background:#f4f7fb;border-radius:16px;box-shadow:0 12px 50px #102f5a66;overflow:auto;overscroll-behavior:contain}
 @media print{body.printingRegister .printTable.monthlyClean tr.timePrintWeekTotal td{background:#dce8f4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Subtotali di copertura separati dalle ore effettivamente registrate. */
+.printTable.monthlyClean tr.timePrintCoverage td{background:#edf5ee!important;color:#163f30;font-size:10px;font-weight:600;padding:5px 7px;text-align:left!important;border-bottom:1px solid #aebfad;white-space:normal!important}
+.printTable.monthlyClean tr.timePrintCoverageMonth td{background:#e2eee3!important;font-weight:700}
+.timeCoverageFlex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.timeCoverageFlex span:last-child{border-left:2px solid #5b9369;padding-left:9px}.timeCoverageFlex b{font-size:11px}.timePrintCoverage small{display:block;color:#805000;font-weight:700;margin-top:3px}
+@media print{body.printingRegister .printTable.monthlyClean tr.timePrintCoverage td{background:#edf5ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:left!important}body.printingRegister .timePrintCoverage{break-inside:avoid;page-break-inside:avoid}}
 </style></head>
 <body>
 <header class="topHeader">
@@ -646,7 +651,7 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 <div class="card noPrint">
 <div class="grid"><div><label for="printEmp">Dipendente</label><select id="printEmp"></select></div><div><label for="printMonth">Mese</label><input id="printMonth" type="month" min="2026-09"></div><div style="display:flex;align-items:end"><button id="previewMonthlyBtn" class="primary" type="button" style="width:100%">👁 Visualizza anteprima</button></div></div>
 <label class="printOption"><input id="printPremiumDetails" type="checkbox"> Includi prospetto dettagliato maggiorazioni e indennità (facoltativo)</label>
-<div class="notice">Una riga per giorno, causali separate e totali settimanali e mensili. Le pause non vengono detratte automaticamente dalle ore. Un giorno senza movimenti non implica riposo o assenza.</div>
+<div class="notice">Una riga per giorno, causali e totali settimanali e mensili. Ore timbrate distinte da ferie e totale coperto indicativo (netto delle pause + ferie). Un giorno senza movimenti non implica riposo o assenza.</div>
 <div id="printPreviewStatus" class="notice" role="status">Seleziona il dipendente e il mese. Genera l’anteprima prima di stampare.</div>
 </div>
 <div id="monthlyPreview" class="card noPrint hidden">
@@ -1094,7 +1099,7 @@ function timeRegisterDayData(selectedBadge,selectedMonth){
  const alive=context.filter(e=>!e.eliminato_at&&(!selectedBadge||e.badge===selectedBadge)).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
  const by={},openByBadge={};
  const dayKey=s=>new Date(s).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
- const ensure=d=>by[d]??={pairs:[],totalMin:0,abs:[],pause:[]};
+ const ensure=d=>by[d]??={pairs:[],totalMin:0,abs:[],pause:[],ferie:[]};
 
  // Abbina ogni USCITA alla sua ENTRATA anche se il turno termina il giorno successivo.
  // Il turno viene contabilizzato nel giorno in cui è iniziato.
@@ -1159,7 +1164,11 @@ function timeRegisterDayData(selectedBadge,selectedMonth){
    const d=cur.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
    if(d.slice(0,7)===selectedMonth){
     const oreLabel=a.ore==null?'':(' · '+(isMartinoliBadge(a.badge)&&['FERIE','PERMESSO'].includes(a.causale)&&Math.abs(Number(a.ore)-380/60)<0.02?'6,20 H':(['RIPOSO','PERMESSO'].includes(a.causale)?Number(a.ore).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' H':fmtMin(Number(a.ore)*60)+' h')));
-    ensure(d).abs.push(absenceLabel(a.causale)+oreLabel);
+    const v=ensure(d);v.abs.push(absenceLabel(a.causale)+oreLabel);
+    if(String(a.causale||'').trim().toUpperCase()==='FERIE'){
+     const ore=a.ore==null||String(a.ore).trim()===''?NaN:Number(a.ore);
+     if(!a.id||!v.ferie.some(f=>f.id===a.id))v.ferie.push({id:a.id,minutes:Number.isFinite(ore)&&ore>0&&ore<=24?ore*60:null});
+    }
    }
    cur.setDate(cur.getDate()+1);
   }
@@ -1170,6 +1179,23 @@ function timeRegisterDayData(selectedBadge,selectedMonth){
  for(const [d,v] of Object.entries(by))for(const p of v.pairs){if(p.i&&p.o){const exit=dayKey(p.o.evento_at);if(exit!==d&&exit.slice(0,7)===selectedMonth)(incoming[exit]??=[]).push({day:d,event:p.o});}}
  for(const d of Object.keys(by)){if(d.slice(0,7)!==selectedMonth)delete by[d];}
  return {by,dayKey,ensure,crossMonthIncoming,incoming};
+}
+// Riepilogo informativo: non modifica il totale delle timbrature o la classificazione retributiva.
+function timeCoverageBlank(){return {worked:0,pauses:0,ferie:0,unknownFerie:false,overlapFerie:false,incomplete:false}}
+function timeCoverageAdd(c,v){
+ c.worked+=v.totalMin;
+ c.pauses+=v.pause.reduce((sum,p)=>sum+(Number.isFinite(p.minutes)?Math.max(0,p.minutes):0),0);
+ c.incomplete||=v.pairs.some(p=>!p.i||!p.o)||v.pause.some(p=>!p.start||!p.end||!Number.isFinite(p.minutes));
+ const ferie=v.ferie||[];
+ c.ferie+=ferie.reduce((sum,f)=>sum+(Number.isFinite(f.minutes)?f.minutes:0),0);
+ c.unknownFerie||=ferie.some(f=>!Number.isFinite(f.minutes));
+ c.overlapFerie||=ferie.length>1;
+}
+function timeCoveragePrint(c,monthly=false){
+ const net=c.worked-c.pauses,validNet=net>=0;
+ const partial=c.unknownFerie||c.overlapFerie||c.incomplete||!validNet;
+ const warnings=[c.unknownFerie?'ferie con ore mancanti o non valide':'',c.overlapFerie?'più registrazioni ferie nella stessa giornata':'',c.incomplete?'timbrature o pause incomplete':'',!validNet?'pause superiori alle ore timbrate':''].filter(Boolean).join(' · ');
+ return '<tr class="timePrintCoverage'+(monthly?' timePrintCoverageMonth':'')+'"><td colspan="8"><div class="timeCoverageFlex"><span>Netto indicativo: <b>'+(validNet?fmtMin(net):'—')+'</b></span><span>Ferie registrate: <b>'+fmtMin(c.ferie)+'</b>'+(c.unknownFerie?' (parziale)':'')+'</span><span>Totale coperto'+(monthly?' mese':'')+(partial?' (da verificare)':'')+': <b>'+(validNet?fmtMin(net+c.ferie):'—')+'</b></span></div>'+(warnings?'<small>'+esc(warnings)+'</small>':'')+'</td></tr>';
 }
 function printRows(selectedBadge='',selectedMonth=''){
  selectedBadge=selectedBadge||$('filterEmp').value||'';
@@ -1190,7 +1216,7 @@ function printRows(selectedBadge='',selectedMonth=''){
  let h='<table class="printTable monthlyClean"><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th>Pause</th><th>Ore timbrate</th><th>Suppl.</th><th>Straord.</th><th>Causale / note</th></tr></thead><tbody>';
  const [year,mon]=selectedMonth.split('-').map(Number);
  const days=Array.from({length:new Date(year,mon,0).getDate()},(_,i)=>selectedMonth+'-'+pad(i+1));
- let subtotal={from:days[0],worked:0,supplementary:0,overtime:0,unclassified:false,incomplete:false};
+ let subtotal={from:days[0],worked:0,supplementary:0,overtime:0,unclassified:false,incomplete:false},weekCoverage=timeCoverageBlank(),monthCoverage=timeCoverageBlank();
  for(const d of days){
   ensure(d);
   const v=by[d],dateLabel=new Date(d+'T12:00:00').toLocaleDateString('it-IT');
@@ -1226,19 +1252,21 @@ function printRows(selectedBadge='',selectedMonth=''){
   const hasWork=v.pairs.length||v.pause.length;
   h+='<tr><td><b>'+d.slice(-2)+'</b> '+esc(dayName)+'</td><td>'+joinTimes('i')+'</td><td>'+joinTimes('o')+'</td><td>'+(v.pause.length?pauseLabel(v.pause):'—')+'</td><td>'+(hasWork?fmtMin(v.totalMin):'—')+'</td><td>'+(hasWork&&target!=null&&!mixedDay?fmtMin(supplementary):'—')+'</td><td>'+(hasWork&&target!=null&&!mixedDay?fmtMin(overtime):'—')+'</td><td>'+notes.map(esc).join('<br>')+'</td></tr>';
   subtotal.worked+=v.totalMin;subtotal.supplementary+=supplementary;subtotal.overtime+=overtime;subtotal.unclassified||=mixedDay&&v.totalMin>0;subtotal.incomplete||=v.pairs.some(p=>!p.i||!p.o);
+  timeCoverageAdd(weekCoverage,v);timeCoverageAdd(monthCoverage,v);
   const weekStart=weekKey(d),weekEnd=timeAddDays(weekStart,6);
   if(d===weekEnd||d===days.at(-1)){
    const partial=subtotal.from!==weekStart||d!==weekEnd;
    const label='TOTALE SETTIMANA '+subtotal.from.slice(8)+'/'+subtotal.from.slice(5,7)+' – '+d.slice(8)+'/'+d.slice(5,7)+(partial?' · parziale':'');
    const remarks=[subtotal.incomplete?'Timbrature incomplete':'',subtotal.unclassified?'Classificazione da verificare':''].filter(Boolean).join(' · ');
    h+='<tr class="timePrintWeekTotal"><td colspan="4">'+esc(label)+'</td><td>'+fmtMin(subtotal.worked)+'</td><td>'+(target==null||subtotal.unclassified?'—':fmtMin(subtotal.supplementary))+'</td><td>'+(target==null||subtotal.unclassified?'—':fmtMin(subtotal.overtime))+'</td><td>'+esc(remarks)+'</td></tr>';
+   h+=timeCoveragePrint(weekCoverage);weekCoverage=timeCoverageBlank();
    subtotal={from:timeAddDays(d,1),worked:0,supplementary:0,overtime:0,unclassified:false,incomplete:false};
   }
  }
  h+='</tbody>';
- h+='<tfoot><tr><th colspan="4">TOTALI MESE</th><th>'+fmtMin(totalWorked)+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalSupplementary))+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalOvertime))+'</th><th></th></tr></tfoot>';
+ h+='<tfoot><tr><th colspan="4">TOTALI MESE</th><th>'+fmtMin(totalWorked)+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalSupplementary))+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalOvertime))+'</th><th></th></tr>'+timeCoveragePrint(monthCoverage,true)+'</tfoot>';
  let totals='';if(unclassifiedTransition)totals='<div class="timeContractNotice">'+fmtMin(unclassifiedTransition)+' ore timbrate nella settimana di passaggio contrattuale da classificare. Totali di ordinarie, supplementari e straordinarie sospesi per questo mese fino alla verifica.</div>';else if(selectedBadge&&target!=null)totals='<div class="monthlyTotals"><div><small>Ore timbrate</small><b>'+fmtMin(totalWorked)+'</b></div><div><small>Ordinarie</small><b>'+fmtMin(totalOrdinary)+'</b></div><div><small>Supplementari</small><b>'+fmtMin(totalSupplementary)+'</b></div><div><small>Straordinarie</small><b>'+fmtMin(totalOvertime)+'</b></div></div>';
- return h+'</table>'+totals+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Le pause sono esposte separatamente e non detratte automaticamente dal totale. I subtotali settimanali seguono lunedì–domenica e comprendono solo i giorni del mese stampato.</p>'+(crossMonthPairs||crossMonthIncoming?'<p>Turni a cavallo del mese: il registro attribuisce le ore al giorno dell’entrata, senza duplicarle nel mese dell’uscita. Il prospetto maggiorazioni ripartisce i minuti per data effettiva.</p>':'')+'<div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
+ return h+'</table>'+totals+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Il totale delle ore timbrate resta lordo, con le pause esposte separatamente. Il totale coperto indicativo somma le ore timbrate al netto delle pause registrate e le ore di ferie indicate nelle causali; non include altre assenze né modifica il conteggio delle ore effettivamente lavorate o delle maggiorazioni. I subtotali settimanali seguono lunedì–domenica e comprendono solo i giorni del mese stampato.</p>'+(crossMonthPairs||crossMonthIncoming?'<p>Turni a cavallo del mese: il registro attribuisce le ore al giorno dell’entrata, senza duplicarle nel mese dell’uscita. Il prospetto maggiorazioni ripartisce i minuti per data effettiva.</p>':'')+'<div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
 }
 let timeRegisterMode='days',timeRegisterOnly=false,timeRegisterReturn=null;
 function timeRegisterMonthOffset(n){
