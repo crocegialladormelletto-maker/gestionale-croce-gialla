@@ -2,7 +2,7 @@
 <html lang="it">
 <!-- NEXUS TIME 1.3 · 26/12/2026 -->
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.4.0-2026-12-26">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.4.1-2026-12-26">
 <title>NEXUS TIME · Croce Gialla Emergenza</title>
 <style>
 :root{--y:#ffdf00;--b:#173b72;--bg:#f4f7fb;--bd:#d7deea;--g:#15803d;--r:#b42318;--o:#a85b00;--m:#667085}
@@ -359,6 +359,11 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 @media(max-width:850px){.correctPick{grid-template-columns:1fr 1fr}.correctPick>button{grid-column:1/-1;justify-self:start}.simpleCorrectRow{grid-template-columns:minmax(105px,1fr) minmax(85px,1fr) minmax(110px,1fr)}.simpleCorrectRow .correctRowAction{grid-column:1/-1;justify-self:end}}
 @media(max-width:520px){.correctPick{grid-template-columns:1fr}.correctDayMetrics{grid-template-columns:1fr 1fr}.simpleCorrectRow{grid-template-columns:1fr 1fr;gap:8px}.simpleCorrectRow .correctKind{grid-column:1/-1}.simpleCorrectRow .correctRowAction{grid-column:1/-1}.correctBottom{flex-direction:column;align-items:stretch}.correctBottom span{max-width:none}.correctSaveActions .actions{width:100%}.correctSaveActions .actions button{flex:1}}
 }
+</style><style id="timePrintPreviewStyle">
+@media screen{
+#monthlyPreview{scroll-margin-top:106px;padding:14px}.timePreviewToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:12px;border:1px solid #d5e0ea;border-radius:10px;background:#f3f8fd}.timePreviewToolbar h3{margin:0 0 4px;color:#12375d}.timePrintConfirm{background:#ffdf00;color:#12375d;border:1px solid #e8c82e;padding:12px 19px;font-size:15px}.timePreviewScroll{overflow:auto;background:#edf2f7;border:1px solid #d5e0ea;border-radius:10px;padding:12px}.timePreviewPaper{margin:auto;min-width:780px;background:#fff;padding:22px;border:1px solid #d7e2ee;box-shadow:0 4px 14px #12375d16;color:#142033}.timePreviewPaper .printBrand,.timePreviewPaper .printClosedStamp{display:block!important}.timePreviewPaper .printBrandRow{justify-content:flex-start;border-bottom:3px solid #e0b600;padding-bottom:8px;margin-bottom:14px}.timePreviewPaper .printBrandRow img{width:54px;height:54px}.timePreviewPaper .printBrandMonth{text-align:left;font-size:16px;margin:9px 0}.timePreviewPaper .printTable{margin:12px 0 8px;table-layout:auto;font-size:12px}.timePreviewPaper .printTable thead th{background:#173b72;color:#fff;padding:8px 7px}.timePreviewPaper .printTable tbody td{border:1px solid #d5dfe9;padding:7px;line-height:1.35}.timePreviewPaper .printTable tbody tr:nth-child(even){background:#f1f5fa}.timePreviewPaper .printTable tfoot th,.timePreviewPaper .printTable tfoot td{background:#e5edf8;color:#12375d}.timePreviewPaper .monthlyTotals{margin-top:12px}
+@media(max-width:600px){.timePreviewScroll{padding:6px}.timePreviewPaper{padding:12px;min-width:740px}.timePreviewToolbar .timePrintConfirm{width:100%}}
+}
 </style></head>
 <body>
 <header class="topHeader">
@@ -568,7 +573,7 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
   <button id="profileRefresh" class="secondary" type="button">↻ Aggiorna dati</button>
  </div>
  <div class="profileActions">
-  <button type="button" id="profilePrint">🖨️ Stampa mese</button>
+  <button type="button" id="profilePrint">👁 Anteprima registro</button>
   <button type="button" id="profileEdit">✏️ Correggi timbrature</button>
   <button type="button" id="profileAbsence">📅 Gestisci ferie e assenze</button>
  </div>
@@ -611,7 +616,7 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 <section id="page-storico" class="adminPage">
 <div class="card noPrint">
 <h3>Filtro e stampa mensile</h3>
-<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div><label for="registerDay">Giorno (facoltativo)</label><div class="correctDateNav"><input type="date" id="registerDay" min="2026-09-01"><button id="registerClearDay" type="button" class="secondary">Tutto</button></div></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">STAMPA</button></div></div>
+<div class="grid"><div><label>Dipendente</label><select id="filterEmp"></select></div><div><label for="registerDay">Giorno (facoltativo)</label><div class="correctDateNav"><input type="date" id="registerDay" min="2026-09-01"><button id="registerClearDay" type="button" class="secondary">Tutto</button></div></div><div style="display:flex;align-items:end;gap:8px"><button id="refreshBtn" class="secondary" type="button" style="flex:1">AGGIORNA</button><button id="printBtn" class="primary" style="flex:1">ANTEPRIMA STAMPA</button></div></div>
 <div class="muted">La stampa resta relativa all’intero mese del dipendente selezionato, anche quando a video filtri una giornata.</div>
 </div>
 
@@ -630,11 +635,17 @@ body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#edf2f7}.topHead
 <div id="audit"></div>
 </div></section>
 
-<section id="page-stampe" class="adminPage"><div class="pageHead"><div><h2>Stampe</h2><div class="muted">Registro mensile per dipendente</div></div></div>
+<section id="page-stampe" class="adminPage"><div class="pageHead timeHero"><div><div class="timeEyebrow">NEXUS TIME · REGISTRO MENSILE</div><h2>Anteprima e stampa registro</h2><div class="muted">Controlla il documento prima di inviarlo alla stampante.</div></div></div>
 <div class="card noPrint">
-<div class="grid"><div><label>Dipendente</label><select id="printEmp"></select></div><div><label>Mese</label><input id="printMonth" type="month" min="2026-09"></div><div style="display:flex;align-items:end"><button id="printMonthlyBtn" class="primary" style="width:100%">🖨️ STAMPA REGISTRO</button></div></div>
-<label class="printOption"><input id="printPremiumDetails" type="checkbox"> Includi prospetto dettagliato maggiorazioni e indennità (facoltativo)</label><div class="notice">Una riga per giorno, causali separate e totali mensili. Le pause non vengono detratte automaticamente dalle ore. Un giorno senza movimenti non implica riposo o assenza.</div><button id="previewMonthlyBtn" class="secondary" type="button" style="margin-top:12px">Visualizza anteprima</button>
-</div><div id="monthlyPreview" class="card noPrint hidden"></div></section>
+<div class="grid"><div><label for="printEmp">Dipendente</label><select id="printEmp"></select></div><div><label for="printMonth">Mese</label><input id="printMonth" type="month" min="2026-09"></div><div style="display:flex;align-items:end"><button id="previewMonthlyBtn" class="primary" type="button" style="width:100%">👁 Visualizza anteprima</button></div></div>
+<label class="printOption"><input id="printPremiumDetails" type="checkbox"> Includi prospetto dettagliato maggiorazioni e indennità (facoltativo)</label>
+<div class="notice">Una riga per giorno, causali separate e totali mensili. Le pause non vengono detratte automaticamente dalle ore. Un giorno senza movimenti non implica riposo o assenza.</div>
+<div id="printPreviewStatus" class="notice" role="status">Seleziona il dipendente e il mese. Genera l’anteprima prima di stampare.</div>
+</div>
+<div id="monthlyPreview" class="card noPrint hidden">
+ <div class="timePreviewToolbar"><div><h3>Documento da stampare</h3><div id="printPreviewMeta" class="muted"></div></div><button id="printMonthlyBtn" class="timePrintConfirm" type="button" disabled>🖨️ Stampa registro</button></div>
+ <div class="timePreviewScroll"><div id="monthlyPreviewDocument" class="timePreviewPaper"></div></div>
+</div></section>
 </main></div>
 </div>
 
@@ -696,7 +707,7 @@ function timeSetDataState(state){
  if(!timeDataReady){for(const id of ['headerMonthState','monthState']){$(id).textContent='STATO DA VERIFICARE';$(id).className='monthState neutralBadge'}}
 }
 async function loadData(){
- const seq=++timeLoadSequence;timeSetDataState('loading');
+ const seq=++timeLoadSequence;invalidateTimePrintPreview();timeSetDataState('loading');
  try{
   const month=$('month').value,priorFilter=$('filterEmp').value||null;
   const r=await api({action:'data',badge:priorFilter,month:month||null});
@@ -1667,7 +1678,43 @@ $('weekDetails').onclick=()=>{$('riepView').value='week';$('riepEmp').value='';$
 
 function renderAll(){initializeChecks();initProfile();initRiepilogo();renderMonthState();renderTodayBanner();renderCommitments();renderDashboard();renderSummary();renderRegister();renderAudit();renderAbsences()}
 function showPage(name){if(correctBusy)return;const wasCorrect=$('page-correggi')?.classList.contains('active');if(wasCorrect&&name!=='correggi'&&!correctMayDiscard())return;if(wasCorrect&&name!=='correggi'&&correctPending()){correctResetDraft();correctRender()}if(!timeDataReady&&name!=='dashboard')return;if(name==='banca')loadBank();if(name==='dashboard')renderWeeklyHome();if(name==='scheda')renderProfile();if(name==='correggi')loadCorrectionDay(!wasCorrect);if(name==='verifica')$('verifyMonth').value=$('month').value;if(name==='controlli')renderRiepilogo();document.querySelectorAll('.adminPage').forEach(x=>x.classList.toggle('active',x.id==='page-'+name));document.querySelectorAll('#sideMenu .sideBtn').forEach(x=>x.classList.toggle('active',x.dataset.page===name));timeRefreshGroupedMenu(true);if(window.innerWidth<=900)timeSetMenu(true);window.scrollTo({top:0,behavior:'smooth'})}
-async function printFromSection(preview=false){const pe=$('printEmp').value,pm=$('printMonth').value;if(!pe||!pm)return alert('Seleziona dipendente e mese.');$('filterEmp').value=pe;$('month').value=pm;if(!await loadData())return;const html=printRows(pe,pm);if(preview){$('monthlyPreview').innerHTML='<h3>'+esc(person(pe))+' · '+esc(formatMonthLabel(pm))+'</h3><p class="muted">'+(monthClosed?'Mese chiuso':'Mese aperto · registro provvisorio')+'</p>'+html;$('monthlyPreview').classList.remove('hidden');return}const old=$('register').innerHTML;$('register').innerHTML=html;document.body.classList.add('printingRegister');try{window.print()}finally{document.body.classList.remove('printingRegister');$('register').innerHTML=old}}
+let timePrintSnapshot=null,timePrintSequence=0;
+function invalidateTimePrintPreview(){
+ timePrintSequence++;timePrintSnapshot=null;
+ $('monthlyPreview').classList.add('hidden');$('printMonthlyBtn').disabled=true;$('monthlyPreviewDocument').innerHTML='';$('previewMonthlyBtn').disabled=false;
+ msg('printPreviewStatus','Seleziona il dipendente e il mese. Genera l’anteprima prima di stampare.');
+}
+async function printFromSection(){
+ const pe=$('printEmp').value,pm=$('printMonth').value,include=$('printPremiumDetails').checked;
+ if(!pe||!pm)return alert('Seleziona dipendente e mese.');
+ if(!/^\d{4}-\d{2}$/.test(pm))return alert('Seleziona un mese valido.');
+ showPage('stampe');if(!$('page-stampe').classList.contains('active'))return;
+ $('filterEmp').value=pe;$('month').value=pm;
+ // Il caricamento invalida l’eventuale documento precedente e mantiene il registro centrale come fonte.
+ const pending=loadData(),ticket=timePrintSequence;$('previewMonthlyBtn').disabled=true;msg('printPreviewStatus','Preparazione dell’anteprima…');
+ try{
+  const ok=await pending;if(ticket!==timePrintSequence)return;
+  if(!ok){msg('printPreviewStatus','Non è stato possibile aggiornare il registro. Riprova.','err');return}
+  if(!$('page-stampe').classList.contains('active')||$('printEmp').value!==pe||$('printMonth').value!==pm||$('printPremiumDetails').checked!==include||$('filterEmp').value!==pe||$('month').value!==pm)return;
+  const html=printRows(pe,pm),brand=$('printHead').innerHTML;
+  timePrintSnapshot={badge:pe,month:pm,include,html,brand,closed:monthClosed};
+  $('monthlyPreviewDocument').innerHTML=brand+html;
+  $('printPreviewMeta').textContent=person(pe)+' · '+formatMonthLabel(pm)+' · '+(monthClosed?'Mese chiuso':'Mese aperto · registro provvisorio')+' · aggiornato alle '+time(new Date().toISOString());
+  msg('printPreviewStatus','Anteprima pronta. Controlla il documento qui sotto, poi premi Stampa registro.','ok');
+  $('monthlyPreview').classList.remove('hidden');$('printMonthlyBtn').disabled=false;$('monthlyPreview').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){if(ticket===timePrintSequence){timePrintSnapshot=null;msg('printPreviewStatus','Anteprima non riuscita: '+(e.message||String(e)),'err')}}
+ finally{if(ticket===timePrintSequence)$('previewMonthlyBtn').disabled=false}
+}
+function printPreparedTimeRegister(){
+ const snap=timePrintSnapshot;
+ if(!snap||!timeDataReady||!$('page-stampe').classList.contains('active')||$('monthlyPreview').classList.contains('hidden')||snap.badge!==$('printEmp').value||snap.month!==$('printMonth').value||snap.include!==$('printPremiumDetails').checked||snap.badge!==$('filterEmp').value||snap.month!==$('month').value){
+  invalidateTimePrintPreview();msg('printPreviewStatus','Genera di nuovo l’anteprima prima di stampare.','warn');return;
+ }
+ // Stessa intestazione e stesse righe del documento già esaminato, nessun nuovo calcolo.
+ const register=$('register'),head=$('printHead'),old=register.innerHTML,oldHead=head.innerHTML;
+ register.innerHTML=snap.html;head.innerHTML=snap.brand;document.body.classList.add('printingRegister');
+ try{window.print()}finally{document.body.classList.remove('printingRegister');register.innerHTML=old;head.innerHTML=oldHead}
+}
 
 /* Riepilogo operativo: solo lettura; usa la stessa sessione amministrativa e i turni salvati. */
 const riepilogoTurniApi='https://ihottewckpwpwqzpxusl.supabase.co/functions/v1/timbrature-turni-sessione';
@@ -1830,9 +1877,9 @@ $('riepEmp').onchange=renderRiepilogo;
 $('riepDate').onchange=renderRiepilogo;
 $('riepView').onchange=renderRiepilogo;
 
-document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));document.querySelectorAll('[data-time-destination="today"]').forEach(b=>b.onclick=()=>$('timeTodayPanel').scrollIntoView({behavior:'smooth',block:'start'}));$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=()=>printFromSection(false);$('previewMonthlyBtn').onclick=()=>printFromSection(true);for(const id of ['printEmp','printMonth','printPremiumDetails'])$(id).addEventListener('change',()=>$('monthlyPreview').classList.add('hidden'));
+document.querySelectorAll('.sideBtn[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.dashPage)));document.querySelectorAll('[data-time-destination="today"]').forEach(b=>b.onclick=()=>$('timeTodayPanel').scrollIntoView({behavior:'smooth',block:'start'}));$('refreshAnomalies').onclick=()=>refreshData('refreshAnomalies');$('printMonthlyBtn').onclick=printPreparedTimeRegister;$('previewMonthlyBtn').onclick=printFromSection;for(const id of ['printEmp','printMonth','printPremiumDetails'])$(id).addEventListener('change',invalidateTimePrintPreview);
 $('addAbsence').onclick=addAbsence;$('commitAdd').onclick=addCommitment;$('openCommitmentsPage').onclick=()=>showPage('impegni');$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('showConversionBtn').onclick=openConversion;$('convertSave').onclick=saveConversion;$('convertCancel').onclick=()=>{resetConversion();$('conversionForm').classList.add('hidden')};$('newEmployeeBtn').onclick=()=>{const opening=$('newEmployeeForm').classList.contains('hidden');resetNewEmployee();$('newEmployeeForm').classList.toggle('hidden',!opening)};$('cancelEmployeeBtn').onclick=()=>{resetNewEmployee();$('newEmployeeForm').classList.add('hidden')};$('createEmployeeBtn').onclick=createEmployee;$('savePin').onclick=savePin;$('addHist').onclick=addHist;$('refreshBtn').onclick=()=>refreshData('refreshBtn');$('refreshTop').onclick=()=>refreshData('refreshTop');$('filterEmp').onchange=loadData;$('registerDay').onchange=async()=>{const day=$('registerDay').value;if(day&&day.slice(0,7)!==$('month').value){$('month').value=day.slice(0,7);await loadData()}else renderRegister()};$('registerClearDay').onclick=()=>{$('registerDay').value='';renderRegister()};$('month').onchange=async()=>{if(!$('month').value)return;const m=$('month').value;$('verifyMonth').value=m;$('printMonth').value=m;$('profileMonth').value=m;await loadData();};$('closeMonthBtn').onclick=closeMonth;$('reopenMonthBtn').onclick=reopenMonth;
-$('printBtn').onclick=()=>{const badge=$('filterEmp').value;if(!badge)return alert('Seleziona un dipendente per la stampa.');$('printEmp').value=badge;$('printMonth').value=$('month').value;printFromSection(false)};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('printBtn').onclick=()=>{const badge=$('filterEmp').value;if(!badge)return alert('Seleziona un dipendente per la stampa.');$('printEmp').value=badge;$('printMonth').value=$('month').value;printFromSection()};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 const d=new Date();const currentMonth=timeTodayDate().slice(0,7);$('month').value=currentMonth;$('printMonth').value=currentMonth;$('absFrom').value=timeTodayDate();$('absTo').value=$('absFrom').value;$('commitDate').value=timeTodayDate();
 updateLoginMonthState();
 (async()=>{const {data}=await sb.auth.getSession();if(data.session){const a=await sb.from('accessi_app').select('nome,ruolo,attivo').single();if(!a.error&&a.data?.attivo&&a.data.ruolo==='AMMINISTRATORE'){showPanel(a.data.nome||'Amministratore');await loadData()}}})();
