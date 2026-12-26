@@ -2,7 +2,7 @@
 <html lang="it">
 <!-- NEXUS TIME 1.3 · 26/12/2026 -->
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.3.1-2026-12-26">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="1.3.2-2026-12-26">
 <title>NEXUS TIME · Croce Gialla Emergenza</title>
 <style>
 :root{--y:#ffdf00;--b:#173b72;--bg:#f4f7fb;--bd:#d7deea;--g:#15803d;--r:#b42318;--o:#a85b00;--m:#667085}
@@ -737,14 +737,33 @@ function analyzeBadge(badge,arr){
  if(open){const age=(Date.now()-new Date(open.evento_at).getTime())/60000;if(age>840)an.push({type:'ENTRATA SENZA USCITA',at:open.evento_at,badge,msg:'Turno ancora aperto da oltre 14 ore.'});}
  return {total,days:days.size,an,open,last:xs[xs.length-1]||null};
 }
+// Il registro e i totali attribuiscono un turno al giorno dell'entrata, anche se l'uscita è nel mese successivo.
+function timeMonthWork(badge,month,source=context){
+ const rows=source.filter(e=>String(e.badge)===String(badge)&&!e.eliminato_at).sort((a,b)=>Date.parse(a.evento_at)-Date.parse(b.evento_at));
+ const days=new Set();let entry=null,total=0,crossed=0;
+ for(const e of rows){
+  if(e.tipo==='ENTRATA'){entry=e;continue}
+  if(e.tipo!=='USCITA'||!entry)continue;
+  const startMonth=monthKey(entry.evento_at),minutes=(Date.parse(e.evento_at)-Date.parse(entry.evento_at))/60000;
+  if(startMonth===month&&Number.isFinite(minutes)&&minutes>=0){total+=minutes;days.add(new Date(entry.evento_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'}));if(monthKey(e.evento_at)!==startMonth)crossed++}
+  entry=null;
+ }
+ return {total,days:days.size,crossed};
+}
+function timeMonthAnomalies(badge,month,source=context){
+ const rows=source.filter(e=>String(e.badge)===String(badge)&&!e.eliminato_at).sort((a,b)=>Date.parse(a.evento_at)-Date.parse(b.evento_at));
+ const before=rows.filter(e=>monthKey(e.evento_at)<=month);
+ // Se l'ultima entrata del mese è chiusa dalla prima uscita successiva, includerla nel controllo:
+ // evita il falso "turno aperto". Una nuova entrata successiva non chiude quella precedente.
+ const next=rows.find(e=>monthKey(e.evento_at)>month);
+ const all=analyzeBadge(badge,next?.tipo==='USCITA'&&before.at(-1)?.tipo==='ENTRATA'?[...before,next]:before);
+ return all.an.filter(a=>monthKey(a.at)===month);
+}
 function monthlyAnalyses(){
- const m=$('month').value,base=context.filter(e=>!e.eliminato_at&&monthKey(e.evento_at)<=m);
+ const m=$('month').value;
  return people.map(p=>{
-  const all=analyzeBadge(p.badge,base);
-  const monthEvents=context.filter(e=>e.badge===p.badge&&!e.eliminato_at&&monthKey(e.evento_at)===m);
-  const mon=analyzeBadge(p.badge,monthEvents);
-  const relAn=all.an.filter(a=>monthKey(a.at)===m);
-  return {...p,total:mon.total,days:mon.days,an:relAn,rest:relAn.filter(a=>a.rest).length,open:all.open,last:all.last};
+  const mon=timeMonthWork(p.badge,m),relAn=timeMonthAnomalies(p.badge,m);
+  return {...p,total:mon.total,days:mon.days,an:relAn,rest:relAn.filter(a=>a.rest).length};
  });
 }
 function commitmentTime(x){
@@ -1044,7 +1063,7 @@ function pauseLabel(pauses){
 function printRows(selectedBadge='',selectedMonth=''){
  selectedBadge=selectedBadge||$('filterEmp').value||'';
  selectedMonth=selectedMonth||$('month').value||currentMonth;
- const alive=context.filter(e=>!e.eliminato_at&&(!selectedBadge||e.badge===selectedBadge)&&monthKey(e.evento_at)<=selectedMonth).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
+ const alive=context.filter(e=>!e.eliminato_at&&(!selectedBadge||e.badge===selectedBadge)).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
  const by={},openByBadge={};
  const dayKey=s=>new Date(s).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
  const ensure=d=>by[d]??={pairs:[],totalMin:0,abs:[],pause:[]};
@@ -1082,7 +1101,7 @@ function printRows(selectedBadge='',selectedMonth=''){
  // Le pause registrate dall'app vengono abbinate per dipendente e per giorno.
  // Restano distinte dai movimenti ENTRATA/USCITA e non cambiano i conteggi retributivi.
  const openPause={};
- const eligiblePauses=pauseEvents.filter(p=>(!selectedBadge||String(p.badge)===String(selectedBadge))&&dayKey(p.evento_at).slice(0,7)<=selectedMonth).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
+ const eligiblePauses=pauseEvents.filter(p=>(!selectedBadge||String(p.badge)===String(selectedBadge))).sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
  for(const p of eligiblePauses){
   const badge=String(p.badge||'');
   if(p.tipo==='INIZIO_PAUSA'){openPause[badge]=p;continue}
@@ -1118,6 +1137,7 @@ function printRows(selectedBadge='',selectedMonth=''){
   }
  }
 
+ const crossMonthIncoming=Object.entries(by).some(([d,v])=>d.slice(0,7)!==selectedMonth&&v.pairs.some(p=>p.i&&p.o&&monthKey(p.o.evento_at)===selectedMonth&&monthKey(p.i.evento_at)!==selectedMonth));
  for(const d of Object.keys(by)){if(d.slice(0,7)!==selectedMonth)delete by[d];}
  const target=timeContractMinutesForMonth(selectedBadge,selectedMonth)??dailyTargetMinutes(selectedBadge,selectedMonth+'-01');
  // CCNL ANPAS-Misericordie art. 55: straordinario oltre 38 ore effettive settimanali.
@@ -1130,7 +1150,7 @@ function printRows(selectedBadge='',selectedMonth=''){
   for(const e of ordered){if(e.tipo==='ENTRATA')entry=e;else if(e.tipo==='USCITA'&&entry){const day=dayKey(entry.evento_at);if(day.slice(0,7)<selectedMonth){const w=weekKey(day);weeklyPrior[w]=(weeklyPrior[w]||0)+Math.max(0,(new Date(e.evento_at)-new Date(entry.evento_at))/60000)}entry=null}}
  }
  const weeklyRunning={...weeklyPrior};
- let totalWorked=0,totalOvertime=0,totalOrdinary=0,totalSupplementary=0,unclassifiedTransition=0;
+ let totalWorked=0,totalOvertime=0,totalOrdinary=0,totalSupplementary=0,unclassifiedTransition=0,crossMonthPairs=0;
  let h='<table class="printTable monthlyClean"><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th>Pause</th><th>Ore timbrate</th><th>Suppl.</th><th>Straord.</th><th>Causale / note</th></tr></thead><tbody>';
  const [year,mon]=selectedMonth.split('-').map(Number);
  const days=Array.from({length:new Date(year,mon,0).getDate()},(_,i)=>selectedMonth+'-'+pad(i+1));
@@ -1161,6 +1181,8 @@ function printRows(selectedBadge='',selectedMonth=''){
   const dayName=new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'});
   const joinTimes=key=>v.pairs.map(p=>p[key]?esc(time(p[key].evento_at))+(key==='o'&&dayKey(p[key].evento_at)!==d?' (+1g)':''):'—').join('<br>')||'—';
   const notes=[...v.abs];
+  const crosses=v.pairs.filter(p=>p.i&&p.o&&monthKey(p.i.evento_at)!==monthKey(p.o.evento_at));crossMonthPairs+=crosses.length;
+  if(crosses.some(p=>Date.parse(p.o.evento_at)-Date.parse(p.i.evento_at)>840*60000))notes.push('Durata del turno a cavallo mese da verificare');
   if(v.pairs.some(p=>!p.i||!p.o))notes.push('Timbratura incompleta');
   if(sundayWork)notes.push('Domenica lavorata: verificare riposo compensativo e maggiorazioni');
   if(mixedDay&&v.totalMin>0)notes.push('Settimana di passaggio contrattuale 30 → 38 ore: classificazione da verificare');
@@ -1170,7 +1192,7 @@ function printRows(selectedBadge='',selectedMonth=''){
  h+='</tbody>';
  h+='<tfoot><tr><th colspan="4">TOTALI MESE</th><th>'+fmtMin(totalWorked)+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalSupplementary))+'</th><th>'+(target==null||unclassifiedTransition?'—':fmtMin(totalOvertime))+'</th><th></th></tr></tfoot>';
  let totals='';if(unclassifiedTransition)totals='<div class="timeContractNotice">'+fmtMin(unclassifiedTransition)+' ore timbrate nella settimana di passaggio contrattuale da classificare. Totali di ordinarie, supplementari e straordinarie sospesi per questo mese fino alla verifica.</div>';else if(selectedBadge&&target!=null)totals='<div class="monthlyTotals"><div><small>Ore timbrate</small><b>'+fmtMin(totalWorked)+'</b></div><div><small>Ordinarie</small><b>'+fmtMin(totalOrdinary)+'</b></div><div><small>Supplementari</small><b>'+fmtMin(totalSupplementary)+'</b></div><div><small>Straordinarie</small><b>'+fmtMin(totalOvertime)+'</b></div></div>';
- return h+'</table>'+totals+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Le pause sono esposte separatamente e non detratte automaticamente dal totale.</p><div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
+ return h+'</table>'+totals+'<div class="registerPrintEnd"><p>Registro presenze: orari registrati e causali del periodo. Le pause sono esposte separatamente e non detratte automaticamente dal totale.</p>'+(crossMonthPairs||crossMonthIncoming?'<p>Turni a cavallo del mese: il registro attribuisce le ore al giorno dell’entrata, senza duplicarle nel mese dell’uscita. Il prospetto maggiorazioni ripartisce i minuti per data effettiva.</p>':'')+'<div><span>Verificato dall\'amministrazione: ________________________</span><span>Data: ____ / ____ / ________</span></div></div>'+($('printPremiumDetails')?.checked?ccnlPremiumReport(selectedBadge,selectedMonth):'')
 }
 function renderRegister(){
  const badge=$('filterEmp').value,month=$('month').value;
@@ -1391,22 +1413,15 @@ async function renderProfile(){
   const eventRows=(response.events||[]).filter(e=>String(e.badge)===String(badge)&&monthKey(e.evento_at)===month).map(e=>({...e,pause:false}));
   const pauseRows=(response.pauseEvents||[]).filter(e=>String(e.badge)===String(badge)&&monthKey(e.evento_at)===month).map(e=>({...e,pause:true}));
   const sorted=[...eventRows,...pauseRows].sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at));
-  const active=eventRows.filter(e=>!e.eliminato_at);
-  let total=0,entry=null;
-  for(const e of active.slice().sort((a,b)=>new Date(a.evento_at)-new Date(b.evento_at))){
-   if(e.tipo==='ENTRATA')entry=e.evento_at;
-   else if(e.tipo==='USCITA'&&entry){total+=Math.max(0,(Date.parse(e.evento_at)-Date.parse(entry))/60000);entry=null}
-  }
+  const monthWorked=timeMonthWork(badge,month,response.context||[]),total=monthWorked.total;
   const abs=(response.absences||[]).filter(a=>String(a.badge)===String(badge)&&String(a.data_dal).slice(0,10)<=range.end&&String(a.data_al).slice(0,10)>=range.start);
-  const allContext=(response.context||[]).filter(e=>String(e.badge)===String(badge)&&!e.eliminato_at);
-  const analyses=analyzeBadge(badge,allContext);
-  const anomalies=analyses.an.filter(a=>monthKey(a.at)===month);
-  $('profileStats').innerHTML='<div class="profileStat"><small>Contratto settimanale nel mese</small><strong>'+esc(timeContractMinutesForMonth(badge,month)==null?'Da impostare':fmtMin(timeContractMinutesForMonth(badge,month)))+'</strong></div><div class="profileStat"><small>Ore timbrate (senza detrazione automatica pause)</small><strong>'+fmtMin(total)+'</strong></div><div class="profileStat"><small>Turni programmati</small><strong>'+own.filter(t=>!t.riposo).length+'</strong></div><div class="profileStat"><small>Anomalie segnalate</small><strong>'+anomalies.length+'</strong></div>';
+  const anomalies=timeMonthAnomalies(badge,month,response.context||[]);
+  $('profileStats').innerHTML='<div class="profileStat"><small>Contratto settimanale nel mese</small><strong>'+esc(timeContractMinutesForMonth(badge,month)==null?'Da impostare':fmtMin(timeContractMinutesForMonth(badge,month)))+'</strong></div><div class="profileStat"><small>Ore da turni iniziati nel mese (pause separate)</small><strong>'+fmtMin(total)+'</strong></div><div class="profileStat"><small>Turni programmati</small><strong>'+own.filter(t=>!t.riposo).length+'</strong></div><div class="profileStat"><small>Anomalie segnalate</small><strong>'+anomalies.length+'</strong></div>';
   $('profileShifts').innerHTML=profileTable(['Giorno','Orario / Stato'],own.map(t=>['<b>'+new Date(t.giorno+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit'})+'</b>',t.riposo?'<span class="profileRest">RIPOSO</span>':t.inizio&&t.fine?'<b>'+esc(String(t.inizio).slice(0,5))+' – '+esc(String(t.fine).slice(0,5))+'</b>':'ASSENTE']));
   $('profileEvents').innerHTML=profileTable(['Data e ora','Movimento'],sorted.map(e=>[esc(dt(e.evento_at)),(e.eliminato_at?'<s>':'')+'<b>'+esc(e.pause?(e.tipo==='INIZIO_PAUSA'?'Inizio pausa':'Fine pausa'):e.tipo)+'</b>'+(e.eliminato_at?'</s> · ANNULLATA':'')]));
   $('profileAbsences').innerHTML=profileTable(['Dal / al','Causale'],abs.map(a=>[esc(new Date(a.data_dal+'T12:00:00').toLocaleDateString('it-IT'))+(a.data_al!==a.data_dal?' – '+esc(new Date(a.data_al+'T12:00:00').toLocaleDateString('it-IT')):''),'<b>'+esc(absenceLabel(a.causale))+'</b>']));
   $('profileAnomalies').innerHTML=anomalies.length?anomalies.map(a=>'<div class="profileAnomaly"><b>'+esc(a.type)+'</b><div>'+esc(dt(a.at))+'</div><div>'+esc(a.msg)+'</div></div>').join(''):'<div class="notice ok">Nessuna anomalia automatica rilevata nel periodo.</div>';
-  $('profileNotice').textContent='Scheda aggiornata · '+(people.find(p=>String(p.badge)===String(badge))?.nome_completo||'Dipendente')+' · '+formatMonthLabel(month);
+  $('profileNotice').textContent='Scheda aggiornata · '+(people.find(p=>String(p.badge)===String(badge))?.nome_completo||'Dipendente')+' · '+formatMonthLabel(month)+(monthWorked.crossed?' · Turni a cavallo mese attribuiti al giorno dell’entrata.':'');
  }catch(e){if(seq!==profileSequence)return;$('profileNotice').textContent='Impossibile caricare la scheda: '+(e.message||String(e))}
 }
 function initProfile(){
