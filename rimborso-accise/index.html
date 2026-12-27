@@ -7,6 +7,7 @@
 @media(max-width:620px){.shell{display:block}aside{padding:10px 12px}.side-inner{position:static}.brand{padding:4px 6px 9px;margin:0}.nav-label{margin:8px 6px 3px}.nav-btn{font-size:14px;padding:10px 8px}.back{margin:10px 6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat b{font-size:20px}.hero{padding:16px}.flex>div{flex:1 1 100%;min-width:0}.flex select,.flex input:not([type=file]){width:100%}.section-title{align-items:flex-start}}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:white}.shell{display:block!important}aside,header,#msg,.no-print,.rowactions,.notice{display:none!important}main{padding:0;max-width:none}.card{padding:0;border:0;box-shadow:none}.tablewrap{overflow:visible;border:0}table{white-space:normal}th,td{font-size:10px;padding:5px}.metrics{display:flex;flex-wrap:wrap}.stat{flex:1;padding:6px;margin:0}.stat b{font-size:16px}.periodprint{display:block}body.print-stats .panel:not(#panel-stat){display:none!important}}
 .danger{background:#a62638;color:#fff}.danger.secondary{background:#fce7eb;color:#9e2435}.voidtag{background:#fce5e9;color:#9e2435}.doc-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:145px}.doc-actions button{padding:7px 10px;font-size:12px}.void-note{white-space:normal;overflow-wrap:anywhere;max-width:320px;font-size:12px;margin-top:5px;color:#75414b}.void-history{background:#fff8f8}dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(520px,calc(100vw - 28px));color:var(--ink);box-shadow:0 15px 70px #0d263b55}dialog::backdrop{background:#0d263ba0}dialog textarea{width:100%;font:inherit;border:1px solid #bccad5;border-radius:8px;padding:10px;min-height:100px;resize:vertical}dialog .flex{justify-content:flex-end}dialog .flex>*{min-width:0}dialog button{min-height:42px}
+.vega-dialog{width:min(1120px,calc(100vw - 24px));max-height:92vh;overflow:auto}.vega-dialog .tablewrap{max-height:42vh}.vega-dialog .tablewrap th{position:sticky;top:0;z-index:1}.vega-dialog .section-title{align-items:center}.vega-check{display:flex;align-items:flex-start;gap:8px;font-weight:600;margin:12px 0}.vega-check input{min-height:0;margin:3px 0;flex:none;accent-color:var(--blue)}.vega-dialog .metrics{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.vega-dialog button{white-space:normal}.vega-result{font-weight:750}.vega-dialog .notice ul{margin:6px 0 0;padding-left:22px}
 </style></head><body>
 <div class="shell" id="shell">
 <aside id="sidebar"><div class="side-inner">
@@ -39,10 +40,21 @@
 <div class="flex"><div><label for="tipo">Tipo documento</label><select id="tipo"><option value="UTA">UTA · XML o ZIP contenente XML</option><option value="VEGA">Vega · PDF</option><option value="ALTRO">Fogli marcia cartacei · PDF / foto</option></select></div>
 <div id="vegaYearBox" hidden><label for="vegaYear">Anno fatture Vega (obbligatorio)</label><select id="vegaYear" aria-describedby="vegaYearHelp"></select><small id="vegaYearHelp" class="muted" style="display:block">Carica insieme solo PDF dello stesso anno.</small></div><div style="flex:2"><label for="files">Seleziona uno o più file</label><input id="files" type="file" accept=".xml,.zip,.pdf,.jpg,.jpeg,.png" multiple></div><button id="upload">Carica e analizza</button></div>
 <p class="muted" style="margin-bottom:0">Gli ZIP UTA vengono letti senza estrarre i file sul computer. Le fatture originali XML vengono conservate singolarmente. Per Vega scegli l’anno della fattura: il PDF viene archiviato in quell’anno, in attesa di analisi. I rifornimenti saranno conteggiati per la loro data effettiva. I fogli marcia vengono archiviati in attesa di verifica.</p></div>
-<div class="card"><h2>Dopo l’importazione</h2><p>Controlla i documenti acquisiti e le righe carburante rilevate. I PDF Vega vengono archiviati in attesa di analisi, come nella procedura esistente.</p><button class="secondary" data-go="docs">Apri archivio documenti →</button></div></section>
+<div class="card"><h2>Dopo l’importazione</h2><p>Controlla i documenti acquisiti e le righe carburante rilevate. Per completare una fattura Vega, apri Archivio documenti e premi Verifica PDF: controlla le righe rilevate e conferma solo se coincidono con l’originale.</p><button class="secondary" data-go="docs">Apri archivio documenti →</button></div></section>
 <section class="panel" id="panel-stat" hidden><div class="card"><h2>Statistiche carburante per mezzo</h2><p id="statPeriodPrint" class="periodprint"></p><p class="muted">Tutti i rifornimenti archiviati (UTA e Vega), compresi quelli esclusi dal rimborso. I mezzi storici venduti sono identificati separatamente. I totali rappresentano la spesa dei rifornimenti, non il rimborso delle accise. La spesa totale include anche eventuali prodotti non identificati.</p><div class="flex no-print"><div><label for="statAnno">Anno</label><select id="statAnno"><option value="TUTTI">Tutti gli anni</option></select></div><div><label for="statMese">Mese</label><select id="statMese"><option value="TUTTI">Tutti i mesi</option></select></div><button id="statPrint" class="secondary" type="button">🖨️ Stampa statistiche</button></div><div id="statPendingVega" class="notice" hidden></div><div class="metrics" id="statTotal"></div><div class="tablewrap"><table><thead><tr><th>Mezzo / targa</th><th>Gasolio (L)</th><th>Gasolio (€)</th><th>Benzina (L)</th><th>Benzina (€)</th><th>AdBlue (L)</th><th>AdBlue (€)</th><th>Spesa totale (€)</th><th>Rifornimenti</th></tr></thead><tbody id="statRows"></tbody></table></div><p class="muted">«CROCE GIALLA E» è una dicitura generica non attribuita a un singolo mezzo; resta separata e non entra nel rimborso.</p></div>
 </section>
-</div><dialog id="voidDialog" aria-labelledby="voidTitle"><form id="voidForm"><h2 id="voidTitle">Annulla documento</h2><p id="voidDoc"></p><div id="voidImpact" class="notice"></div><label for="voidReason">Motivazione dell’annullamento (obbligatoria)</label><textarea id="voidReason" minlength="5" maxlength="500" required placeholder="Es. Documento importato per errore"></textarea><p class="muted">L’originale e le righe resteranno nello storico. L’operazione non può essere annullata da questa schermata.</p><div id="voidError" class="notice bad" hidden role="alert"></div><div class="flex"><button id="voidBack" type="button" class="secondary">Indietro</button><button id="voidConfirm" type="submit" class="danger">Conferma annullamento</button></div></form></dialog></main></div></div>
+</div><dialog id="voidDialog" aria-labelledby="voidTitle"><form id="voidForm"><h2 id="voidTitle">Annulla documento</h2><p id="voidDoc"></p><div id="voidImpact" class="notice"></div><label for="voidReason">Motivazione dell’annullamento (obbligatoria)</label><textarea id="voidReason" minlength="5" maxlength="500" required placeholder="Es. Documento importato per errore"></textarea><p class="muted">L’originale e le righe resteranno nello storico. L’operazione non può essere annullata da questa schermata.</p><div id="voidError" class="notice bad" hidden role="alert"></div><div class="flex"><button id="voidBack" type="button" class="secondary">Indietro</button><button id="voidConfirm" type="submit" class="danger">Conferma annullamento</button></div></form></dialog>
+<dialog id="vegaReviewDialog" class="vega-dialog" aria-labelledby="vegaReviewTitle">
+<div class="section-title"><div><div class="eyebrow">Verifica assistita Vega</div><h2 id="vegaReviewTitle">Controlla la fattura PDF</h2><p id="vegaReviewName" class="muted"></p></div><div><button id="vegaOpenOriginal" type="button" class="secondary">Apri PDF originale ↗</button> <button id="vegaCloseReview" type="button" class="secondary">Chiudi</button></div></div>
+<div id="vegaReadStatus" class="notice" role="status" aria-live="polite"></div>
+<div id="vegaReviewBody" hidden>
+<div id="vegaReviewTotals" class="metrics"></div>
+<div id="vegaReviewIssues" class="notice bad" hidden role="alert"></div>
+<div id="vegaHistoricalBox" class="notice" hidden><b>Mezzi storici</b><p>Conferma solo le targhe appartenenti all’associazione nelle date dei rifornimenti. In caso contrario restano fuori dal conteggio preliminare, ma conservate nelle statistiche.</p><div id="vegaHistoricalInputs"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Data / transazione</th><th>Targa</th><th>Prodotto</th><th class="num">Litri</th><th class="num">€ IVA compresa</th><th>Km</th><th>Distributore</th><th>Conteggio accise</th></tr></thead><tbody id="vegaReviewRows"></tbody></table></div>
+<label class="vega-check"><input id="vegaReviewed" type="checkbox"><span>Ho confrontato le righe e i totali con il PDF originale e confermo che sono corretti.</span></label>
+<div class="rowactions"><span id="vegaReviewCount" class="muted"></span><button id="vegaSaveReview" type="button" disabled>Conferma e verifica fattura</button></div><p class="muted">L’operazione registra una sola volta le righe e il totale della fattura. La verifica del documento non costituisce riconoscimento del rimborso.</p></div>
+</dialog></main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -287,7 +299,7 @@ function renderDocs(){
  const docs=(window.acciseDocs||[]).filter(d=>(!year||docYearOf(d)===year)&&(!type||d.fornitore===type)&&(!status||(status==='active'?d.stato!=='ANNULLATO':status==='pending'?d.stato!=='VERIFICATO'&&d.stato!=='ANNULLATO':d.stato===status))&&(!search||term([d.nome_file,d.numero_fattura].join(' ')).includes(search)));
  const page=pageSlice(docs,'doc',docPage);docPage=page.page;
  $('docSummary').textContent=(year==='SENZA_ANNO'?'Anno da verificare':year||'Tutti gli anni')+' · '+docs.length+' documenti · '+docs.filter(d=>d.stato==='VERIFICATO').length+' verificati · '+docs.filter(d=>d.stato!=='VERIFICATO'&&d.stato!=='ANNULLATO').length+' da controllare · '+docs.filter(d=>d.stato==='ANNULLATO').length+' annullati';
- $('docs').innerHTML=page.items.map(d=>'<tr'+(d.stato==='ANNULLATO'?' class="void-history"':'')+'><td>'+docYearCell(d)+'</td><td>'+esc(d.created_at?.slice(0,10)||'—')+'</td><td>'+esc(d.fornitore)+'</td><td class="wrap">'+esc(d.nome_file)+'</td><td>'+esc(d.numero_fattura||'—')+'</td><td>'+(d.stato==='ANNULLATO'?'<span class="tag voidtag">Annullato</span><div class="void-note">'+esc(d.annullato_il?new Date(d.annullato_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'')+'<br>'+esc(d.motivo_annullamento||'')+'</div>':d.stato==='DA_VERIFICARE'||d.stato==='VERIFICATO'?'<select aria-label="Stato fattura" onchange="cambiaStatoAccise(\''+d.id+'\',this)"><option value="DA_VERIFICARE"'+(d.stato==='DA_VERIFICARE'?' selected':'')+'>Da verificare</option><option value="VERIFICATO"'+(d.stato==='VERIFICATO'?' selected':'')+'>Verificato</option></select>':'<span class="tag">'+esc(d.stato==='PDF_DA_ANALIZZARE'?'PDF da analizzare':d.stato==='FOGLIO_MARCIA'?'Foglio marcia':d.stato)+'</span>')+'</td><td><div class="doc-actions"><button class="secondary" onclick="openAcciseDocument(\''+d.id+'\')">Apri</button>'+(d.stato==='ANNULLATO'?'':'<button class="danger secondary" onclick="annullaAcciseDocument(\''+d.id+'\')">Annulla</button>')+'</div></td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun documento corrisponde ai filtri.</td></tr>';
+ $('docs').innerHTML=page.items.map(d=>'<tr'+(d.stato==='ANNULLATO'?' class="void-history"':'')+'><td>'+docYearCell(d)+'</td><td>'+esc(d.created_at?.slice(0,10)||'—')+'</td><td>'+esc(d.fornitore)+'</td><td class="wrap">'+esc(d.nome_file)+'</td><td>'+esc(d.numero_fattura||'—')+'</td><td>'+(d.stato==='ANNULLATO'?'<span class="tag voidtag">Annullato</span><div class="void-note">'+esc(d.annullato_il?new Date(d.annullato_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'')+'<br>'+esc(d.motivo_annullamento||'')+'</div>':d.stato==='DA_VERIFICARE'||d.stato==='VERIFICATO'?'<select aria-label="Stato fattura" onchange="cambiaStatoAccise(\''+d.id+'\',this)"><option value="DA_VERIFICARE"'+(d.stato==='DA_VERIFICARE'?' selected':'')+'>Da verificare</option><option value="VERIFICATO"'+(d.stato==='VERIFICATO'?' selected':'')+'>Verificato</option></select>':'<span class="tag">'+esc(d.stato==='PDF_DA_ANALIZZARE'?'PDF da analizzare':d.stato==='FOGLIO_MARCIA'?'Foglio marcia':d.stato)+'</span>')+'</td><td><div class="doc-actions"><button class="secondary" onclick="openAcciseDocument(\''+d.id+'\')">Apri</button>'+(d.fornitore==='VEGA'&&d.stato==='PDF_DA_ANALIZZARE'?'<button onclick="verificaVegaPdf(\''+d.id+'\')">Verifica PDF</button>':'')+(d.stato==='ANNULLATO'?'':'<button class="danger secondary" onclick="annullaAcciseDocument(\''+d.id+'\')">Annulla</button>')+'</div></td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun documento corrisponde ai filtri.</td></tr>';
 }
 $('overviewYear').onchange=renderOverview;
 for(const id of ['rowYear','rowQuarter','rowPlate','rowStatus','rowSearch'])$(id)[id==='rowSearch'?'oninput':'onchange']=()=>{rowPage=0;renderRows()};
@@ -295,6 +307,154 @@ for(const id of ['docYear','docType','docStatus','docSearch'])$(id)[id==='docSea
 $('rowReset').onclick=()=>{resetRows();renderRows()};$('docReset').onclick=()=>{resetDocs();renderDocs()};
 $('rowPrev').onclick=()=>{rowPage--;renderRows()};$('rowNext').onclick=()=>{rowPage++;renderRows()};
 $('docPrev').onclick=()=>{docPage--;renderDocs()};$('docNext').onclick=()=>{docPage++;renderDocs()};
+
+
+function vegaDate(raw){
+ const m=String(raw).match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);if(!m)return null;
+ const iso=m[3]+'-'+m[2]+'-'+m[1],d=new Date(iso+'T00:00:00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso?iso:null;
+}
+function vegaDecimal(raw,digits){
+ const text=String(raw).trim();
+ if(!new RegExp('^(?:\\d+|\\d{1,3}(?:\\.\\d{3})+),\\d{'+digits+'}$').test(text))return null;
+ const n=Number(text.replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?Math.round(n*10**digits):null;
+}
+function vegaPdfLines(items){
+ const groups=[];
+ for(const item of items){if(!item.str?.trim()||!item.transform)continue;
+  const [,,,,x,y]=item.transform;if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+  let group=groups.find(g=>Math.abs(g.y-y)<1.9);if(!group){group={y,items:[]};groups.push(group)}
+  group.items.push({x,s:item.str.trim()});
+ }
+ return groups.sort((a,b)=>b.y-a.y).map(g=>g.items.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ').replace(/\s+/g,' '));
+}
+function parseVegaLines(input){
+ const lines=input.map(x=>String(x).replace(/\s+/g,' ').trim()).filter(Boolean);
+ if(!lines.some(l=>/VEGA\s+CARBURANTI/i.test(l)))throw Error('Il PDF non è riconosciuto come fattura Vega.');
+ const headers=[...new Map(lines.map(l=>l.match(/^(?:\d{10}\s+)?(\d{10})\s+(\d{2}[./-]\d{2}[./-]\d{4})$/)).filter(Boolean).map(m=>[m[1]+' '+m[2],m])).values()];
+ if(headers.length!==1)throw Error('Numero o data fattura non riconosciuti in modo univoco.');
+ const numero=headers[0][1],data=vegaDate(headers[0][2]);if(!data||data<'2025-01-01')throw Error('Data fattura non valida o precedente al 2025.');
+ const totals=[...new Set(lines.map(l=>l.match(/^Totale documento\s+([\d.]+,\d{2})$/i)).filter(Boolean).map(m=>vegaDecimal(m[1],2)))];
+ if(totals.length!==1||totals[0]==null||totals[0]<=0)throw Error('Totale documento non riconosciuto univocamente.');
+ let cardL=0,cardC=0,cards=0;const rows=[],errors=[],seen=new Set();
+ for(const line of lines){
+  if(/^TOTALE CARTA\b/i.test(line)){
+   const m=line.match(/^TOTALE CARTA\s+N\.?\s*\d+\s+([\d.]+,\d{3})\s+([\d.]+,\d{2})$/i);
+   if(!m||vegaDecimal(m[1],3)==null||vegaDecimal(m[2],2)==null){errors.push('Subtotale carta non leggibile');continue}
+   cards++;cardL+=vegaDecimal(m[1],3);cardC+=vegaDecimal(m[2],2);continue;
+  }
+  if(!/^\d{2}[./-]\d{2}[./-]\d{4}\s+\d{2}:\d{2}/.test(line))continue;
+  const m=line.match(/^(\d{2}[./-]\d{2}[./-]\d{4})\s+(\d{2}:\d{2}(?::\d{2})?)\s+(\d{10})\s+(.+?)\s+(GASOLIO(?:\s+AUTO)?|DIESEL(?:\s+AUTO)?|BENZINA(?:\s+VERDE|\s+AUTO|\s+SENZA\s+PIOMBO)?|SUPER(?:\s+SENZA\s+PIOMBO)?|AD\s?BLUE)\s*(.*?)\s+([\d.]+,\d{3})\s+([\d.]+,\d{3})\s+([\d.]+,\d{2})$/i);
+  if(!m){errors.push('Riga non letta: '+line.slice(0,110));continue}
+  const when=vegaDate(m[1]),trans=m[3],distributor=m[4],fuel=/AD\s?BLUE/i.test(m[5])?'ADBLUE':/BENZINA|SUPER/i.test(m[5])?'BENZINA':'GASOLIO',tail=m[6].trim();
+  const platePart=tail.match(/^(CROCE GIALLA E|[A-Z]{2}\s?\d{3}\s?[A-Z]{2})(?:\s+([\d.]+))?$/i);
+  let targa='',km='';
+  if(platePart){targa=platePart[1].toUpperCase();if(targa!=='CROCE GIALLA E')targa=targa.replace(/\s+/g,'');km=platePart[2]||''}
+  else if(/^[\d.]*$/.test(tail)){km=tail}
+  else{errors.push('Targa o km non riconosciuti nella transazione '+trans);continue;}
+  const liters=vegaDecimal(m[7],3),unit=vegaDecimal(m[8],3),cents=vegaDecimal(m[9],2);
+  if(!when||when<'2025-01-01'||when>data||seen.has(trans)||liters==null||liters<=0||unit==null||cents==null||cents<0){errors.push('Dati non validi nella transazione '+trans);continue}
+  seen.add(trans);
+  rows.push({numero_transazione:trans,data_rifornimento:when,targa,carburante:fuel,litri:liters/1000,importo:cents/100,km,distributore:distributor.slice(0,220),_liters:liters,_cents:cents,ora:m[2]});
+ }
+ const sumL=rows.reduce((n,x)=>n+x._liters,0),sumC=rows.reduce((n,x)=>n+x._cents,0);
+ if(!rows.length)errors.push('Nessuna transazione leggibile (potrebbe trattarsi di un PDF scansionato).');
+ if(!cards)errors.push('Subtotali carte non trovati.');
+ if(sumL!==cardL)errors.push('Litri rilevati diversi dai subtotali delle carte.');
+ if(sumC!==cardC||sumC!==totals[0])errors.push('Importi rilevati diversi dai subtotali o dal totale fattura.');
+ return {numero,data,totale:totals[0]/100,litri:cardL/1000,sumL:sumL/1000,sumC:sumC/100,rows,errors,cards};
+}
+
+const vegaPdfRelease='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/';
+let vegaPdfLib=null,vegaReview=null,vegaReviewTicket=0,vegaSaving=false;
+async function getVegaPdfLib(){
+ if(!vegaPdfLib){
+  vegaPdfLib=import(vegaPdfRelease+'pdf.min.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=vegaPdfRelease+'pdf.worker.min.mjs';return lib}).catch(e=>{vegaPdfLib=null;throw Error('Lettore PDF non disponibile. Riprova aggiornando il gestionale.')});
+ }
+ return vegaPdfLib;
+}
+async function readVegaArchivePdf(d){
+ const download=await sb.storage.from('accise-documenti').download(d.storage_path);
+ if(download.error||!download.data)throw Error(download.error?.message||'Originale non disponibile');
+ if(download.data.size>15*1024*1024)throw Error('PDF superiore a 15 MB');
+ const lib=await getVegaPdfLib(),data=new Uint8Array(await download.data.arrayBuffer());
+ const task=lib.getDocument({data,isEvalSupported:false,useSystemFonts:true,disableFontFace:true,useWasm:false,stopAtErrors:true});
+ try{
+  const pdf=await task.promise;if(pdf.numPages<1||pdf.numPages>100)throw Error('Numero di pagine non supportato');
+  const lines=[];for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);lines.push(...vegaPdfLines((await p.getTextContent()).items));}
+  return parseVegaLines(lines);
+ }finally{await task.destroy().catch(()=>{})}
+}
+const historicVegaPlates=new Set(['GA063XY','FZ626CT']);
+function vegaSelectedHistoric(){return [...$('vegaHistoricalInputs').querySelectorAll('input:checked')].map(e=>e.value)}
+function vegaCriterion(row,confirmed){
+ if(row.carburante!=='GASOLIO')return {include:false,label:'Escluso · '+row.carburante};
+ if(validTarghe.has(row.targa))return {include:true,label:'In conteggio preliminare'};
+ if(confirmed.includes(row.targa))return {include:true,label:'Storico confermato'};
+ return {include:false,label:historicVegaPlates.has(row.targa)?'Storico da confermare':'Targa da verificare · escluso'};
+}
+function renderVegaReview(){
+ if(!vegaReview?.parsed)return;
+ const p=vegaReview.parsed,confirmed=vegaSelectedHistoric();
+ const eligible=p.rows.filter(r=>vegaCriterion(r,confirmed).include).reduce((a,r)=>a+r.litri,0);
+ $('vegaReviewTotals').innerHTML='<div class="stat">Fattura<b>'+esc(p.numero)+'</b><small>'+esc(p.data)+'</small></div><div class="stat">Righe rilevate<b>'+p.rows.length+'</b></div><div class="stat">Totale fattura / righe<b>'+eurFmt(p.totale)+' €</b><small>Rilevato '+eurFmt(p.sumC)+' €</small></div><div class="stat">Litri da PDF / righe<b>'+litersFmt(p.litri)+' L</b><small>Rilevato '+litersFmt(p.sumL)+' L</small></div><div class="stat accent">Gasolio in conteggio<b>'+litersFmt(eligible)+' L</b><small>Preliminare, non rimborso autorizzato</small></div>';
+ $('vegaReviewRows').innerHTML=p.rows.map(r=>{const c=vegaCriterion(r,confirmed);return '<tr><td>'+esc(r.data_rifornimento)+'<br><small>'+esc(r.ora)+' · '+esc(r.numero_transazione)+'</small></td><td><b>'+esc(r.targa||'Senza targa')+'</b></td><td>'+esc(r.carburante)+'</td><td class="num">'+litersFmt(r.litri)+'</td><td class="num">'+eurFmt(r.importo)+'</td><td>'+esc(r.km||'—')+'</td><td class="wrap">'+esc(r.distributore)+'</td><td class="wrap '+(c.include?'good':'excluded')+'">'+esc(c.label)+'</td></tr>'}).join('');
+ $('vegaReviewCount').textContent=p.errors.length?'Registrazione bloccata.':'Totali coincidenti con il PDF.';
+ $('vegaReviewIssues').hidden=!p.errors.length;
+ $('vegaReviewIssues').innerHTML=p.errors.length?'<b>Verifica non completabile automaticamente</b><ul>'+p.errors.slice(0,12).map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p>Il documento rimane da analizzare; non sarà registrato alcun rifornimento.</p>':'';
+ $('vegaReviewed').disabled=!!p.errors.length||vegaSaving;
+ $('vegaSaveReview').disabled=!!p.errors.length||!$('vegaReviewed').checked||vegaSaving;
+}
+function closeVegaReview(){
+ if(vegaSaving)return;
+ ++vegaReviewTicket;vegaReview=null;$('vegaReviewDialog').close();
+}
+$('vegaCloseReview').onclick=closeVegaReview;
+$('vegaReviewDialog').addEventListener('cancel',e=>{e.preventDefault();closeVegaReview()});
+$('vegaOpenOriginal').onclick=()=>{if(vegaReview?.doc)window.openAcciseDocument(vegaReview.doc.id)};
+$('vegaReviewed').onchange=renderVegaReview;
+window.verificaVegaPdf=async(id)=>{
+ if(!archiveReady||vegaSaving)return;
+ const d=(window.acciseDocs||[]).find(x=>x.id===id);
+ if(!d||d.fornitore!=='VEGA'||d.stato!=='PDF_DA_ANALIZZARE')return;
+ const ticket=++vegaReviewTicket;vegaReview={doc:d,parsed:null};
+ $('vegaReviewName').textContent=d.nome_file;
+ $('vegaReviewBody').hidden=true;$('vegaReadStatus').className='notice';$('vegaReadStatus').textContent='Lettura del PDF originale in corso…';$('vegaReviewed').checked=false;$('vegaSaveReview').disabled=true;
+ $('vegaReviewDialog').showModal();
+ try{
+  const p=await readVegaArchivePdf(d);if(ticket!==vegaReviewTicket)return;
+  if(d.anno_archivio&&String(d.anno_archivio)!==p.data.slice(0,4))p.errors.push('L’anno letto nel PDF non coincide con l’anno assegnato: correggi prima l’anno nell’archivio.');
+  if(/^\d{10}/.test(d.nome_file)&&d.nome_file.slice(0,10)!==p.numero)p.errors.push('Il numero letto nel PDF non coincide con il nome del file.');
+  if((window.acciseDocs||[]).some(x=>x.id!==d.id&&x.fornitore==='VEGA'&&x.stato!=='ANNULLATO'&&x.numero_fattura===p.numero&&x.data_fattura===p.data))p.errors.push('Questa fattura è già presente nell’archivio attivo.');
+  if(allAcciseRecords.some(r=>r.documento_id===d.id))p.errors.push('Sono già presenti rifornimenti associati: evitare duplicazioni.');
+  vegaReview.parsed=p;
+  const plates=[...new Set(p.rows.filter(r=>r.carburante==='GASOLIO'&&historicVegaPlates.has(r.targa)).map(r=>r.targa))];
+  $('vegaHistoricalBox').hidden=!plates.length;
+  $('vegaHistoricalInputs').innerHTML=plates.map(plate=>'<label class="vega-check"><input type="checkbox" value="'+esc(plate)+'"><span>Confermo mezzo storico '+esc(plate)+'</span></label>').join('');
+  $('vegaHistoricalInputs').querySelectorAll('input').forEach(e=>e.onchange=()=>{$('vegaReviewed').checked=false;renderVegaReview()});
+  $('vegaReadStatus').className='notice '+(p.errors.length?'bad':'ok');$('vegaReadStatus').textContent=p.errors.length?'Lettura effettuata con anomalie.':'Lettura completata. Controlla la fattura originale e le righe prima di confermare.';
+  $('vegaReviewBody').hidden=false;renderVegaReview();
+ }catch(e){if(ticket!==vegaReviewTicket)return;$('vegaReadStatus').className='notice bad';$('vegaReadStatus').textContent='PDF non verificabile automaticamente: '+e.message+'. Nessuna riga registrata.'}
+};
+$('vegaSaveReview').onclick=async()=>{
+ if(!archiveReady||vegaSaving||!vegaReview?.parsed||vegaReview.parsed.errors.length||!$('vegaReviewed').checked)return;
+ const d=vegaReview.doc,p=vegaReview.parsed,storici=vegaSelectedHistoric();
+ vegaSaving=true;$('vegaCloseReview').disabled=true;$('vegaHistoricalInputs').querySelectorAll('input').forEach(e=>e.disabled=true);renderVegaReview();
+ $('vegaReadStatus').className='notice';$('vegaReadStatus').textContent='Registrazione della fattura in corso…';
+ try{
+  const righe=p.rows.map(({_liters,_cents,ora,...r})=>r);
+  const result=await sb.rpc('accise_conferma_vega',{p_documento:d.id,p_numero:p.numero,p_data:p.data,p_totale:p.totale,p_litri:p.litri,p_righe:righe,p_storici:storici});
+  if(result.error||result.data?.id!==d.id||result.data?.stato!=='VERIFICATO'||Number(result.data.righe)!==righe.length||Number(result.data.totale)!==p.totale||Number(result.data.litri)!==p.litri)throw Error(result.error?.message||'Registrazione non confermata');
+  vegaSaving=false;closeVegaReview();
+  message('Vega '+p.numero+' verificata: '+righe.length+' rifornimenti registrati.','notice ok');
+  await refresh();
+  if(archiveReady){$('docYear').value=p.data.slice(0,4);$('docType').value='VEGA';$('docStatus').value='active';$('docSearch').value='';docPage=0;showPanel('docs')}
+ }catch(e){
+  $('vegaReadStatus').className='notice bad';$('vegaReadStatus').textContent='Registrazione non confermata: '+e.message+'. Chiudi e aggiorna l’archivio prima di riprovare.';
+  if(vegaReview?.parsed)vegaReview.parsed.errors.push('Esito non confermato. Aggiorna prima di riprovare.');
+ }finally{vegaSaving=false;$('vegaCloseReview').disabled=false;if(vegaReview?.parsed)renderVegaReview()}
+};
+
 let voidTarget=null,voidBusy=false;
 window.annullaAcciseDocument=id=>{
  if(!archiveReady||voidBusy)return;
