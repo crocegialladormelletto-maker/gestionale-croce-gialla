@@ -41,7 +41,7 @@
 <div id="vegaYearBox" hidden><label for="vegaYear">Anno fatture Vega (obbligatorio)</label><select id="vegaYear" aria-describedby="vegaYearHelp"></select><small id="vegaYearHelp" class="muted" style="display:block">Carica insieme solo PDF dello stesso anno.</small></div><div style="flex:2"><label for="files">Seleziona uno o più file</label><input id="files" type="file" accept=".xml,.zip,.pdf,.jpg,.jpeg,.png" multiple></div><button id="upload">Carica e analizza</button></div>
 <p class="muted" style="margin-bottom:0">Gli ZIP UTA vengono letti senza estrarre i file sul computer. Le fatture originali XML vengono conservate singolarmente. Per Vega scegli l’anno della fattura: il PDF viene archiviato in quell’anno, in attesa di analisi. I rifornimenti saranno conteggiati per la loro data effettiva. I fogli marcia vengono archiviati in attesa di verifica.</p></div>
 <div class="card"><h2>Dopo l’importazione</h2><p>Controlla i documenti acquisiti e le righe carburante rilevate. Per completare una fattura Vega, apri Archivio documenti e premi Verifica PDF: controlla le righe rilevate e conferma solo se coincidono con l’originale.</p><button class="secondary" data-go="docs">Apri archivio documenti →</button></div></section>
-<section class="panel" id="panel-stat" hidden><div class="card"><h2>Statistiche carburante per mezzo</h2><p id="statPeriodPrint" class="periodprint"></p><p class="muted">Tutti i rifornimenti archiviati (UTA e Vega), compresi quelli esclusi dal rimborso. I mezzi storici venduti sono identificati separatamente. I totali rappresentano la spesa dei rifornimenti, non il rimborso delle accise. La spesa totale include anche eventuali prodotti non identificati.</p><div class="flex no-print"><div><label for="statAnno">Anno</label><select id="statAnno"><option value="TUTTI">Tutti gli anni</option></select></div><div><label for="statMese">Mese</label><select id="statMese"><option value="TUTTI">Tutti i mesi</option></select></div><button id="statPrint" class="secondary" type="button">🖨️ Stampa statistiche</button></div><div id="statPendingVega" class="notice" hidden></div><div class="metrics" id="statTotal"></div><div class="tablewrap"><table><thead><tr><th>Mezzo / targa</th><th>Gasolio (L)</th><th>Gasolio (€)</th><th>Benzina (L)</th><th>Benzina (€)</th><th>AdBlue (L)</th><th>AdBlue (€)</th><th>Spesa totale (€)</th><th>Rifornimenti</th></tr></thead><tbody id="statRows"></tbody></table></div><p class="muted">«CROCE GIALLA E» è una dicitura generica non attribuita a un singolo mezzo; resta separata e non entra nel rimborso.</p></div>
+<section class="panel" id="panel-stat" hidden><div class="card"><h2>Statistiche carburante per mezzo</h2><p id="statPeriodPrint" class="periodprint"></p><p class="muted">Tutti i rifornimenti archiviati (UTA e Vega), compresi quelli esclusi dal rimborso. I mezzi storici venduti sono identificati separatamente. I totali rappresentano la spesa dei rifornimenti, non il rimborso delle accise. La spesa totale include anche eventuali prodotti non identificati. Le transazioni con anomalie PDF sono separate dai mezzi e non entrano nel rimborso.</p><div class="flex no-print"><div><label for="statAnno">Anno</label><select id="statAnno"><option value="TUTTI">Tutti gli anni</option></select></div><div><label for="statMese">Mese</label><select id="statMese"><option value="TUTTI">Tutti i mesi</option></select></div><button id="statPrint" class="secondary" type="button">🖨️ Stampa statistiche</button></div><div id="statPendingVega" class="notice" hidden></div><div class="metrics" id="statTotal"></div><div class="tablewrap"><table><thead><tr><th>Mezzo / targa</th><th>Gasolio (L)</th><th>Gasolio (€)</th><th>Benzina (L)</th><th>Benzina (€)</th><th>AdBlue (L)</th><th>AdBlue (€)</th><th>Spesa totale (€)</th><th>Rifornimenti</th></tr></thead><tbody id="statRows"></tbody></table></div><p class="muted">«CROCE GIALLA E» è una dicitura generica non attribuita a un singolo mezzo; resta separata e non entra nel rimborso.</p></div>
 </section>
 </div><dialog id="voidDialog" aria-labelledby="voidTitle"><form id="voidForm"><h2 id="voidTitle">Annulla documento</h2><p id="voidDoc"></p><div id="voidImpact" class="notice"></div><label for="voidReason">Motivazione dell’annullamento (obbligatoria)</label><textarea id="voidReason" minlength="5" maxlength="500" required placeholder="Es. Documento importato per errore"></textarea><p class="muted">L’originale e le righe resteranno nello storico. L’operazione non può essere annullata da questa schermata.</p><div id="voidError" class="notice bad" hidden role="alert"></div><div class="flex"><button id="voidBack" type="button" class="secondary">Indietro</button><button id="voidConfirm" type="submit" class="danger">Conferma annullamento</button></div></form></dialog>
 <dialog id="vegaReviewDialog" class="vega-dialog" aria-labelledby="vegaReviewTitle">
@@ -49,7 +49,7 @@
 <div id="vegaReadStatus" class="notice" role="status" aria-live="polite"></div>
 <div id="vegaReviewBody" hidden>
 <div id="vegaReviewTotals" class="metrics"></div>
-<div id="vegaReviewIssues" class="notice bad" hidden role="alert"></div>
+<div id="vegaReviewIssues" class="notice bad" hidden role="alert"></div><div id="vegaExcludedNotice" class="notice" hidden></div>
 <div id="vegaHistoricalBox" class="notice" hidden><b>Mezzi storici</b><p>Conferma solo le targhe appartenenti all’associazione nelle date dei rifornimenti. In caso contrario restano fuori dal conteggio preliminare, ma conservate nelle statistiche.</p><div id="vegaHistoricalInputs"></div></div>
 <div class="tablewrap"><table><thead><tr><th>Data / transazione</th><th>Targa</th><th>Prodotto</th><th class="num">Litri</th><th class="num">€ IVA compresa</th><th>Km</th><th>Distributore</th><th>Conteggio accise</th></tr></thead><tbody id="vegaReviewRows"></tbody></table></div>
 <label class="vega-check"><input id="vegaReviewed" type="checkbox"><span>Ho confrontato le righe e i totali con il PDF originale e confermo che sono corretti.</span></label>
@@ -171,7 +171,7 @@ function renderCarburanteStats(){
  if(pendingPdfs)$('statPeriodPrint').textContent+=' · '+pendingPdfs+' PDF Vega da analizzare, non inclusi nei totali.';
  const groups=new Map();
  for(const r of data){
-  const plate=(r.targa||'SENZA TARGA').trim().toUpperCase();
+  const plate=r.anomalia_pdf?'ANOMALIE PDF · NON ATTRIBUITI':(r.targa||'SENZA TARGA').trim().toUpperCase()||'SENZA TARGA';
   if(!groups.has(plate))groups.set(plate,{plate,count:0,GASOLIO:[0,0],BENZINA:[0,0],ADBLUE:[0,0],ALTRO:[0,0]});
   const g=groups.get(plate),fuel=['GASOLIO','BENZINA','ADBLUE'].includes(r.carburante)?r.carburante:'ALTRO';
   g.count++;g[fuel][0]+=Number(r.litri)||0;g[fuel][1]+=Number(r.importo)||0;
@@ -270,7 +270,7 @@ function renderRows(){
  const rows=source.filter(x=>(!y||yrOf(x)===y)&&(!q||String(quarterOf(x))===q)&&(!p||plateOf(x)===p)&&(!status||status==='void'||(status==='included'?included(x):status==='pending'?pending(x):x.escluso))&&(!search||term([x.targa,x.carburante,x.accise_documenti?.numero_fattura,x.motivo_esclusione].join(' ')).includes(search)));
  const page=pageSlice(rows,'row',rowPage);rowPage=page.page;
  $('rowSummary').textContent=status==='void'?rows.length+' righe storiche annullate · Escluse da tutti i conteggi.':rows.length+' rifornimenti · Gasolio in conteggio: '+litersFmt(sumLit(rows,included))+' L · Spesa registrata: '+eurFmt(rows.reduce((n,x)=>n+(Number(x.importo)||0),0))+' €';
- $('rows').innerHTML=page.items.map(x=>'<tr><td>'+esc(x.data_rifornimento)+'</td><td>'+esc(x.accise_documenti?.numero_fattura||'—')+'</td><td><b>'+esc(x.targa||'—')+'</b></td><td>'+esc(x.carburante)+'</td><td class="num">'+litersFmt(x.litri)+'</td><td class="num">'+eurFmt(x.importo||0)+'</td><td class="wrap '+(status==='void'?'excluded':x.escluso?'excluded':pending(x)?'check':'good')+'">'+esc(status==='void'?'ANNULLATO · Escluso dai conteggi':x.escluso?'ESCLUSO · '+(x.motivo_esclusione||''):x.accise_documenti?.stato==='VERIFICATO'?'Fattura verificata':'Da verificare')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun rifornimento corrisponde ai filtri.</td></tr>';
+ $('rows').innerHTML=page.items.map(x=>'<tr><td>'+esc(x.data_rifornimento)+'</td><td>'+esc(x.accise_documenti?.numero_fattura||'—')+'</td><td><b>'+esc(x.targa||'—')+'</b></td><td>'+esc(x.carburante)+'</td><td class="num">'+litersFmt(x.litri)+'</td><td class="num">'+eurFmt(x.importo||0)+'</td><td class="wrap '+(status==='void'?'excluded':x.escluso?'excluded':pending(x)?'check':'good')+'">'+esc(status==='void'?'ANNULLATO · Escluso dai conteggi':x.anomalia_pdf?'ESCLUSO · '+x.anomalia_pdf:x.escluso?'ESCLUSO · '+(x.motivo_esclusione||''):x.accise_documenti?.stato==='VERIFICATO'?'Fattura verificata':'Da verificare')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun rifornimento corrisponde ai filtri.</td></tr>';
 }
 function resetDocs(){for(const id of ['docType','docSearch','docYear'])$(id).value='';$('docStatus').value='active';docPage=0}
 function docYearCell(d){
@@ -348,14 +348,13 @@ function parseVegaLines(input){
   if(!m){errors.push('Riga non letta: '+line.slice(0,110));continue}
   const when=vegaDate(m[1]),trans=m[3],distributor=m[4],fuel=/AD\s?BLUE/i.test(m[5])?'ADBLUE':/BENZINA|SUPER/i.test(m[5])?'BENZINA':'GASOLIO',tail=m[6].trim();
   const platePart=tail.match(/^(CROCE GIALLA E|[A-Z]{2}\s?\d{3}\s?[A-Z]{2})(?:\s+([\d.]+))?$/i);
-  let targa='',km='';
-  if(platePart){targa=platePart[1].toUpperCase();if(targa!=='CROCE GIALLA E')targa=targa.replace(/\s+/g,'');km=platePart[2]||''}
-  else if(/^[\d.]*$/.test(tail)){km=tail}
-  else{errors.push('Targa o km non riconosciuti nella transazione '+trans);continue;}
+  let targa='',km='',anomalia_pdf=null;
+  if(platePart&&(!platePart[2]||/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(platePart[2]))){targa=platePart[1].toUpperCase();if(targa!=='CROCE GIALLA E')targa=targa.replace(/\s+/g,'');km=platePart[2]||''}
+  else{anomalia_pdf='Targa o km non riconosciuti: '+(tail||'dato mancante').slice(0,175);}
   const liters=vegaDecimal(m[7],3),unit=vegaDecimal(m[8],3),cents=vegaDecimal(m[9],2);
   if(!when||when<'2025-01-01'||when>data||seen.has(trans)||liters==null||liters<=0||unit==null||cents==null||cents<0){errors.push('Dati non validi nella transazione '+trans);continue}
   seen.add(trans);
-  rows.push({numero_transazione:trans,data_rifornimento:when,targa,carburante:fuel,litri:liters/1000,importo:cents/100,km,distributore:distributor.slice(0,220),_liters:liters,_cents:cents,ora:m[2]});
+  rows.push({numero_transazione:trans,data_rifornimento:when,targa,carburante:fuel,litri:liters/1000,importo:cents/100,km,distributore:distributor.slice(0,220),anomalia_pdf,_liters:liters,_cents:cents,ora:m[2]});
  }
  const sumL=rows.reduce((n,x)=>n+x._liters,0),sumC=rows.reduce((n,x)=>n+x._cents,0);
  if(!rows.length)errors.push('Nessuna transazione leggibile (potrebbe trattarsi di un PDF scansionato).');
@@ -388,6 +387,7 @@ async function readVegaArchivePdf(d){
 const historicVegaPlates=new Set(['GA063XY','FZ626CT']);
 function vegaSelectedHistoric(){return [...$('vegaHistoricalInputs').querySelectorAll('input:checked')].map(e=>e.value)}
 function vegaCriterion(row,confirmed){
+ if(row.anomalia_pdf)return {include:false,label:'Escluso · anomalia targa/km'};
  if(row.carburante!=='GASOLIO')return {include:false,label:'Escluso · '+row.carburante};
  if(validTarghe.has(row.targa))return {include:true,label:'In conteggio preliminare'};
  if(confirmed.includes(row.targa))return {include:true,label:'Storico confermato'};
@@ -395,11 +395,13 @@ function vegaCriterion(row,confirmed){
 }
 function renderVegaReview(){
  if(!vegaReview?.parsed)return;
- const p=vegaReview.parsed,confirmed=vegaSelectedHistoric();
+ const p=vegaReview.parsed,confirmed=vegaSelectedHistoric(),anomalies=p.rows.filter(r=>r.anomalia_pdf);
  const eligible=p.rows.filter(r=>vegaCriterion(r,confirmed).include).reduce((a,r)=>a+r.litri,0);
  $('vegaReviewTotals').innerHTML='<div class="stat">Fattura<b>'+esc(p.numero)+'</b><small>'+esc(p.data)+'</small></div><div class="stat">Righe rilevate<b>'+p.rows.length+'</b></div><div class="stat">Totale fattura / righe<b>'+eurFmt(p.totale)+' €</b><small>Rilevato '+eurFmt(p.sumC)+' €</small></div><div class="stat">Litri da PDF / righe<b>'+litersFmt(p.litri)+' L</b><small>Rilevato '+litersFmt(p.sumL)+' L</small></div><div class="stat accent">Gasolio in conteggio<b>'+litersFmt(eligible)+' L</b><small>Preliminare, non rimborso autorizzato</small></div>';
- $('vegaReviewRows').innerHTML=p.rows.map(r=>{const c=vegaCriterion(r,confirmed);return '<tr><td>'+esc(r.data_rifornimento)+'<br><small>'+esc(r.ora)+' · '+esc(r.numero_transazione)+'</small></td><td><b>'+esc(r.targa||'Senza targa')+'</b></td><td>'+esc(r.carburante)+'</td><td class="num">'+litersFmt(r.litri)+'</td><td class="num">'+eurFmt(r.importo)+'</td><td>'+esc(r.km||'—')+'</td><td class="wrap">'+esc(r.distributore)+'</td><td class="wrap '+(c.include?'good':'excluded')+'">'+esc(c.label)+'</td></tr>'}).join('');
- $('vegaReviewCount').textContent=p.errors.length?'Registrazione bloccata.':'Totali coincidenti con il PDF.';
+ $('vegaReviewRows').innerHTML=p.rows.map(r=>{const c=vegaCriterion(r,confirmed);return '<tr><td>'+esc(r.data_rifornimento)+'<br><small>'+esc(r.ora)+' · '+esc(r.numero_transazione)+'</small></td><td><b>'+esc(r.anomalia_pdf?'Non attribuita':r.targa||'Senza targa')+'</b>'+(r.anomalia_pdf?'<br><small>'+esc(r.anomalia_pdf)+'</small>':'')+'</td><td>'+esc(r.carburante)+'</td><td class="num">'+litersFmt(r.litri)+'</td><td class="num">'+eurFmt(r.importo)+'</td><td>'+esc(r.km||'—')+'</td><td class="wrap">'+esc(r.distributore)+'</td><td class="wrap '+(c.include?'good':'excluded')+'">'+esc(c.label)+'</td></tr>'}).join('');
+ $('vegaExcludedNotice').hidden=!anomalies.length;
+ $('vegaExcludedNotice').innerHTML=anomalies.length?'<b>'+anomalies.length+' transazioni con targa o km non riconosciuti: automaticamente escluse dal rimborso.</b><div>Litri '+litersFmt(anomalies.reduce((n,r)=>n+r.litri,0))+' L · Importi '+eurFmt(anomalies.reduce((n,r)=>n+r.importo,0))+' €. Restano nello storico senza attribuzione a un mezzo; la fattura può essere confermata se tutti i valori quadrano.</div>':'';
+ $('vegaReviewCount').textContent=p.errors.length?'Registrazione bloccata.':anomalies.length?'Totali coincidenti · '+anomalies.length+' anomalie escluse.':'Totali coincidenti con il PDF.';
  $('vegaReviewIssues').hidden=!p.errors.length;
  $('vegaReviewIssues').innerHTML=p.errors.length?'<b>Verifica non completabile automaticamente</b><ul>'+p.errors.slice(0,12).map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p>Il documento rimane da analizzare; non sarà registrato alcun rifornimento.</p>':'';
  $('vegaReviewed').disabled=!!p.errors.length||vegaSaving;
@@ -432,7 +434,8 @@ window.verificaVegaPdf=async(id)=>{
   $('vegaHistoricalBox').hidden=!plates.length;
   $('vegaHistoricalInputs').innerHTML=plates.map(plate=>'<label class="vega-check"><input type="checkbox" value="'+esc(plate)+'"><span>Confermo mezzo storico '+esc(plate)+'</span></label>').join('');
   $('vegaHistoricalInputs').querySelectorAll('input').forEach(e=>e.onchange=()=>{$('vegaReviewed').checked=false;renderVegaReview()});
-  $('vegaReadStatus').className='notice '+(p.errors.length?'bad':'ok');$('vegaReadStatus').textContent=p.errors.length?'Lettura effettuata con anomalie.':'Lettura completata. Controlla la fattura originale e le righe prima di confermare.';
+  const hasAnomalies=p.rows.some(r=>r.anomalia_pdf);
+  $('vegaReadStatus').className='notice'+(p.errors.length?' bad':hasAnomalies?'':' ok');$('vegaReadStatus').textContent=p.errors.length?'Lettura effettuata con problemi bloccanti.':hasAnomalies?'Lettura completata: le righe anomale sono escluse. Controlla la fattura prima di confermare.':'Lettura completata. Controlla la fattura originale e le righe prima di confermare.';
   $('vegaReviewBody').hidden=false;renderVegaReview();
  }catch(e){if(ticket!==vegaReviewTicket)return;$('vegaReadStatus').className='notice bad';$('vegaReadStatus').textContent='PDF non verificabile automaticamente: '+e.message+'. Nessuna riga registrata.'}
 };
