@@ -6,6 +6,7 @@
 @media(max-width:850px){.shell{grid-template-columns:190px minmax(0,1fr)}aside{padding:16px 8px}.nav-btn{font-size:12px;gap:6px}.brand b{font-size:20px}main{padding:10px 12px 35px}.card{padding:15px}}
 @media(max-width:620px){.shell{display:block}aside{padding:10px 12px}.side-inner{position:static}.brand{padding:4px 6px 9px;margin:0}.nav-label{margin:8px 6px 3px}.nav-btn{font-size:14px;padding:10px 8px}.back{margin:10px 6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat b{font-size:20px}.hero{padding:16px}.flex>div{flex:1 1 100%;min-width:0}.flex select,.flex input:not([type=file]){width:100%}.section-title{align-items:flex-start}}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:white}.shell{display:block!important}aside,header,#msg,.no-print,.rowactions,.notice{display:none!important}main{padding:0;max-width:none}.card{padding:0;border:0;box-shadow:none}.tablewrap{overflow:visible;border:0}table{white-space:normal}th,td{font-size:10px;padding:5px}.metrics{display:flex;flex-wrap:wrap}.stat{flex:1;padding:6px;margin:0}.stat b{font-size:16px}.periodprint{display:block}body.print-stats .panel:not(#panel-stat){display:none!important}}
+.danger{background:#a62638;color:#fff}.danger.secondary{background:#fce7eb;color:#9e2435}.voidtag{background:#fce5e9;color:#9e2435}.doc-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:145px}.doc-actions button{padding:7px 10px;font-size:12px}.void-note{white-space:normal;overflow-wrap:anywhere;max-width:320px;font-size:12px;margin-top:5px;color:#75414b}.void-history{background:#fff8f8}dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(520px,calc(100vw - 28px));color:var(--ink);box-shadow:0 15px 70px #0d263b55}dialog::backdrop{background:#0d263ba0}dialog textarea{width:100%;font:inherit;border:1px solid #bccad5;border-radius:8px;padding:10px;min-height:100px;resize:vertical}dialog .flex{justify-content:flex-end}dialog .flex>*{min-width:0}dialog button{min-height:42px}
 </style></head><body>
 <div class="shell" id="shell">
 <aside id="sidebar"><div class="side-inner">
@@ -31,9 +32,9 @@
 <p class="muted">Il gasolio in conteggio è classificato come non escluso nell’archivio. Anche se la fattura è verificata, non equivale a un rimborso autorizzato.</p></div>
 <div class="card"><h2>Da controllare</h2><div id="attention"></div><p class="muted">Le targhe generiche, non censite e i carburanti diversi dal gasolio restano esclusi secondo la classificazione registrata. Nessun dato viene modificato dal riepilogo.</p></div></section>
 <section class="panel" id="panel-rows" hidden><div class="card"><h2>Rifornimenti UTA e Vega</h2><p class="muted">Dettaglio dei rifornimenti registrati, incluse le esclusioni. Gli importi sono costi del carburante, non rimborsi.</p>
-<div class="flex no-print"><div><label for="rowYear">Anno</label><select id="rowYear"></select></div><div><label for="rowQuarter">Trimestre</label><select id="rowQuarter"><option value="">Tutti</option><option value="1">1 · Gen–Mar</option><option value="2">2 · Apr–Giu</option><option value="3">3 · Lug–Set</option><option value="4">4 · Ott–Dic</option></select></div><div><label for="rowPlate">Targa</label><select id="rowPlate"></select></div><div><label for="rowStatus">Esito</label><select id="rowStatus"><option value="">Tutti</option><option value="included">Gasolio in conteggio</option><option value="pending">Gasolio da verificare</option><option value="excluded">Esclusi</option></select></div><div style="flex:1"><label for="rowSearch">Cerca fattura, targa, prodotto</label><input id="rowSearch" type="search" placeholder="Cerca…"></div><button id="rowReset" class="secondary">Azzera filtri</button></div>
+<div class="flex no-print"><div><label for="rowYear">Anno</label><select id="rowYear"></select></div><div><label for="rowQuarter">Trimestre</label><select id="rowQuarter"><option value="">Tutti</option><option value="1">1 · Gen–Mar</option><option value="2">2 · Apr–Giu</option><option value="3">3 · Lug–Set</option><option value="4">4 · Ott–Dic</option></select></div><div><label for="rowPlate">Targa</label><select id="rowPlate"></select></div><div><label for="rowStatus">Esito</label><select id="rowStatus"><option value="">Tutti</option><option value="included">Gasolio in conteggio</option><option value="pending">Gasolio da verificare</option><option value="excluded">Esclusi</option><option value="void">Annullati (storico)</option></select></div><div style="flex:1"><label for="rowSearch">Cerca fattura, targa, prodotto</label><input id="rowSearch" type="search" placeholder="Cerca…"></div><button id="rowReset" class="secondary">Azzera filtri</button></div>
 <div id="rowSummary" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Fattura</th><th>Targa</th><th>Prodotto</th><th class="num">Litri</th><th class="num">Importo (€)</th><th>Esito archivio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="rowactions no-print"><span id="rowPageText"></span><div><button class="secondary" id="rowPrev">‹ Indietro</button> <button class="secondary" id="rowNext">Avanti ›</button></div></div></div></section>
-<section class="panel" id="panel-docs" hidden><div class="card"><div class="section-title"><h2>Archivio fatture e fogli marcia</h2><button data-go="upload">＋ Importa documenti</button></div><p class="muted">Apri i documenti originali e controlla lo stato di verifica.</p><div class="flex no-print"><div><label for="docType">Tipo documento</label><select id="docType"><option value="">Tutti</option><option value="UTA">UTA</option><option value="VEGA">Vega</option><option value="ALTRO">Fogli marcia</option></select></div><div><label for="docStatus">Stato</label><select id="docStatus"><option value="">Tutti</option><option value="pending">Da controllare</option><option value="VERIFICATO">Verificati</option></select></div><div style="flex:1"><label for="docSearch">Cerca nome o fattura</label><input id="docSearch" type="search" placeholder="Cerca…"></div><button id="docReset" class="secondary">Azzera filtri</button></div><div id="docSummary" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Caricato il</th><th>Tipo</th><th>Documento</th><th>Fattura</th><th>Stato</th><th>Originale</th></tr></thead><tbody id="docs"></tbody></table></div><div class="rowactions no-print"><span id="docPageText"></span><div><button class="secondary" id="docPrev">‹ Indietro</button> <button class="secondary" id="docNext">Avanti ›</button></div></div></div></section>
+<section class="panel" id="panel-docs" hidden><div class="card"><div class="section-title"><h2>Archivio fatture e fogli marcia</h2><button data-go="upload">＋ Importa documenti</button></div><p class="muted">Apri i documenti originali e controlla lo stato di verifica.</p><div class="flex no-print"><div><label for="docType">Tipo documento</label><select id="docType"><option value="">Tutti</option><option value="UTA">UTA</option><option value="VEGA">Vega</option><option value="ALTRO">Fogli marcia</option></select></div><div><label for="docStatus">Stato</label><select id="docStatus"><option value="active">Attivi</option><option value="pending">Da controllare</option><option value="VERIFICATO">Verificati</option><option value="ANNULLATO">Annullati</option><option value="">Tutti (anche annullati)</option></select></div><div style="flex:1"><label for="docSearch">Cerca nome o fattura</label><input id="docSearch" type="search" placeholder="Cerca…"></div><button id="docReset" class="secondary">Azzera filtri</button></div><div id="docSummary" class="notice"></div><p class="muted">L’annullamento esclude il documento e tutti i suoi rifornimenti da riepiloghi e statistiche, senza eliminare l’originale. Gli annullati sono consultabili nel filtro Stato.</p><div class="tablewrap"><table><thead><tr><th>Caricato il</th><th>Tipo</th><th>Documento</th><th>Fattura</th><th>Stato</th><th>Originale</th></tr></thead><tbody id="docs"></tbody></table></div><div class="rowactions no-print"><span id="docPageText"></span><div><button class="secondary" id="docPrev">‹ Indietro</button> <button class="secondary" id="docNext">Avanti ›</button></div></div></div></section>
 <section class="panel" id="panel-upload" hidden><div class="card"><div class="eyebrow">01 · Documenti in ingresso</div><h2>Importa documenti</h2><p class="muted">Le fatture vengono archiviate nel database protetto. Nessuna operazione viene effettuata sui tablet. Gli importi di rimborso saranno calcolati solo dopo aver ricevuto le tabelle ufficiali.</p>
 <div class="flex"><div><label for="tipo">Tipo documento</label><select id="tipo"><option value="UTA">UTA · XML o ZIP contenente XML</option><option value="VEGA">Vega · PDF</option><option value="ALTRO">Fogli marcia cartacei · PDF / foto</option></select></div>
 <div style="flex:2"><label for="files">Seleziona uno o più file</label><input id="files" type="file" accept=".xml,.zip,.pdf,.jpg,.jpeg,.png" multiple></div><button id="upload">Carica e analizza</button></div>
@@ -41,7 +42,7 @@
 <div class="card"><h2>Dopo l’importazione</h2><p>Controlla i documenti acquisiti e le righe carburante rilevate. I PDF Vega vengono archiviati in attesa di analisi, come nella procedura esistente.</p><button class="secondary" data-go="docs">Apri archivio documenti →</button></div></section>
 <section class="panel" id="panel-stat" hidden><div class="card"><h2>Statistiche carburante per mezzo</h2><p id="statPeriodPrint" class="periodprint"></p><p class="muted">Tutti i rifornimenti archiviati (UTA e Vega), compresi quelli esclusi dal rimborso. I mezzi storici venduti sono identificati separatamente. I totali rappresentano la spesa dei rifornimenti, non il rimborso delle accise. La spesa totale include anche eventuali prodotti non identificati.</p><div class="flex no-print"><div><label for="statAnno">Anno</label><select id="statAnno"><option value="TUTTI">Tutti gli anni</option></select></div><div><label for="statMese">Mese</label><select id="statMese"><option value="TUTTI">Tutti i mesi</option></select></div><button id="statPrint" class="secondary" type="button">🖨️ Stampa statistiche</button></div><div class="metrics" id="statTotal"></div><div class="tablewrap"><table><thead><tr><th>Mezzo / targa</th><th>Gasolio (L)</th><th>Gasolio (€)</th><th>Benzina (L)</th><th>Benzina (€)</th><th>AdBlue (L)</th><th>AdBlue (€)</th><th>Spesa totale (€)</th><th>Rifornimenti</th></tr></thead><tbody id="statRows"></tbody></table></div><p class="muted">«CROCE GIALLA E» è una dicitura generica non attribuita a un singolo mezzo; resta separata e non entra nel rimborso.</p></div>
 </section>
-</div></main></div></div>
+</div><dialog id="voidDialog" aria-labelledby="voidTitle"><form id="voidForm"><h2 id="voidTitle">Annulla documento</h2><p id="voidDoc"></p><div id="voidImpact" class="notice"></div><label for="voidReason">Motivazione dell’annullamento (obbligatoria)</label><textarea id="voidReason" minlength="5" maxlength="500" required placeholder="Es. Documento importato per errore"></textarea><p class="muted">L’originale e le righe resteranno nello storico. L’operazione non può essere annullata da questa schermata.</p><div id="voidError" class="notice bad" hidden role="alert"></div><div class="flex"><button id="voidBack" type="button" class="secondary">Indietro</button><button id="voidConfirm" type="submit" class="danger">Conferma annullamento</button></div></form></dialog></main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -108,7 +109,7 @@ async function saveDocument(file,tipo){
  if(file.size>15*1024*1024)throw Error('File oltre 15 MB: '+file.name);
  const xml=tipo==='UTA'?parseUTA(await file.text()):null;
  if(xml){
-  const {data,error}=await sb.from('accise_documenti').select('id').eq('fornitore','UTA').eq('numero_fattura',xml.numero).eq('data_fattura',xml.data).limit(1);
+  const {data,error}=await sb.from('accise_documenti').select('id').eq('fornitore','UTA').eq('numero_fattura',xml.numero).eq('data_fattura',xml.data).neq('stato','ANNULLATO').limit(1);
   if(error)throw Error(error.message);
   if(data?.length)return 'Duplicata già in archivio: '+xml.numero;
  }
@@ -144,7 +145,7 @@ $('upload').addEventListener('click',async()=>{
 });
 async function openDoc(path){const r=await sb.storage.from('accise-documenti').createSignedUrl(path,90);if(r.error)throw Error(r.error.message);window.open(r.data.signedUrl,'_blank','noopener')}
 window.openAcciseDocument=async id=>{try{const x=window.acciseDocs.find(x=>x.id===id);if(x)await openDoc(x.storage_path)}catch(e){message(e.message,'notice bad')}};
-let statRecords=[];
+let statRecords=[],allAcciseRecords=[];
 function renderCarburanteStats(){
  const year=$('statAnno').value,month=$('statMese').value;
  $('statPeriodPrint').textContent='Periodo: '+(year==='TUTTI'?'Tutti gli anni':year)+' · '+(month==='TUTTI'?'Tutti i mesi':new Date(2026,Number(month)-1,1).toLocaleDateString('it-IT',{month:'long'}));
@@ -170,12 +171,12 @@ $('statAnno').onchange=renderCarburanteStats;$('statMese').onchange=renderCarbur
 $('statPrint').onclick=()=>{if(!archiveReady)return;document.body.classList.add('print-stats');try{window.print()}finally{document.body.classList.remove('print-stats')}};
 window.cambiaStatoAccise=async(id,select)=>{
  const d=(window.acciseDocs||[]).find(x=>x.id===id);if(!d)return;
- const next=select.value,previous=d.stato;
+ const next=select.value,previous=d.stato;if(previous==='ANNULLATO'){message('Il documento è annullato e non è modificabile.','notice bad');return}
  if(!['DA_VERIFICARE','VERIFICATO'].includes(next)){select.value=previous;return}
  if(next===previous)return;
  if(next==='VERIFICATO'&&!confirm('Confermi di aver controllato la fattura '+(d.numero_fattura||d.nome_file)+'? Lo stato sarà VERIFICATO.')){select.value=previous;return}
  select.disabled=true;
- const result=await sb.from('accise_documenti').update({stato:next}).eq('id',id).select('id,stato').single();
+ const result=await sb.from('accise_documenti').update({stato:next}).eq('id',id).eq('stato',previous).select('id,stato').single();
  if(result.error||result.data?.stato!==next){select.value=previous;message('Modifica stato non riuscita: '+(result.error?.message||'salvataggio non confermato'),'notice bad')}
  else{d.stato=next;message('Stato della fattura '+(d.numero_fattura||d.nome_file)+' aggiornato: '+(next==='VERIFICATO'?'Verificato':'Da verificare'),'notice ok')}
  select.disabled=false;
@@ -213,15 +214,16 @@ document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>showPanel(el.d
 function renderOverview(){
  if(!archiveReady)return;
  const year=$('overviewYear').value, rows=statRecords.filter(r=>yrOf(r)===year),docs=window.acciseDocs||[];
- const countPending=docs.filter(d=>d.stato!=='VERIFICATO').length;
+ const activeDocs=docs.filter(d=>d.stato!=='ANNULLATO'),voidCount=docs.length-activeDocs.length,countPending=activeDocs.filter(d=>d.stato!=='VERIFICATO').length;
  const sum=sumLit(rows,included), excluded=sumLit(rows,x=>x.escluso&&x.carburante==='GASOLIO');
- $('stats').innerHTML='<div class="stat accent">Gasolio in conteggio<b>'+litersFmt(sum)+' L</b><small>Non è rimborso riconosciuto</small></div><div class="stat">Gasolio escluso<b>'+litersFmt(excluded)+' L</b><small>Secondo stato archivio</small></div><div class="stat">Rifornimenti registrati<b>'+rows.length+'</b><small>Anno '+esc(year)+'</small></div><div class="stat">Documenti archiviati<b>'+docs.length+'</b><small>Tutto l’archivio</small></div>';
+ $('stats').innerHTML='<div class="stat accent">Gasolio in conteggio<b>'+litersFmt(sum)+' L</b><small>Non è rimborso riconosciuto</small></div><div class="stat">Gasolio escluso<b>'+litersFmt(excluded)+' L</b><small>Secondo stato archivio</small></div><div class="stat">Rifornimenti registrati<b>'+rows.length+'</b><small>Anno '+esc(year)+'</small></div><div class="stat">Documenti archiviati<b>'+activeDocs.length+'</b><small>Documenti attivi · '+voidCount+' annullati nello storico</small></div>';
  $('quarterRows').innerHTML=monthLabels.map((label,i)=>{
   const part=rows.filter(x=>quarterOf(x)===i+1),q=sumLit(part,included),p=sumLit(part,pending),e=sumLit(part,x=>x.escluso&&x.carburante==='GASOLIO');
   return '<tr><td><b>T'+(i+1)+'</b> · '+label+'<div class="bar" aria-hidden="true"><i style="width:'+Math.min(100,sum>0?Math.max(0,100*q/sum):0).toFixed(1)+'%"></i></div></td><td class="num">'+part.length+'</td><td class="num"><b>'+litersFmt(q)+'</b></td><td class="num check">'+litersFmt(p)+'</td><td class="num">'+litersFmt(e)+'</td><td><button class="secondary quarter-link" data-quarter="'+(i+1)+'">Dettaglio →</button></td></tr>'
  }).join('')+'<tr style="background:#fff3c4;font-weight:800"><td>Totale '+esc(year)+'</td><td class="num">'+rows.length+'</td><td class="num">'+litersFmt(sum)+'</td><td class="num">'+litersFmt(sumLit(rows,pending))+'</td><td class="num">'+litersFmt(excluded)+'</td><td></td></tr>';
- $('attention').innerHTML='<div class="flex"><div class="stat alert">Documenti non verificati<b>'+countPending+'</b><button id="reviewDocs" class="secondary">Apri archivio →</button></div><div class="stat alert">Gasolio in conteggio, fattura non verificata<b>'+litersFmt(sumLit(rows,pending))+' L</b><button id="reviewRows" class="secondary">Controlla rifornimenti →</button></div><div class="stat">Rifornimenti esclusi dall’archivio<b>'+rows.filter(x=>x.escluso).length+'</b><button id="excludedRows" class="secondary">Mostra esclusioni →</button></div></div>';
+ $('attention').innerHTML='<div class="flex"><div class="stat alert">Documenti non verificati<b>'+countPending+'</b><button id="reviewDocs" class="secondary">Apri archivio →</button></div><div class="stat alert">Gasolio in conteggio, fattura non verificata<b>'+litersFmt(sumLit(rows,pending))+' L</b><button id="reviewRows" class="secondary">Controlla rifornimenti →</button></div><div class="stat">Rifornimenti esclusi dall’archivio<b>'+rows.filter(x=>x.escluso).length+'</b><button id="excludedRows" class="secondary">Mostra esclusioni →</button></div><div class="stat">Documenti annullati<b>'+voidCount+'</b><button id="voidDocs" class="secondary">Apri storico →</button></div></div>';
  $('reviewDocs').onclick=()=>{resetDocs();$('docStatus').value='pending';showPanel('docs')};
+ $('voidDocs').onclick=()=>{resetDocs();$('docStatus').value='ANNULLATO';showPanel('docs')};
  $('reviewRows').onclick=()=>{resetRows();$('rowYear').value=year;$('rowStatus').value='pending';showPanel('rows')};
  $('excludedRows').onclick=()=>{resetRows();$('rowYear').value=year;$('rowStatus').value='excluded';showPanel('rows')};
  document.querySelectorAll('[data-quarter]').forEach(el=>el.onclick=()=>{resetRows();$('rowYear').value=year;$('rowQuarter').value=el.dataset.quarter;showPanel('rows')});
@@ -236,19 +238,20 @@ function resetRows(){for(const id of ['rowYear','rowQuarter','rowPlate','rowStat
 function renderRows(){
  if(!archiveReady)return;
  const y=$('rowYear').value,q=$('rowQuarter').value,p=$('rowPlate').value,status=$('rowStatus').value,search=term($('rowSearch').value);
- const rows=statRecords.filter(x=>(!y||yrOf(x)===y)&&(!q||String(quarterOf(x))===q)&&(!p||plateOf(x)===p)&&(!status||(status==='included'?included(x):status==='pending'?pending(x):x.escluso))&&(!search||term([x.targa,x.carburante,x.accise_documenti?.numero_fattura,x.motivo_esclusione].join(' ')).includes(search)));
+ const source=status==='void'?allAcciseRecords.filter(x=>x.accise_documenti?.stato==='ANNULLATO'):statRecords;
+ const rows=source.filter(x=>(!y||yrOf(x)===y)&&(!q||String(quarterOf(x))===q)&&(!p||plateOf(x)===p)&&(!status||status==='void'||(status==='included'?included(x):status==='pending'?pending(x):x.escluso))&&(!search||term([x.targa,x.carburante,x.accise_documenti?.numero_fattura,x.motivo_esclusione].join(' ')).includes(search)));
  const page=pageSlice(rows,'row',rowPage);rowPage=page.page;
- $('rowSummary').textContent=rows.length+' rifornimenti · Gasolio in conteggio: '+litersFmt(sumLit(rows,included))+' L · Spesa registrata: '+eurFmt(rows.reduce((n,x)=>n+(Number(x.importo)||0),0))+' €';
- $('rows').innerHTML=page.items.map(x=>'<tr><td>'+esc(x.data_rifornimento)+'</td><td>'+esc(x.accise_documenti?.numero_fattura||'—')+'</td><td><b>'+esc(x.targa||'—')+'</b></td><td>'+esc(x.carburante)+'</td><td class="num">'+litersFmt(x.litri)+'</td><td class="num">'+eurFmt(x.importo||0)+'</td><td class="wrap '+(x.escluso?'excluded':pending(x)?'check':'good')+'">'+esc(x.escluso?'ESCLUSO · '+(x.motivo_esclusione||''):x.accise_documenti?.stato==='VERIFICATO'?'Fattura verificata':'Da verificare')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun rifornimento corrisponde ai filtri.</td></tr>';
+ $('rowSummary').textContent=status==='void'?rows.length+' righe storiche annullate · Escluse da tutti i conteggi.':rows.length+' rifornimenti · Gasolio in conteggio: '+litersFmt(sumLit(rows,included))+' L · Spesa registrata: '+eurFmt(rows.reduce((n,x)=>n+(Number(x.importo)||0),0))+' €';
+ $('rows').innerHTML=page.items.map(x=>'<tr><td>'+esc(x.data_rifornimento)+'</td><td>'+esc(x.accise_documenti?.numero_fattura||'—')+'</td><td><b>'+esc(x.targa||'—')+'</b></td><td>'+esc(x.carburante)+'</td><td class="num">'+litersFmt(x.litri)+'</td><td class="num">'+eurFmt(x.importo||0)+'</td><td class="wrap '+(status==='void'?'excluded':x.escluso?'excluded':pending(x)?'check':'good')+'">'+esc(status==='void'?'ANNULLATO · Escluso dai conteggi':x.escluso?'ESCLUSO · '+(x.motivo_esclusione||''):x.accise_documenti?.stato==='VERIFICATO'?'Fattura verificata':'Da verificare')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">Nessun rifornimento corrisponde ai filtri.</td></tr>';
 }
-function resetDocs(){for(const id of ['docType','docStatus','docSearch'])$(id).value='';docPage=0}
+function resetDocs(){for(const id of ['docType','docSearch'])$(id).value='';$('docStatus').value='active';docPage=0}
 function renderDocs(){
  if(!archiveReady)return;
  const type=$('docType').value,status=$('docStatus').value,search=term($('docSearch').value);
- const docs=(window.acciseDocs||[]).filter(d=>(!type||d.fornitore===type)&&(!status||(status==='pending'?d.stato!=='VERIFICATO':d.stato===status))&&(!search||term([d.nome_file,d.numero_fattura].join(' ')).includes(search)));
+ const docs=(window.acciseDocs||[]).filter(d=>(!type||d.fornitore===type)&&(!status||(status==='active'?d.stato!=='ANNULLATO':status==='pending'?d.stato!=='VERIFICATO'&&d.stato!=='ANNULLATO':d.stato===status))&&(!search||term([d.nome_file,d.numero_fattura].join(' ')).includes(search)));
  const page=pageSlice(docs,'doc',docPage);docPage=page.page;
- $('docSummary').textContent=docs.length+' documenti · '+docs.filter(d=>d.stato==='VERIFICATO').length+' verificati · '+docs.filter(d=>d.stato!=='VERIFICATO').length+' da controllare';
- $('docs').innerHTML=page.items.map(d=>'<tr><td>'+esc(d.created_at?.slice(0,10)||'—')+'</td><td>'+esc(d.fornitore)+'</td><td class="wrap">'+esc(d.nome_file)+'</td><td>'+esc(d.numero_fattura||'—')+'</td><td>'+(d.stato==='DA_VERIFICARE'||d.stato==='VERIFICATO'?'<select aria-label="Stato fattura" onchange="cambiaStatoAccise(\''+d.id+'\',this)"><option value="DA_VERIFICARE"'+(d.stato==='DA_VERIFICARE'?' selected':'')+'>Da verificare</option><option value="VERIFICATO"'+(d.stato==='VERIFICATO'?' selected':'')+'>Verificato</option></select>':'<span class="tag">'+esc(d.stato==='PDF_DA_ANALIZZARE'?'PDF da analizzare':d.stato==='FOGLIO_MARCIA'?'Foglio marcia':d.stato)+'</span>')+'</td><td><button class="secondary" onclick="openAcciseDocument(\''+d.id+'\')">Apri</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">Nessun documento corrisponde ai filtri.</td></tr>';
+ $('docSummary').textContent=docs.length+' documenti · '+docs.filter(d=>d.stato==='VERIFICATO').length+' verificati · '+docs.filter(d=>d.stato!=='VERIFICATO'&&d.stato!=='ANNULLATO').length+' da controllare · '+docs.filter(d=>d.stato==='ANNULLATO').length+' annullati';
+ $('docs').innerHTML=page.items.map(d=>'<tr'+(d.stato==='ANNULLATO'?' class="void-history"':'')+'><td>'+esc(d.created_at?.slice(0,10)||'—')+'</td><td>'+esc(d.fornitore)+'</td><td class="wrap">'+esc(d.nome_file)+'</td><td>'+esc(d.numero_fattura||'—')+'</td><td>'+(d.stato==='ANNULLATO'?'<span class="tag voidtag">Annullato</span><div class="void-note">'+esc(d.annullato_il?new Date(d.annullato_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'')+'<br>'+esc(d.motivo_annullamento||'')+'</div>':d.stato==='DA_VERIFICARE'||d.stato==='VERIFICATO'?'<select aria-label="Stato fattura" onchange="cambiaStatoAccise(\''+d.id+'\',this)"><option value="DA_VERIFICARE"'+(d.stato==='DA_VERIFICARE'?' selected':'')+'>Da verificare</option><option value="VERIFICATO"'+(d.stato==='VERIFICATO'?' selected':'')+'>Verificato</option></select>':'<span class="tag">'+esc(d.stato==='PDF_DA_ANALIZZARE'?'PDF da analizzare':d.stato==='FOGLIO_MARCIA'?'Foglio marcia':d.stato)+'</span>')+'</td><td><div class="doc-actions"><button class="secondary" onclick="openAcciseDocument(\''+d.id+'\')">Apri</button>'+(d.stato==='ANNULLATO'?'':'<button class="danger secondary" onclick="annullaAcciseDocument(\''+d.id+'\')">Annulla</button>')+'</div></td></tr>').join('')||'<tr><td colspan="6" class="empty">Nessun documento corrisponde ai filtri.</td></tr>';
 }
 $('overviewYear').onchange=renderOverview;
 for(const id of ['rowYear','rowQuarter','rowPlate','rowStatus','rowSearch'])$(id)[id==='rowSearch'?'oninput':'onchange']=()=>{rowPage=0;renderRows()};
@@ -256,6 +259,35 @@ for(const id of ['docType','docStatus','docSearch'])$(id)[id==='docSearch'?'onin
 $('rowReset').onclick=()=>{resetRows();renderRows()};$('docReset').onclick=()=>{resetDocs();renderDocs()};
 $('rowPrev').onclick=()=>{rowPage--;renderRows()};$('rowNext').onclick=()=>{rowPage++;renderRows()};
 $('docPrev').onclick=()=>{docPage--;renderDocs()};$('docNext').onclick=()=>{docPage++;renderDocs()};
+let voidTarget=null,voidBusy=false;
+window.annullaAcciseDocument=id=>{
+ if(!archiveReady||voidBusy)return;
+ const d=(window.acciseDocs||[]).find(x=>x.id===id);if(!d||d.stato==='ANNULLATO')return;
+ voidTarget={id:d.id,previous:d.stato};
+ const related=allAcciseRecords.filter(x=>x.documento_id===id);
+ $('voidDoc').textContent=(d.fornitore)+' · '+d.nome_file+(d.numero_fattura?' · Fattura '+d.numero_fattura:'');
+ $('voidImpact').textContent=related.length+' rifornimenti associati saranno esclusi dai conteggi, compresi quelli delle statistiche per mezzo.';
+ $('voidReason').value='';$('voidError').hidden=true;$('voidConfirm').disabled=false;
+ $('voidDialog').showModal();$('voidReason').focus();
+};
+$('voidBack').onclick=()=>{if(!voidBusy){$('voidDialog').close();voidTarget=null}};
+$('voidDialog').addEventListener('cancel',e=>{if(voidBusy)e.preventDefault();else voidTarget=null});
+$('voidForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!archiveReady||!voidTarget||voidBusy)return;
+ const reason=$('voidReason').value.trim(),target=voidTarget;
+ if(reason.length<5||reason.length>500){$('voidError').textContent='Inserisci una motivazione da 5 a 500 caratteri.';$('voidError').hidden=false;return}
+ voidBusy=true;$('voidBack').disabled=true;$('voidConfirm').disabled=true;$('voidReason').disabled=true;$('voidError').hidden=true;
+ try{
+  const result=await sb.from('accise_documenti').update({stato:'ANNULLATO',motivo_annullamento:reason}).eq('id',target.id).eq('stato',target.previous).select('id,stato,annullato_il,annullato_da,motivo_annullamento').single();
+  if(result.error||result.data?.id!==target.id||result.data?.stato!=='ANNULLATO'||!result.data.annullato_il||!result.data.annullato_da||result.data.motivo_annullamento!==reason)throw Error(result.error?.message||'Salvataggio non confermato');
+  $('voidDialog').close();voidTarget=null;
+  message('Documento annullato. Originale e motivazione conservati nello storico.','notice ok');
+  await refresh();
+ }catch(err){
+  $('voidError').textContent='Annullamento non confermato: '+err.message+'. Chiudi questa finestra e aggiorna la pagina per controllare lo stato prima di riprovare.';
+  $('voidError').hidden=false;
+ }finally{voidBusy=false;$('voidBack').disabled=false;$('voidReason').disabled=false;if(!voidTarget)$('voidConfirm').disabled=false}
+});
 async function readAll(table,columns,dateCol){
  const page=500, all=[],seen=new Set();let expected=null;
  for(let offset=0;;offset+=page){
@@ -275,7 +307,9 @@ async function refresh(){
  try{
  const [docs,rows]=await Promise.all([readAll('accise_documenti','*','created_at'),readAll('accise_rifornimenti','*,accise_documenti(numero_fattura,stato)','data_rifornimento')]);
  if(ticket!==refreshTicket)return;
- window.acciseDocs=docs;statRecords=rows;
+ const docsById=new Map(docs.map(d=>[d.id,d]));
+ if(rows.some(r=>!docsById.has(r.documento_id)||r.accise_documenti?.stato!==docsById.get(r.documento_id).stato))throw Error('Archivio in aggiornamento: aggiorna la pagina.');
+ window.acciseDocs=docs;allAcciseRecords=rows;statRecords=rows.filter(x=>docsById.get(x.documento_id).stato!=='ANNULLATO');
  const years=[...new Set(rows.map(yrOf).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
  const currentRomeYear=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric'}).format(new Date());
  const available=[...new Set([...years,currentRomeYear])].sort().reverse();
@@ -289,7 +323,7 @@ async function refresh(){
  monthSel.innerHTML='<option value="TUTTI">Tutti i mesi</option>'+Array.from({length:12},(_,i)=>{const v=String(i+1).padStart(2,'0');return '<option value="'+v+'">'+new Date(2026,i,1).toLocaleDateString('it-IT',{month:'long'})+'</option>'}).join('');
  monthSel.value=currentMonth||'TUTTI';
  archiveReady=true;renderOverview();renderRows();renderDocs();renderCarburanteStats();$('app').hidden=false;
- }catch(e){if(ticket!==refreshTicket)return;archiveReady=false;window.acciseDocs=[];statRecords=[];message('Errore lettura archivio: '+e.message+'. Aggiorna la pagina per riprovare.','notice bad')}
+ }catch(e){if(ticket!==refreshTicket)return;archiveReady=false;window.acciseDocs=[];statRecords=[];allAcciseRecords=[];message('Errore lettura archivio: '+e.message+'. Aggiorna la pagina per riprovare.','notice bad')}
 }
 (async()=>{
  try{
