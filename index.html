@@ -1702,7 +1702,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
    </div>
   </div>
   <div class="section">
-   <div class="actions" style="justify-content:space-between"><h3 id="calDayTitle" style="margin:0">Dettaglio giorno</h3><div class="actions"><button id="calNewService" class="btn yellow">✚ Nuovo servizio</button><button id="calNewShift" class="btn secondary">🕒 Nuovo turno</button></div></div>
+   <div class="actions" style="justify-content:space-between"><h3 id="calDayTitle" style="margin:0">Dettaglio giorno</h3><div class="actions"><button id="calNewService" class="btn yellow">✚ Nuovo servizio</button></div></div>
    <div id="calDayDetails"></div>
   </div>
  </div>
@@ -4748,7 +4748,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.04':'CGE NEXUS · V15.04');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.05':'CGE NEXUS · V15.05');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -6643,7 +6643,7 @@ async function loadOperationalCalendar(){
  msg('calMsg','Caricamento calendario...');
  const range=calVisibleRange(opCalCursor,opCalMode),startIso=range.startYmd+'T00:00:00',endIso=range.endYmd+'T23:59:59';
  const readCalendar=()=>Promise.all([
-  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_partenza_prevista,ora_carico_paziente_prevista,ora_rientro_previsto,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
+  sb.from('servizi_giornalieri').select('id,data_servizio,paziente_nome,paziente_cognome,ora_prevista,ora_partenza_prevista,ora_carico_paziente_prevista,ora_appuntamento_prevista,ora_arrivo_destinazione_prevista,ora_inizio_assistenza_prevista,ora_fine_assistenza_prevista,ora_rientro_previsto,ora_partenza_effettiva,ora_carico_paziente_effettiva,ora_rientro_effettivo,mezzo,tipo_servizio,tipo_servizio_altro,luogo_partenza,indirizzo_partenza,luogo_carico_paziente,indirizzo_carico_paziente,destinazione,indirizzo_destinazione,ospedale_destinazione,stato,stato_gestionale,priorita,equipaggio_minimo,capo_servizio_obbligatorio').gte('data_servizio',range.startYmd).lte('data_servizio',range.endYmd).neq('stato_gestionale','ANNULLATO').order('data_servizio').order('ora_partenza_prevista'),
   sb.from('turni').select('id,data_turno,ora_inizio,ora_fine,tipo_turno,mezzo,stato,note').gte('data_turno',range.startYmd).lte('data_turno',range.endYmd).order('data_turno').order('ora_inizio'),
   sb.from('disponibilita_personale').select('id,badge_personale,inizio,fine,tipo,preferenza_mezzo,note').lte('inizio',endIso).gte('fine',startIso).order('inizio')
  ]);
@@ -6724,6 +6724,24 @@ async function loadOperationalCalendar(){
  calAddAvailabilityEvents(opCalEvents,avs,range,true);
  refreshOperationalCalendarView();if(!failures.length&&!sr.error&&!tr.error&&!ar.error)msg('calMsg','');
 }
+function nxCalendarServiceTimes(s){
+ const isEvent=isAssistanceManifestation(s.tipo_servizio);
+ const planned=isEvent?[
+  ['Partenza sede',s.ora_partenza_prevista||s.ora_prevista],
+  ['Inizio assistenza',s.ora_inizio_assistenza_prevista],
+  ['Fine assistenza',s.ora_fine_assistenza_prevista],
+  ['Rientro sede',s.ora_rientro_previsto]
+ ]:[
+  ['Partenza sede',s.ora_partenza_prevista||s.ora_prevista],
+  ['Carico paziente',s.ora_carico_paziente_prevista],
+  ['Arrivo a destinazione',s.ora_arrivo_destinazione_prevista],
+  ...(s.ora_appuntamento_prevista?[['Appuntamento',s.ora_appuntamento_prevista]]:[]),
+  ['Rientro sede',s.ora_rientro_previsto]
+ ];
+ const actual=[['Partenza sede',s.ora_partenza_effettiva],...(!isEvent?[['Carico paziente',s.ora_carico_paziente_effettiva]]:[]),['Rientro sede',s.ora_rientro_effettivo]].filter(x=>x[1]);
+ const row=(heading,fields,cls)=>'<div class="nx-cal-times '+cls+'"><span class="nx-cal-times-heading">'+heading+'</span><div class="nx-cal-times-grid">'+fields.map(([label,value])=>'<div class="nx-cal-time'+(!value?' missing':'')+'"><span>'+esc(label)+'</span><strong>'+esc(calTime(value)||'—')+'</strong></div>').join('')+'</div></div>';
+ return row('Orari previsti',planned,'planned')+(actual.length?row('Orari effettivi registrati',actual,'actual'):'');
+}
 function renderOperationalCalendarDay(){
  const title=$('calDayTitle'),box=$('calDayDetails');if(!title||!box)return;
  const d=new Date(opCalSelected+'T12:00:00');title.textContent=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d).replace(/^./,c=>c.toUpperCase());
@@ -6735,7 +6753,7 @@ function renderOperationalCalendarDay(){
    const details=group.members.map((s,i)=>{
     const from=[s.luogo_carico_paziente,s.indirizzo_carico_paziente].filter(Boolean).join(', ')||[s.luogo_partenza,s.indirizzo_partenza].filter(Boolean).join(', ')||'Da verificare';
     const to=[cgeDestinationLabel(s),s.indirizzo_destinazione].filter(Boolean).join(', ')||'Da verificare';
-    return '<div style="padding:10px 0;border-top:1px solid #dbe3ec"><b>Trasporto '+(i+1)+'</b>'+patientLine(s)+'<div>'+esc(from)+' → '+esc(to)+'</div><button type="button" class="btn secondary" style="margin-top:7px" data-cal-open-service="'+esc(s.id)+'">Apri trasporto '+(i+1)+'</button></div>';
+    return '<div style="padding:10px 0;border-top:1px solid #dbe3ec"><b>Trasporto '+(i+1)+'</b>'+patientLine(s)+'<div>'+esc(from)+' → '+esc(to)+'</div>'+nxCalendarServiceTimes(s)+'<button type="button" class="btn secondary" style="margin-top:7px" data-cal-open-service="'+esc(s.id)+'">Apri trasporto '+(i+1)+'</button></div>';
    }).join('');
    const team=e.raw.mpCrewLabels||[];
    const crewHtml='<div style="margin:10px 0;padding:10px;border-radius:8px;background:#edf5ff"><strong>Equipaggio assegnato</strong>'+(team.length?team.map(x=>'<div>• '+esc(x)+'</div>').join(''):'<div>Da assegnare</div>')+'</div>';
@@ -6750,7 +6768,7 @@ function renderOperationalCalendarDay(){
    const editable=(isOrd||String(e.raw.tipo_servizio||'').trim().toLowerCase()==='assistenza manifestazione')&&['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo)&&e.date>=todaySafe()&&!['ANNULLATO','CHIUSO','TERMINATO','DA CONTABILIZZARE','COMPLETATO'].includes(String(e.raw.stato_gestionale||'').toUpperCase());
    const status=isOrd?'<span class="pill '+(complete?'g':'r')+'">'+(complete?'Equipaggio completo':'Equipaggio da completare · '+crew.length+'/'+min+(!hasDriver?' · manca autista':'')+(!hasCapo?' · manca capo servizio':''))+'</span> ':'';
    const members=crew.map(x=>'<div class="dim-person">• '+esc(people.find(p=>p.badge===x.badge_personale)?.nome_completo||x.badge_personale)+' · '+esc(x.ruolo)+(editable&&x.id?'<button type="button" class="btn danger" style="padding:3px 7px;margin-left:7px" data-cal-ord-remove="'+esc(x.id)+'" data-cal-ord-service="'+esc(e.raw.id)+'">Rimuovi</button>':'')+'</div>').join('');
-   return '<div class="cal-detail-item service '+cgeCrewCalendarCategory(crew)+'"><b>'+(e.time?esc(e.time)+' · ':'')+esc(e.title)+'</b>'+patientLine(e.raw)+'<div>'+esc(e.subtitle||'')+'</div>'+status+'<span class="muted">Equipaggio: '+esc(calendarCrewSummary(crew))+'</span>'+members+'<div class="actions" style="margin-top:7px"><button class="btn secondary" data-cal-open-service="'+esc(e.raw.id)+'">Apri servizio</button>'+(editable?'<button type="button" class="btn yellow" data-cal-ord-add="'+esc(e.raw.id)+'">✚ Aggiungi componente</button>':'')+'</div><div id="calOrdEditor-'+esc(e.raw.id)+'"></div></div>';
+   return '<div class="cal-detail-item service '+cgeCrewCalendarCategory(crew)+'"><b>'+(e.time?esc(e.time)+' · ':'')+esc(e.title)+'</b>'+patientLine(e.raw)+'<div>'+esc(e.subtitle||'')+'</div>'+nxCalendarServiceTimes(e.raw)+status+'<span class="muted">Equipaggio: '+esc(calendarCrewSummary(crew))+'</span>'+members+'<div class="actions" style="margin-top:7px"><button class="btn secondary" data-cal-open-service="'+esc(e.raw.id)+'">Apri servizio</button>'+(editable?'<button type="button" class="btn yellow" data-cal-ord-add="'+esc(e.raw.id)+'">✚ Aggiungi componente</button>':'')+'</div><div id="calOrdEditor-'+esc(e.raw.id)+'"></div></div>';
   }
   if(e.kind==='turn'){const names=(e.raw.assignments||[]).map(a=>{const p=people.find(x=>x.badge===a.badge_personale);return (p?.nome_completo||a.badge_personale)+' ('+(a.ruolo||'—')+(String(a.risposta||'').toUpperCase()==='NON DISPONIBILE'?' · non disponibile':'')+')'}).join(', ');return '<div class="cal-detail-item turn"><b>'+esc(e.time||'')+' · '+esc(e.title)+'</b><br>'+esc(calTime(e.raw.ora_inizio))+'–'+esc(calTime(e.raw.ora_fine))+(names?'<br><span class="muted">'+esc(names)+'</span>':'<br><span class="muted">Nessun operatore assegnato</span>')+'<div class="actions" style="margin-top:7px"><button class="btn secondary" data-cal-open-shifts="1">Vai ai turni</button></div></div>'}
   return '<div class="cal-detail-item '+e.kind+'"><b>'+esc((e.time?e.time+' · ':'')+e.title)+'</b>'+(e.subtitle?'<br>'+esc(e.subtitle):'')+'</div>'
@@ -6771,7 +6789,7 @@ $('calMonth').onclick=()=>{opCalMode='month';opCalCursor=new Date(opCalSelected+
 $('calWeek').onclick=()=>{opCalMode='week';opCalCursor=new Date(opCalSelected+'T12:00:00');loadOperationalCalendar()};
 ['calShowTurns','calShowServices','calShowAvailability','calServiceTypeFilter'].forEach(id=>$(id).onchange=refreshOperationalCalendarView);
 document.querySelectorAll('.cal-vehicle').forEach(b=>b.onclick=()=>{opCalVehicle=b.dataset.calVehicle||'';document.querySelectorAll('.cal-vehicle').forEach(x=>x.className='btn '+((x.dataset.calVehicle||'')===opCalVehicle?'blue':'secondary')+' cal-vehicle');refreshOperationalCalendarView()});
-$('calNewService').onclick=()=>view('new',{date:opCalSelected});$('calNewShift').onclick=()=>{if($('sd'))$('sd').value=opCalSelected;view('shifts')};
+$('calNewService').onclick=()=>view('new',{date:opCalSelected});
 
 
 const VOL_ROSTER_ROLES=[
@@ -16565,4 +16583,15 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 [data-tariff-pane] tbody tr:not(.tariff-province-row) td{background:#eef4fb}
 [data-tariff-pane] tbody tr:not(.tariff-province-row):nth-child(even) td{background:#dfeafb}
 [data-tariff-pane] tbody tr:not(.tariff-province-row):hover td{background:#cfe0f7}
+
+/* Orari del servizio nel dettaglio giorno: calendario operativo, Amministrazione e Centralino. */
+#calDayDetails .nx-cal-times{margin:8px 0;padding:8px 10px;border:1px solid #d5e0ed;background:#f3f7fc;border-radius:9px}
+#calDayDetails .nx-cal-times.actual{background:#edf8f1;border-color:#cbe4d3}
+#calDayDetails .nx-cal-times-heading{display:block;color:#173b62;font-size:12px;font-weight:800;margin-bottom:5px}
+#calDayDetails .nx-cal-times-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+#calDayDetails .nx-cal-time{min-width:0;background:#fff;border:1px solid #d5e0ed;padding:6px 9px;border-radius:7px;line-height:1.2}
+#calDayDetails .nx-cal-time span{font-size:11px;color:#425870;display:block}
+#calDayDetails .nx-cal-time strong{font-size:19px;color:#0c3158;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+#calDayDetails .nx-cal-time.missing strong{color:#718096}
+@media(max-width:550px){#calDayDetails .nx-cal-times-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
