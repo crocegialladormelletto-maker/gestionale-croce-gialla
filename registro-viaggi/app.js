@@ -377,8 +377,25 @@ function employeeRestAnomalies(source=activeTrips()){
 function mileageAnomalies(source=activeTrips()){
   const out=[];
   vehicles.forEach(v=>{
-    const arr=source.filter(x=>x.mezzo===v.codice).slice().sort((a,b)=>(a.data+(a.ora_partenza||'')).localeCompare(b.data+(b.ora_partenza||''))||Number(a.numero)-Number(b.numero));
-    for(let i=1;i<arr.length;i++)if(Number(arr[i].km_iniziali)!==Number(arr[i-1].km_finali))out.push({mezzo:v.codice,prev:arr[i-1],cur:arr[i]})
+    // La data di servizio dei viaggi notturni può essere quella del rientro.
+    // Nella stessa data seguire il progressivo ufficiale per mezzo, non l'ora sul quadrante.
+    const groups=new Map();
+    for(const x of source.filter(x=>x.mezzo===v.codice&&x.stato==='CHIUSO')){
+      const day=String(x.data||'');if(!groups.has(day))groups.set(day,[]);groups.get(day).push(x);
+    }
+    const arr=[];
+    for(const day of [...groups.keys()].sort()){
+      const rows=groups.get(day),seq=rows.map(x=>Number(x.numero_registro_mezzo));
+      const valid=seq.every(n=>Number.isSafeInteger(n)&&n>0)&&new Set(seq).size===seq.length;
+      rows.sort(valid?(a,b)=>Number(a.numero_registro_mezzo)-Number(b.numero_registro_mezzo):
+        (a,b)=>String(a.ora_partenza||'').localeCompare(String(b.ora_partenza||''))||Number(a.numero)-Number(b.numero));
+      arr.push(...rows);
+    }
+    for(let i=1;i<arr.length;i++){
+      const prev=arr[i-1],cur=arr[i];
+      if(prev.km_finali==null||cur.km_iniziali==null)continue;
+      if(Number(cur.km_iniziali)!==Number(prev.km_finali))out.push({mezzo:v.codice,prev,cur});
+    }
   });
   return out
 }
@@ -398,7 +415,7 @@ function renderControlli(){
   const km=mileageAnomalies(source),open=source.filter(x=>x.stato!=='CHIUSO'),crew=source.filter(x=>{const n=crewBadges(x).length,min=x.mezzo==='06'?1:(['07','08','09'].includes(x.mezzo)?2:1);return n<min}),times=source.filter(x=>!x.ora_partenza||!x.ora_fine),dups=duplicateSheetNumbers(source),incomplete=source.filter(x=>tripWarnings(x).length);
   const item=(title,rows,fmt)=>'<div class="panel"><h2>'+title+' <span style="font-size:12px;color:#68758a">('+rows.length+')</span></h2>'+(rows.length?rows.map(fmt).join(''):'<div class="empty">Nessuna anomalia rilevata</div>')+'</div>';
   $('controlliBody').innerHTML=
-    item('Salti nei km',km,r=>'<div class="box" style="margin:6px 0"><b>'+esc(vehicleName(r.mezzo))+'</b> · viaggio N° '+r.prev.numero+' termina a '+r.prev.km_finali+' km, il successivo N° '+r.cur.numero+' parte da '+r.cur.km_iniziali+' km</div>')+
+    item('Salti nei km',km,r=>{const delta=Number(r.cur.km_iniziali)-Number(r.prev.km_finali);return '<div class="box" style="margin:6px 0"><b>'+esc(vehicleName(r.mezzo))+'</b> · '+esc(r.prev.data)+' · '+esc(displayRegistrySheetNumber(r.prev))+' termina a '+Number(r.prev.km_finali).toLocaleString('it-IT')+' km '+rvDetailButton(r.prev)+'; '+esc(r.cur.data)+' · '+esc(displayRegistrySheetNumber(r.cur))+' parte da '+Number(r.cur.km_iniziali).toLocaleString('it-IT')+' km '+rvDetailButton(r.cur)+' · differenza: '+(delta>0?'+':'')+delta+' km</div>'})+
     item('Fogli ancora aperti',open,x=>'<div class="box" style="margin:6px 0">N° <b>'+logicalRegistryNumber(x)+'</b> · '+esc(displayRegistrySheetNumber(x))+' · '+esc(x.data)+' · '+esc(vehicleName(x.mezzo))+' '+rvDetailButton(x)+'</div>')+
     item('Equipaggi incompleti',crew,x=>'<div class="box" style="margin:6px 0">N° <b>'+x.numero+'</b> · '+esc(x.data)+' · '+esc(vehicleName(x.mezzo))+'</div>')+
     item('Fogli senza orari completi',times,x=>'<div class="box" style="margin:6px 0">N° <b>'+x.numero+'</b> · '+esc(x.data)+' · partenza '+esc(x.ora_partenza||'manca')+' · fine '+esc(x.ora_fine||'manca')+'</div>')+
