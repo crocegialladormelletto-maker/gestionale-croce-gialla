@@ -64,7 +64,7 @@ async function loadMyShifts(){
  const target=$('myShifts');if(!token||!employeeBadge){target.textContent='Accedi per visualizzare i tuoi turni.';return}
  target.textContent='Caricamento turni…';
  try{
-  const today=new Date(),monday=new Date(today.getFullYear(),today.getMonth(),today.getDate());monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  const today=new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})+'T12:00:00'),monday=new Date(today);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
   const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const from=dateKey(monday),r=await api({action:'my_shifts',from});
   const selectedBadge=$('shiftEmployee').value||employeeBadge;
@@ -79,7 +79,7 @@ async function loadMyShifts(){
     const date=new Date(weekStart);date.setDate(date.getDate()+i);const key=dateKey(date),shift=shifts.find(t=>t.giorno===key);
     const item=document.createElement('div');item.className='shiftItem'+(shift?.riposo?' rest':'')+(key===current?' todayShift':'');
     const day=document.createElement('span');day.textContent=date.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit'});
-    const hours=document.createElement('strong');hours.textContent=shift?(shift.riposo?'RIPOSO':shift.inizio&&shift.fine?shift.inizio.slice(0,5)+' – '+shift.fine.slice(0,5):'ASSENTE'):'Non programmato';
+    const hours=document.createElement('strong');hours.textContent=shift?(shift.riposo?'RIPOSO':shift.inizio&&shift.fine?shift.inizio.slice(0,5)+' – '+shift.fine.slice(0,5)+(shift.inizio2&&shift.fine2?' / '+shift.inizio2.slice(0,5)+' – '+shift.fine2.slice(0,5):''):'ASSENTE'):'Non programmato';
     item.append(day,hours);list.appendChild(item);
    }target.appendChild(list);
   }
