@@ -289,6 +289,7 @@ let rvOpenAlertSeq=0;
 async function loadOpenSheetsAlert(ym){
  const seq=++rvOpenAlertSeq,targets=[];
  if(ym===ymNow())targets.push('dashboardOpenSheets');
+ if(ym===ymNow())loadPreviousOpenSheetsAlert(ym,seq);
  if($('meseControlli')?.value===ym)targets.push('monthlyOpenSheetsWarning');
  for(const target of targets){openSheetsAlertSequence.set(target,seq);if($(target))$(target).textContent='Verifica dei fogli viaggio operativi aperti…';}
  if(!targets.length)return;
@@ -299,6 +300,18 @@ async function loadOpenSheetsAlert(ym){
  for(const target of targets)if(openSheetsAlertSequence.get(target)===seq&&$(target))$(target).textContent=msgText;
 }
 
+async function loadPreviousOpenSheetsAlert(current,seq){
+ const target='dashboardPreviousOpenSheets',el=$(target);
+ if(!el)return;
+ openSheetsAlertSequence.set(target,seq);
+ const periods=[...new Set(months.filter(x=>x.chiuso===false&&x.mese?.slice(0,7)<current).map(x=>x.mese.slice(0,7)))].sort().reverse();
+ if(!periods.length){el.hidden=true;el.textContent='';return;}
+ el.hidden=false;el.textContent='Verifica separata dei mesi precedenti ancora aperti…';
+ const results=await Promise.all(periods.map(async period=>{try{return {period,...await fetchMonthOpenSheets(period)}}catch(e){return {period,rows:[],error:'Verifica non riuscita'}}}));
+ if(openSheetsAlertSequence.get(target)!==seq)return;
+ const warnings=results.filter(x=>x.error||x.rows.length).map(x=>x.error?'⚠ '+x.period+': verifica non riuscita.':'⚠ '+x.period+': '+x.rows.length+(x.rows.length===1?' foglio ancora APERTO · ':' fogli ancora APERTI · ')+x.rows.slice(0,5).map(r=>(r.numero_foglio||'Senza numero')+' ('+r.mezzo+')').join(', ')+'.');
+ el.textContent=warnings.length?warnings.join(' | ')+' Controlla il mese indicato in Controlli.':'✓ Nessun foglio operativo aperto nei mesi precedenti ancora aperti ('+periods.join(', ')+').';
+}
 function monthRecord(ym){return months.find(m=>(m.mese||'').slice(0,7)===ym)}
 function isMonthClosed(ym){const m=monthRecord(ym);if(m)return !!m.chiuso;return !!ym&&ym<ymNow()}
 function monthStatusText(ym){return isMonthClosed(ym)?'🔒 MESE CHIUSO':'🟢 MESE APERTO'}
@@ -518,26 +531,38 @@ function renderAnnualStats(){const year=Number($('annoStatistiche').value||new D
 function renderDashboard(){const ym=ymNow(),a=activeTrips().filter(x=>x.data.startsWith(ym)),s=buildStats(a);renderRegistryDashboardExtras(ym,a);$('kViaggi').textContent=s.viaggi;$('kKm').textContent=s.km.toLocaleString('it-IT');$('kImporti').textContent=money(s.importi);const counts=Object.entries(s.perMezzo).sort((a,b)=>b[1]-a[1]);$('kMezzo').textContent=counts[0]?vehicleName(counts[0][0]).replace('Ambulanza ',''):'–';const u=a.filter(x=>x.stato==='CHIUSO').slice().sort((a,b)=>b.data.localeCompare(a.data)||b.numero-a.numero).slice(0,5);$('ultimi').innerHTML=u.length?'<div class="tablewrap"><table style="min-width:0"><thead><tr><th>N°</th><th>Data</th><th>Mezzo</th><th>Destinazione</th><th>Km</th></tr></thead><tbody>'+u.map(x=>'<tr><td>'+logicalRegistryNumber(x)+'</td><td>'+esc(x.data)+'</td><td>'+esc(vehicleName(x.mezzo))+'</td><td>'+esc(x.luogo_fine||'')+'</td><td>'+x.km_percorsi+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nessun viaggio</div>';renderBars('barsDashboard',a)}
 function renderAll(){if(!currentAccess)return;renderDashboard();renderArchivio();renderStats();renderAnnualStats();renderVehicles();if($('controlliBody'))renderControlli()}
 function renderVehicles(){$('vehicleGrid').innerHTML=vehicles.map(v=>'<div class="vehicle"><strong>'+esc(vehicleName(v.codice))+'</strong><span>Targa: <b>'+esc(v.targa)+'</b></span><span>Stato: attivo</span></div>').join('')}
-function exportXLSX(){const a=filteredArchive();if(!a.length)return alert('Nessun viaggio da esportare.');const rows=a.map((x,rowIndex)=>({'N°':rowIndex+1,'N° Foglio Marcia':x.numero_foglio_marcia||'','Data':x.data,'Tipo servizio':x.tipo_servizio,'Richiedente':x.richiedente_servizio,'Scheda 118':x.scheda_118||'','Nome paziente':x.nome_paziente||'','Cognome paziente':x.cognome_paziente||'','Mezzo':vehicleName(x.mezzo),'Targa':x.targa,'Km iniziali':x.km_iniziali,'Km finali':x.km_finali,'Km percorsi':x.km_percorsi,'Ora partenza':x.ora_partenza||'','Luogo partenza':x.luogo_partenza||'','Ora destinazione':x.ora_destinazione||'','Luogo carico':x.luogo_carico||'','Tipo luogo carico':x.tipo_luogo_carico||'','Luogo fine':x.luogo_fine||'','Ospedale/Clinica':x.ospedale_clinica||'','Ora fine':x.ora_fine||'','Autista':personName(x.autista_badge),'Capo equipaggio':personName(x.capo_badge),'Soccorritore 1':personName(x.soccorritore_1_badge),'Soccorritore 2':personName(x.soccorritore_2_badge),'Metodo pagamento':x.metodo_pagamento||'','N° ricevuta':x.numero_ricevuta||'','Importo €':Number(x.importo||0),'Note':x.note||''}));const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registro Viaggi');XLSX.writeFile(wb,'Registro_Viaggi_'+($('meseArchivio').value||'completo')+'.xlsx')}
+function rvArchiveExportScope(){
+ const ym=rvValidPeriod($('meseArchivio').value),mezzo=rvSelectedVehicle||$('fMezzo').value,tipo=$('fTipo')?.value||'',dal=$('fDal').value,al=$('fAl').value,stato=$('fStato')?.value||'';
+ const filters=[];
+ if(mezzo)filters.push('Mezzo '+mezzo);
+ if(tipo)filters.push('Tipo: '+({118:'Emergenza 118',ORDINARIO:'Ordinari',ASSISTENZA:'Assistenze',INTERNO:'Interni'}[tipo]||tipo));
+ if(dal)filters.push('Dal '+dal.split('-').reverse().join('/'));
+ if(al)filters.push('Al '+al.split('-').reverse().join('/'));
+ if(stato)filters.push('Stato: '+stato);
+ if($('fSearch').value.trim())filters.push('Ricerca testuale applicata');
+ return {ym,filtered:filters.length>0,description:filters.length?filters.join(' · '):'Tutti i mezzi · tutti i tipi di servizio · intero mese'};
+}
+function exportXLSX(){const a=filteredArchive(),scope=rvArchiveExportScope();if(!a.length)return alert('Nessun viaggio da esportare.');const rows=a.map(x=>({'N° Registro mezzo':logicalRegistryNumber(x),'N° Foglio Marcia':displayRegistrySheetNumber(x),'Data':x.data,'Tipo servizio':x.tipo_servizio,'Richiedente':x.richiedente_servizio,'Scheda 118':x.scheda_118||'','Nome paziente':x.nome_paziente||'','Cognome paziente':x.cognome_paziente||'','Mezzo':vehicleName(x.mezzo),'Targa':x.targa,'Km iniziali':x.km_iniziali,'Km finali':x.km_finali,'Km percorsi':x.km_percorsi,'Ora partenza':x.ora_partenza||'','Luogo partenza':x.luogo_partenza||'','Ora destinazione':x.ora_destinazione||'','Luogo carico':x.luogo_carico||'','Tipo luogo carico':x.tipo_luogo_carico||'','Luogo fine':x.luogo_fine||'','Ospedale/Clinica':x.ospedale_clinica||'','Ora fine':x.ora_fine||'','Autista':personName(x.autista_badge),'Capo equipaggio':personName(x.capo_badge),'Soccorritore 1':personName(x.soccorritore_1_badge),'Soccorritore 2':personName(x.soccorritore_2_badge),'Metodo pagamento':x.metodo_pagamento||'','N° ricevuta':x.numero_ricevuta||'','Importo €':Number(x.importo||0),'Note':x.note||''}));const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registro Viaggi');const info=XLSX.utils.aoa_to_sheet([['Documento',scope.filtered?'Estratto del Registro Servizi':'Registro Servizi mensile'],['Periodo',scope.ym],['Perimetro',scope.description],['Stato', 'Solo servizi chiusi'],['Servizi esportati',a.length],['Km dei servizi esportati',a.reduce((sum,x)=>sum+(Number(x.km_percorsi)||0),0)],['Numerazione','Progressivo del mezzo, identico alla visualizzazione in archivio']]);XLSX.utils.book_append_sheet(wb,info,'Perimetro');XLSX.writeFile(wb,(scope.filtered?'Estratto_Registro_Servizi_':'Registro_Viaggi_')+scope.ym+'.xlsx')}
 function printMonth(){
-  const a=filteredArchive(),ym=$('meseArchivio').value;if(!a.length)return alert('Nessun viaggio da stampare.');
+  const a=filteredArchive(),scope=rvArchiveExportScope(),ym=scope.ym;if(!a.length)return alert('Nessun viaggio da stampare.');
+  const docTitle=scope.filtered?'ESTRATTO DEL REGISTRO SERVIZI':'REGISTRO SERVIZI';
   const logo='https://primary.jwwb.nl/public/s/b/j/temp-jdsqfuxejozahvwvidxb/logo-ridimensionato-no-sfondo-high.png?enable=upscale&enable-io=true&height=90';
   const totalKm=a.reduce((s,x)=>s+(Number(x.km_percorsi)||0),0);
   const totalImporti=a.reduce((s,x)=>s+Number(x.importo||0),0);
   const tot118=a.filter(x=>x.tipo_servizio==='Emergenza / Urgenza').length;
   const meseLabel=ym?new Date(ym+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'Periodo selezionato';
   const w=window.open('','_blank');
-  const rows=a.map((x,rowIndex)=>{
+  const rows=a.map(x=>{
     const crew=[personName(x.autista_badge),personName(x.capo_badge),personName(x.soccorritore_1_badge),personName(x.soccorritore_2_badge)].filter(Boolean).join(' · ');
-    return '<tr><td><b>'+esc(logicalRegistryNumber(x))+'</b><br><small>Foglio '+esc(x.numero_foglio_marcia||'—')+'</small></td><td>'+esc((x.data||'').split('-').reverse().join('/'))+'</td><td>'+esc(x.tipo_servizio||'')+(x.scheda_118?'<br><small>118: '+esc(x.scheda_118)+'</small>':'')+'</td><td>'+esc(vehicleName(x.mezzo))+'</td><td>'+esc(x.luogo_partenza||'')+'</td><td>'+esc(x.luogo_carico||'')+'</td><td>'+esc(x.luogo_fine||'')+'</td><td class="num">'+esc(x.km_percorsi)+'</td><td>'+esc(crew||'—')+'</td><td class="num">'+(x.tipo_servizio==='Emergenza / Urgenza'?'—':money(x.importo))+'</td></tr>';
+    return '<tr><td><b>'+esc(logicalRegistryNumber(x))+'</b><br><small>Foglio '+esc(displayRegistrySheetNumber(x))+'</small></td><td>'+esc((x.data||'').split('-').reverse().join('/'))+'</td><td>'+esc(x.tipo_servizio||'')+(x.scheda_118?'<br><small>118: '+esc(x.scheda_118)+'</small>':'')+'</td><td>'+esc(vehicleName(x.mezzo))+'</td><td>'+esc(x.luogo_partenza||'')+'</td><td>'+esc(x.luogo_carico||'')+'</td><td>'+esc(x.luogo_fine||'')+'</td><td class="num">'+esc(x.km_percorsi)+'</td><td>'+esc(crew||'—')+'</td><td class="num">'+(x.tipo_servizio==='Emergenza / Urgenza'?'—':money(x.importo))+'</td></tr>';
   }).join('');
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>Registro servizi '+esc(ym)+'</title><style>'+
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(docTitle)+' '+esc(ym)+'</title><style>'+
   '@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#182c3a;font-size:9px}.head{display:flex;align-items:center;gap:12px;border-bottom:4px solid #12375d;padding-bottom:7px}.logo{width:62px;height:62px;object-fit:contain}.org{flex:1}.org h1{margin:0;color:#12375d;font-size:17px}.org p{margin:2px 0 0;font-size:9px}.doc{text-align:right}.doc h2{margin:0;color:#12375d;font-size:15px}.doc b{display:block;margin-top:4px;font-size:11px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.card{border:1px solid #b7c1c9;border-radius:5px;padding:6px 7px}.card small{display:block;color:#66747f;font-size:7px;font-weight:700;text-transform:uppercase}.card b{display:block;margin-top:2px;font-size:13px;color:#12375d}.status{margin-top:7px;padding:5px 7px;background:#eef3f7;border-left:5px solid #ffd400;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}th,td{border:1px solid #aab4bc;padding:4px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#12375d;color:white;font-size:7.5px;text-transform:uppercase}td{font-size:7.7px;line-height:1.25}.num{text-align:right;white-space:nowrap}tbody tr:nth-child(even){background:#f7f9fb}small{font-size:6.8px}.footer{display:flex;justify-content:space-between;border-top:1px solid #c8d0d6;margin-top:7px;padding-top:4px;font-size:7px;color:#66747f}.c1{width:6%}.c2{width:7%}.c3{width:12%}.c4{width:8%}.c5,.c6,.c7{width:11%}.c8{width:5%}.c9{width:22%}.c10{width:7%}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid}}'+
   '</style></head><body>'+
-  '<div class="head"><img class="logo" src="'+logo+'"><div class="org"><h1>CROCE GIALLA EMERGENZA ODV</h1><p>Via I° Maggio 1 · Dormelletto (NO)</p><p>Registro servizi mensile</p></div><div class="doc"><h2>REGISTRO SERVIZI</h2><b>'+esc(meseLabel.toUpperCase())+'</b></div></div>'+
+  '<div class="head"><img class="logo" src="'+logo+'"><div class="org"><h1>CROCE GIALLA EMERGENZA ODV</h1><p>Via I° Maggio 1 · Dormelletto (NO)</p><p>Registro servizi · solo servizi chiusi</p></div><div class="doc"><h2>'+esc(docTitle)+'</h2><b>'+esc(meseLabel.toUpperCase())+'</b></div></div>'+
   '<div class="summary"><div class="card"><small>Servizi registrati</small><b>'+a.length+'</b></div><div class="card"><small>Servizi 118</small><b>'+tot118+'</b></div><div class="card"><small>Km complessivi</small><b>'+Math.round(totalKm).toLocaleString('it-IT')+'</b></div><div class="card"><small>Importi registrati</small><b>'+money(totalImporti)+'</b></div></div>'+
-  '<div class="status">'+monthStatusText(ym)+' · Stampa generata il '+new Date().toLocaleString('it-IT')+'</div>'+
-  '<table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"><col class="c10"></colgroup><thead><tr><th>Foglio</th><th>Data</th><th>Servizio</th><th>Mezzo</th><th>Partenza</th><th>Carico / intervento</th><th>Fine</th><th>Km</th><th>Equipaggio</th><th>Importo</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="status">'+monthStatusText(ym)+' · Stampa generata il '+new Date().toLocaleString('it-IT')+'<br>'+esc(scope.filtered?'ESTRATTO · '+scope.description+' · Totali riferiti ai soli servizi selezionati':scope.description+' · Totali dei servizi chiusi del mese')+'</div>'+
+  '<table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"><col class="c10"></colgroup><thead><tr><th>N° registro mezzo / Foglio</th><th>Data</th><th>Servizio</th><th>Mezzo</th><th>Partenza</th><th>Carico / intervento</th><th>Fine</th><th>Km</th><th>Equipaggio</th><th>Importo</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div class="footer"><span>Croce Gialla Emergenza ODV · Registro servizi</span><span>'+a.length+' servizi · '+Math.round(totalKm).toLocaleString('it-IT')+' km</span></div>'+
   '<script>window.onload=()=>window.print()<\/script></body></html>';
   w.document.write(html);w.document.close()
