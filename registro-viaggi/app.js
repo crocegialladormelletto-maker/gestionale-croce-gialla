@@ -116,7 +116,10 @@ function rvEmptyTripFree(x){
  const note=String(x.note||'').trim().split('\n')[0];
  return x.tipo_servizio==='Altro'&&/^viaggio a vuoto\b/i.test(note)&&/\bnessun importo dovuto\b/i.test(note)&&x.importo!=null&&Number(x.importo)===0;
 }
-function rvAmountRequired(x){return !['118','INTERNO'].includes(rvServiceGroup(x))&&!rvEmptyTripFree(x)}
+function rvFreeAssistance(x){
+ return x.tipo_servizio==='Assistenza manifestazione'&&x.importo!=null&&String(x.importo).trim()!==''&&Number(x.importo)===0&&/^Assistenza gratuita\. Nessun importo dovuto\.(?:\s|$)/i.test(String(x.note||'').trim());
+}
+function rvAmountRequired(x){return !['118','INTERNO'].includes(rvServiceGroup(x))&&!rvEmptyTripFree(x)&&!rvFreeAssistance(x)}
 function rvFormService(){return {note:$('note').value,importo:$('importo').value||0,tipo_servizio:$('tipoServizio').value,scheda_118:$('scheda118').value.trim()}}
 function syncImporto(){
   const is118=$('tipoServizio').value==='Emergenza / Urgenza'||($('scheda118').value||'').trim()!=='';
@@ -135,7 +138,7 @@ function syncImporto(){
     el.placeholder=el.required?'Inserisci importo':'Importo non dovuto';
   }
 }
-$('note').addEventListener('input',()=>{if($('tipoServizio').value==='Altro')syncImporto()});
+$('note').addEventListener('input',()=>{if(['Altro','Assistenza manifestazione'].includes($('tipoServizio').value))syncImporto()});
 $('mezzo').addEventListener('change',syncVehicle);$('scheda118').addEventListener('input',syncImporto);$('kmIniziali').addEventListener('input',()=>{calcKm();const code=$('mezzo').value;if(!code)return;const last=latestTripForVehicle(code,$('editId').value);if(last&&Number($('kmIniziali').value)!==Number(last.km_finali)){$('kmContinuityHint').textContent='⚠ Attenzione: l’ultimo km finale registrato è '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#b46b00'}else if(last){$('kmContinuityHint').textContent='✓ Continuità km corretta: '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#2c9a62'}});$('kmFinali').addEventListener('input',calcKm);$('scheda118').addEventListener('input',syncPaziente118);
 $('tipoLuogoCarico').addEventListener('change',()=>{const a=$('tipoLuogoCarico').value==='Altro';$('altroLuogoWrap').style.display=a?'flex':'none';if(!a)$('altroLuogoCarico').value=''});
 $('tipoServizio').addEventListener('change',()=>{if($('tipoServizio').value==='Emergenza / Urgenza')$('scheda118').setAttribute('required','required');else $('scheda118').removeAttribute('required');syncImporto()});
