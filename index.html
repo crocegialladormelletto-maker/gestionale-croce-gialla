@@ -875,6 +875,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 #dash .nx-dashboard-clock{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.15;color:#15365b;padding:3px 0 3px 14px;border-left:3px solid #f4c600;max-width:100%;box-sizing:border-box}
 #dash .nx-dashboard-date{font-size:clamp(12px,1.4vw,14px);font-weight:750;color:#405b73}
 #dash .nx-dashboard-time{font-size:clamp(26px,3vw,34px);font-weight:850;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:3px}
+/* La testata Radar diventa blu quando il suo modulo è pronto. */
+#dash.radar-ready .nx-dashboard-clock{color:#fff;border-left-color:#ffd32d}
+#dash.radar-ready .nx-dashboard-date{color:#e8f4ff}
+#dash.radar-ready .nx-dashboard-time{color:#ffd32d}
+#dash #radarDate[hidden]{display:none!important}
 @media(max-width:520px){#dash > .nx-dashboard-hero{gap:9px;padding:14px}#dash .nx-dashboard-heading{flex-basis:100%}#dash .nx-dashboard-clock{margin-left:0;align-items:flex-start;text-align:left}}
 #dash.dash-essential > .pad {display:flex;flex-direction:column;gap:12px;}
 #dash.dash-essential #dashEssentialBoard {order:-10;margin-top:0;}
@@ -1221,7 +1226,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.08</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.09</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
 <div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
 <div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
@@ -1274,7 +1279,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 <section id="agendaMaintenance" class="surface hidden" data-admin-only="true"><h2>Agenda manutenzioni</h2><div id="agendaMaintenanceMsg"></div></section>
  <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
 <section id="agendaEvents" class="surface hidden" style="padding:22px"><h2>Eventi e manifestazioni</h2><div id="agendaEventsMsg"></div></section>
-<section id="dash" class="surface dash-essential"><div class="hero nx-dashboard-hero"><div class="nx-dashboard-heading"><h1>Radar operativo</h1><p>Quadro di mezzi, turni, servizi e criticità di oggi.</p></div><time id="nxDashboardClock" class="nx-dashboard-clock" title="Data e ora italiana"><span id="radarDate" class="nx-dashboard-date"></span><strong id="nxDashboardTime" class="nx-dashboard-time"></strong></time></div><div class="pad">
+<section id="dash" class="surface dash-essential"><div class="hero nx-dashboard-hero"><div class="nx-dashboard-heading"><h1>Radar operativo</h1><p>Quadro di mezzi, turni, servizi e criticità di oggi.</p></div><time id="nxDashboardClock" class="nx-dashboard-clock" title="Data e ora italiana"><span id="nxDashboardDate" class="nx-dashboard-date"></span><strong id="nxDashboardTime" class="nx-dashboard-time"></strong></time><span id="radarDate" hidden aria-hidden="true"></span></div><div class="pad">
 <div id="cgeDashboardAgendas" class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:16px">
  <div id="cgeDashPresidentBox" data-admin-only="true" class="card" style="padding:16px;border-top:5px solid #ffdb17">
   <h3>📅 Appuntamenti Presidente</h3><div id="cgeDashPresidentList">Caricamento appuntamenti...</div>
@@ -4755,7 +4760,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.08':'CGE NEXUS · V15.08');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.09':'CGE NEXUS · V15.09');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -16452,7 +16457,7 @@ setInterval(()=>void cgeAdminRefreshOpenAmount(),10000);
 window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
 // Data e ora italiana: solo l'intestazione della dashboard, nessun accesso ai dati.
 (function nxStartDashboardClock(){
- const clock=document.getElementById('nxDashboardClock'), dateText=document.getElementById('radarDate'), timeText=document.getElementById('nxDashboardTime');
+ const clock=document.getElementById('nxDashboardClock'), dateText=document.getElementById('nxDashboardDate'), timeText=document.getElementById('nxDashboardTime');
  if(!clock||!dateText||!timeText)return;
  const dateFormat=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const timeFormat=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -16470,7 +16475,7 @@ window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
  window.addEventListener('pageshow',updateClock);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
 })();
-const CGE_APP_BUILD='15.08-orologio-dashboard-20261231';
+const CGE_APP_BUILD='15.09-contrasto-orologio-20261231';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
