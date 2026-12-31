@@ -6,7 +6,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentAccess=null;
 let trips=[],personale=[],vehicles=[],months=[];
 const comuni=['Sede','Agrate Conturbia','Arona','Baveno','Biandrate','Boca','Bogogno','Bolzano Novarese','Borgo Ticino','Borgomanero','Briga Novarese','Cameri','Carpignano Sesia','Casalbeltrame','Casaleggio Novara','Casalino','Casalvolone','Castelletto Sopra Ticino','Cavaglio d’Agogna','Cavallirio','Cerano','Colazza','Comignago','Cressa','Cureggio','Divignano','Dormelletto','Fara Novarese','Fontaneto d’Agogna','Galliate','Garbagna Novarese','Gargallo','Gattico-Veruno','Ghemme','Gozzano','Granozzo con Monticello','Invorio','Landiona','Lesa','Maggiora','Mandello Vitta','Marano Ticino','Massino Visconti','Meina','Mezzomerico','Miasino','Momo','Nebbiuno','Nibbiola','Novara','Oleggio','Oleggio Castello','Orta San Giulio','Paruzzaro','Pella','Pettenasco','Pisano','Pogno','Pombia','Prato Sesia','Recetto','Romagnano Sesia','Romentino','San Maurizio d’Opaglio','San Nazzaro Sesia','San Pietro Mosezzo','Sillavengo','Sizzano','Soriso','Sozzago','Suno','Terdobbiate','Trecate','Vaprio d’Agogna','Varallo Pombia','Vespolate','Vicolungo','Vinzaglio','Borgosesia','Gattinara','Santhià','Vercelli','Cannobio','Domodossola','Gravellona Toce','Omegna','Stresa','Verbania'];
-const serviceTypes=['Emergenza / Urgenza','Dimissione','Trasferimento','Visita','Trasporto semplice','Assistenza manifestazione','Servizio sociale','Altro'];
+const serviceTypes=['Emergenza / Urgenza','Dimissione','Trasferimento','Visita','Trasporto semplice','Assistenza manifestazione','Servizio sociale','Servizio interno','Altro'];
 const richiedenti=['C.O NOVARA','PRIVATO','RSA','COMUNE',"SOCIETA' SPORTIVA"];
 const tipiLuogoCarico=['Casa','Ospedale','RSA','Scuola','Impianto sportivo','Altro'];
 const metodiPagamento=['Bonifico','Bonifico istantaneo','Contante','POS'];
@@ -112,9 +112,12 @@ function latestTripForVehicle(code,excludeId=''){return activeTrips().filter(x=>
 function syncVehicle(){const v=vehicles.find(x=>x.codice===$('mezzo').value);$('targa').value=v?.targa||'';const id=$('editId').value,last=latestTripForVehicle($('mezzo').value,id);if(last&&!id){$('kmIniziali').value=last.km_finali;$('kmContinuityHint').textContent='Ultimo km registrato per '+vehicleName(v.codice)+': '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#2c9a62';calcKm()}else if(last){$('kmContinuityHint').textContent='Ultimo altro viaggio del mezzo: '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#68758a'}else{$('kmContinuityHint').textContent='Nessun km precedente registrato per questo mezzo';$('kmContinuityHint').style.color='#68758a'}}
 function calcKm(){const i=Number($('kmIniziali').value),f=Number($('kmFinali').value);$('km').value=(Number.isFinite(i)&&Number.isFinite(f)&&f>=i)?f-i:''}
 function syncPaziente118(){const has=($('scheda118').value||'').trim()!=='';['nomePaziente','cognomePaziente'].forEach(id=>{const el=$(id);if(has){el.value='';el.disabled=true;el.style.background='#eef1f5';el.placeholder='Disattivato: presente scheda 118'}else{el.disabled=false;el.style.background='white';el.placeholder=id==='nomePaziente'?'Nome':'Cognome'}})}
+function rvAmountRequired(x){return !['118','INTERNO'].includes(rvServiceGroup(x))}
+function rvFormService(){return {tipo_servizio:$('tipoServizio').value,scheda_118:$('scheda118').value.trim()}}
 function syncImporto(){
   const is118=$('tipoServizio').value==='Emergenza / Urgenza'||($('scheda118').value||'').trim()!=='';
   const el=$('importo');
+  el.min=rvAmountRequired(rvFormService())?'1':'0';
   if(is118){
     el.value='';
     el.disabled=true;
@@ -123,9 +126,9 @@ function syncImporto(){
     el.placeholder='Non previsto per 118';
   }else{
     el.disabled=false;
-    el.required=true;
+    el.required=rvAmountRequired(rvFormService());
     el.style.background='white';
-    el.placeholder='Inserisci importo';
+    el.placeholder=el.required?'Inserisci importo':'Non richiesto per servizio interno';
   }
 }
 $('mezzo').addEventListener('change',syncVehicle);$('scheda118').addEventListener('input',syncImporto);$('kmIniziali').addEventListener('input',()=>{calcKm();const code=$('mezzo').value;if(!code)return;const last=latestTripForVehicle(code,$('editId').value);if(last&&Number($('kmIniziali').value)!==Number(last.km_finali)){$('kmContinuityHint').textContent='⚠ Attenzione: l’ultimo km finale registrato è '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#b46b00'}else if(last){$('kmContinuityHint').textContent='✓ Continuità km corretta: '+Number(last.km_finali).toLocaleString('it-IT')+' km';$('kmContinuityHint').style.color='#2c9a62'}});$('kmFinali').addEventListener('input',calcKm);$('scheda118').addEventListener('input',syncPaziente118);
@@ -137,7 +140,7 @@ function formPayload(){
   const ki=Number($('kmIniziali').value),kf=Number($('kmFinali').value);if(!Number.isFinite(ki)||!Number.isFinite(kf)||kf<ki)throw new Error('I km finali devono essere uguali o superiori ai km iniziali');
   const is118=$('tipoServizio').value==='Emergenza / Urgenza';
   if(is118&&!$('scheda118').value.trim())throw new Error('Per Emergenza / Urgenza è obbligatorio il N° scheda 118');
-  if(!is118){const imp=Number($('importo').value);if(!Number.isFinite(imp)||imp<=0)throw new Error('Per i servizi non 118 l’importo è obbligatorio e deve essere inserito manualmente');}
+  if(rvAmountRequired(rvFormService())){const imp=Number($('importo').value);if(!Number.isFinite(imp)||imp<=0)throw new Error('Inserisci l’importo del servizio');}
   const last=latestTripForVehicle($('mezzo').value,$('editId').value);if(last&&Number($('kmIniziali').value)!==Number(last.km_finali)){const ok=confirm('ATTENZIONE KM: l’ultimo viaggio di '+vehicleName($('mezzo').value)+' termina a '+Number(last.km_finali).toLocaleString('it-IT')+' km, mentre hai inserito '+Number($('kmIniziali').value).toLocaleString('it-IT')+' km iniziali. Vuoi salvare comunque?');if(!ok)throw new Error('Salvataggio annullato per controllo continuità km')}
   return {data:$('data').value,tipo_servizio:$('tipoServizio').value,richiedente_servizio:$('richiedenteServizio').value,numero_foglio_marcia:$('numeroFoglioMarcia').value.trim()||null,scheda_118:$('scheda118').value.trim()||null,nome_paziente:$('scheda118').value.trim()?null:($('nomePaziente').value.trim()||null),cognome_paziente:$('scheda118').value.trim()?null:($('cognomePaziente').value.trim()||null),mezzo:$('mezzo').value,targa:$('targa').value,km_iniziali:ki,km_finali:kf,ora_partenza:$('oraPartenza').value||null,luogo_partenza:$('partenza').value.trim()||null,ora_destinazione:$('oraDest').value||null,luogo_carico:$('luogoCarico').value.trim()||null,tipo_luogo_carico:$('tipoLuogoCarico').value||null,altro_luogo_carico:$('altroLuogoCarico').value.trim()||null,luogo_fine:$('destinazione').value.trim()||null,ospedale_clinica:$('ospedale').value||null,ora_fine:$('oraFine').value||null,metodo_pagamento:$('metodoPagamento').value||null,numero_ricevuta:$('numeroRicevuta').value.trim()||null,importo:is118?0:Number($('importo').value),autista_badge:$('autista').value||null,capo_badge:$('capo').value||null,soccorritore_1_badge:$('soc1').value||null,soccorritore_2_badge:$('soc2').value||null,note:$('note').value.trim()||null}
 }
@@ -168,7 +171,7 @@ function tripWarnings(p){
   if(!p.luogo_partenza)w.push('manca il luogo di partenza');
   if(!p.luogo_fine)w.push('manca il luogo fine');
   if(rvMissingTime(p))w.push('manca l’orario di partenza o di fine');
-  if(p.tipo_servizio!=='Emergenza / Urgenza'&&!(Number(p.importo)>0))w.push('manca l’importo del servizio');
+  if(rvAmountRequired(p)&&!(Number(p.importo)>0))w.push('manca l’importo del servizio');
   const crew=crewBadges(p).length;
   const min=registryMinCrew(p);
   if(crew<min)w.push('equipaggio incompleto: '+vehicleName(p.mezzo)+' richiede almeno '+min+' componente'+(min>1?'i':''));
