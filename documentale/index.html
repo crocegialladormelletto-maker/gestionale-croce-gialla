@@ -122,6 +122,11 @@
  #verbPrint .vp-sign img.vp-ink{display:block;width:100%;height:19mm;object-fit:contain;margin:0 auto 2mm}
  #verbPrint .vp-sign .vp-sign-line{border-top:1px solid #738696;padding-top:2.5mm}
  #verbPrint .vp-sign b{display:block;font-size:9.6pt;margin-top:1mm;color:#253e52}
+
+ /* Convocazioni: firma compatta a destra, senza salto pagina obbligato. */
+ #verbPrint .vp-content.vp-call-content{padding-bottom:12mm}
+ #verbPrint .vp-sign.vp-call-sign{display:block;width:calc((100% - 20mm) / 2);margin:5mm 0 0 auto;break-inside:avoid;page-break-inside:avoid}
+ #verbPrint .vp-call-sign img.vp-ink{height:17mm}
 }
 
 /* NEXUS DOCS · navigazione e archivio ordinati, solo interfaccia */
@@ -2351,7 +2356,7 @@ function printCall(){
  const publicStatus=(v.stato==='DESERTA'&&v.fase==='PRIMA')?'':v.stato;
  $('verbPrint').innerHTML=
   '<img class="vp-watermark" src="'+orgLogo+'" alt="" aria-hidden="true">'+
-  '<div class="vp-content"><header class="vp-head"><img class="vp-logo" src="'+orgLogo+'" alt="Logo Croce Gialla">'+
+  '<div class="vp-content vp-call-content"><header class="vp-head"><img class="vp-logo" src="'+orgLogo+'" alt="Logo Croce Gialla">'+
   '<div class="vp-org"><div class="vp-org-kind">Organizzazione di volontariato</div><h1>Croce Gialla Emergenza ODV</h1>'+
   '<div class="vp-contact">Via I Maggio 1 · 28040 Dormelletto (NO)</div><div class="vp-contact">C.F. 91023880031 · Tel. 0322 282730</div>'+
   '<div class="vp-contact">crocegialladormelletto@crocegiallaemergenza.it</div><div class="vp-contact">PEC: crocegiallaemergenza@pec.it</div></div>'+
@@ -2362,7 +2367,7 @@ function printCall(){
   '<section class="vp-section"><h3>Oggetto</h3><div class="vp-text">'+esc(clean(v.oggetto))+'</div></section>'+
   '<div class="vp-meta">'+info('Data',italianDate(v.data))+info('Ora',shortTime(v.ora))+info('Luogo',v.luogo)+info('Firmatario',v.firmatario)+'</div>'+
   (clean(v.testo)?'<section class="vp-section"><div class="vp-text">'+esc(clean(v.testo))+'</div></section>':'')+agenda+
-  '<div class="vp-sign"><div></div><div>'+(temporaryCallPresidentSignature?'<img class="vp-ink" src="'+temporaryCallPresidentSignature+'" alt="Firma del Presidente">':'')+'<div class="vp-sign-line">Il Presidente<b>'+esc(clean(v.firmatario))+'</b></div></div></div></div>';
+  '<div class="vp-sign vp-call-sign"><div>'+(temporaryCallPresidentSignature?'<img class="vp-ink" src="'+temporaryCallPresidentSignature+'" alt="Firma del Presidente">':'')+'<div class="vp-sign-line">Il Presidente<b>'+esc(clean(v.firmatario))+'</b></div></div></div></div>';
  const imgs=[...$('verbPrint').querySelectorAll('img')];
  Promise.race([Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve}))),new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>window.print());
 }
