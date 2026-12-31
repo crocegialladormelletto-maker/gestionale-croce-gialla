@@ -145,8 +145,8 @@ function tripWarnings(p){
   if(!p.luogo_fine)w.push('manca il luogo fine');
   if(!p.ora_partenza||!p.ora_fine)w.push('manca l’orario di partenza o di fine');
   if(p.tipo_servizio!=='Emergenza / Urgenza'&&!(Number(p.importo)>0))w.push('manca l’importo del servizio');
-  const crew=[p.autista_badge,p.capo_badge,p.soccorritore_1_badge,p.soccorritore_2_badge].filter(Boolean).length;
-  const min=p.mezzo==='06'?1:(['07','08','09'].includes(p.mezzo)?2:1);
+  const crew=crewBadges(p).length;
+  const min=registryMinCrew(p);
   if(crew<min)w.push('equipaggio incompleto: '+vehicleName(p.mezzo)+' richiede almeno '+min+' componente'+(min>1?'i':''));
   return w
 }
@@ -330,6 +330,7 @@ function tripDateTime(x,which){
   if(which==='end'&&x.ora_partenza&&x.ora_fine&&String(x.ora_fine).slice(0,8)<String(x.ora_partenza).slice(0,8))d.setDate(d.getDate()+1);
   return d
 }
+function registryMinCrew(x){return rvServiceGroup(x)==='INTERNO'?1:(['07','08','09'].includes(x.mezzo)?2:1)}
 function crewBadges(x){return [x.autista_badge,x.capo_badge,x.soccorritore_1_badge,x.soccorritore_2_badge].filter(Boolean)}
 function employeeRestAnomalies(source=activeTrips()){
   const employees=new Set(personale.filter(p=>p.dipendente).map(p=>p.badge));
@@ -412,7 +413,7 @@ function monthIssues(ym){
 function renderControlli(){
   const ym=$('meseControlli')?.value||ymNow(),source=activeTrips().filter(x=>x.data.startsWith(ym));
   loadOpenSheetsAlert(ym);
-  const km=mileageAnomalies(source),open=source.filter(x=>x.stato!=='CHIUSO'),crew=source.filter(x=>{const n=crewBadges(x).length,min=x.mezzo==='06'?1:(['07','08','09'].includes(x.mezzo)?2:1);return n<min}),times=source.filter(x=>!x.ora_partenza||!x.ora_fine),dups=duplicateSheetNumbers(source),incomplete=source.filter(x=>tripWarnings(x).length);
+  const km=mileageAnomalies(source),open=source.filter(x=>x.stato!=='CHIUSO'),crew=source.filter(x=>crewBadges(x).length<registryMinCrew(x)),times=source.filter(x=>!x.ora_partenza||!x.ora_fine),dups=duplicateSheetNumbers(source),incomplete=source.filter(x=>tripWarnings(x).length);
   const item=(title,rows,fmt)=>'<div class="panel"><h2>'+title+' <span style="font-size:12px;color:#68758a">('+rows.length+')</span></h2>'+(rows.length?rows.map(fmt).join(''):'<div class="empty">Nessuna anomalia rilevata</div>')+'</div>';
   $('controlliBody').innerHTML=
     item('Salti nei km',km,r=>{const delta=Number(r.cur.km_iniziali)-Number(r.prev.km_finali);return '<div class="box" style="margin:6px 0"><b>'+esc(vehicleName(r.mezzo))+'</b> · '+esc(r.prev.data)+' · '+esc(displayRegistrySheetNumber(r.prev))+' termina a '+Number(r.prev.km_finali).toLocaleString('it-IT')+' km '+rvDetailButton(r.prev)+'; '+esc(r.cur.data)+' · '+esc(displayRegistrySheetNumber(r.cur))+' parte da '+Number(r.cur.km_iniziali).toLocaleString('it-IT')+' km '+rvDetailButton(r.cur)+' · differenza: '+(delta>0?'+':'')+delta+' km</div>'})+
