@@ -60,7 +60,29 @@ body.cge-role-centralino #travelSheets .fv-money{display:none!important}
 <link rel="stylesheet" href="agenda-calendar.css?v=20261221-presidente">
 <link rel="stylesheet" href="agenda-manutenzioni.css?v=20261221-1">
 <link rel="stylesheet" href="nexus-radar.css?v=20261224-1">
-<script src="nexus-radar.js?v=20261224-2"></script>
+<style>
+#dash .radar-timeline{grid-template-columns:170px minmax(590px,1fr);min-width:760px}
+#dash .radar-heading .radar-control-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#dash .radar-critical-filter{border:1px solid #d5e0e9;background:#fff;color:#254d6e;font-size:12px;font-weight:800;border-radius:7px;padding:8px 11px}
+#dash .radar-critical-filter[aria-pressed=true]{background:#fff1d2;border-color:#e1ad17;color:#80520d}
+#dash .radar-car{gap:4px;padding-right:10px;position:sticky;left:0;z-index:6;background:#fff}
+#dash .radar-time-title{position:sticky;left:0;z-index:6;background:#fff}
+#dash .radar-car-state.neutral{color:#4b6176}
+#dash .radar-car-check{font-size:10px;font-weight:800;line-height:1.2;color:#536d84;overflow-wrap:anywhere}
+#dash .radar-car-check.recorded{color:#197049}#dash .radar-car-check.review,#dash .radar-car-check.missing{color:#8e5808}#dash .radar-car-check.bad{color:#a72936}#dash .radar-car-check.unknown{color:#785220}
+#dash .radar-midnight{height:100%;position:absolute;top:0;width:1px;border-left:1px dashed #7e9ab0;pointer-events:none;z-index:1;transform:none!important}
+#dash .radar-axis>.radar-midnight b{position:absolute;top:0;left:2px;color:#234965;background:#e6eff7;border-radius:3px;padding:2px 4px;font-size:10px}
+#dash .radar-now-line>b{transform:none;left:0}
+#dash .radar-empty-lane{position:absolute;inset:0;display:grid;place-items:center;color:#607688;font-size:11px;font-weight:650;padding:8px;text-align:center}
+#dash .radar-legend span#radarDataNote,#dash .radar-legend span#radarFilterNote{flex-basis:100%}
+#dash #radar24Alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:9px;padding:0 14px 12px}
+#dash #radar24Alerts[hidden]{display:none}#dash #radar24Alerts .ops-row{margin:0}
+#dash .radar-metrics{grid-template-columns:1.2fr 1fr 1fr 1fr}
+#dash .radar-metric b{font-variant-numeric:tabular-nums}
+@media(max-width:900px){#dash .radar-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#dash .radar-timeline{grid-template-columns:135px minmax(530px,1fr);min-width:665px}#dash .radar-car-state{font-size:9px}#dash .radar-car-check{font-size:9px}#dash #radar24Alerts{grid-template-columns:1fr}}
+</style>
+<script src="nexus-radar-24h.js?v=20261231-1510"></script>
 <script src="checklist-ambulanze/sicurezza.js?v=20261225-1"></script>
 <meta name="application-name" content="Croce Gialla Emergenza">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1226,7 +1248,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.09</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.10</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
 <div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
 <div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
@@ -1329,22 +1351,22 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
  <div id="dashOpsMsg"></div>
  <div id="radarPanel" class="hidden">
  <div class="radar-metrics">
-  <button type="button" class="radar-metric" id="radarEmergency" data-ops-view="emergency"><small>Emergenza 118 · ora</small><b>—</b><span>Verifica in corso…</span></button>
+  <button type="button" class="radar-metric" id="radarEmergency" data-ops-view="emergency"><small>118 · equipaggio ora</small><b>—</b><span>Verifica in corso…</span></button>
   <button type="button" class="radar-metric" id="radarVehicles" data-ops-view="vehicles"><small>Mezzi senza impegni · ora</small><b>—</b><span>Verifica in corso…</span></button>
-  <button type="button" class="radar-metric" id="radarServices" data-ops-view="services"><small>Servizi attivi / fogli aperti</small><b>—</b><span>Oggi</span></button>
+  <button type="button" class="radar-metric" id="radarServices" data-ops-view="services"><small>Impegni · prossime 24 ore</small><b>—</b><span>Oggi</span></button>
   <button type="button" class="radar-metric" id="radarProblemShortcut"><small id="radarProblemsLabel">Da controllare</small><b id="radarProblemsValue">—</b><span>Problemi operativi</span></button>
  </div>
  <div class="radar-map">
-  <div class="radar-heading"><div><h2>Impegni dei mezzi, oggi</h2><p>Seleziona un blocco per accedere al servizio o al turnario originale.</p></div><div class="radar-segments" aria-label="Intervallo orario"><button id="radarAll" type="button" aria-pressed="true">24 ore</button><button id="radarHalf" type="button" aria-pressed="false">12–24</button></div></div>
-  <div class="radar-scroll"><div class="radar-timeline" id="radarTimeline" role="region" aria-label="Radar giornaliero degli impegni dei mezzi"></div></div>
-  <div class="radar-legend"><span><i style="background:#f8ce90"></i>118 / turno</span><span><i style="background:#a9d8fa"></i>Trasporto</span><span><i style="background:#d5c3f5"></i>Dimissioni</span><span><i style="background:#b5e5d1"></i>Assistenza</span><span><i style="background:#f0b3bc"></i>Da verificare</span><span id="radarDataNote">Caricamento…</span></div>
+  <div class="radar-heading"><div><h2 id="radarRangeTitle">Prossime 24 ore</h2><p id="radarRangeText">Caricamento…</p><p>Seleziona un blocco per accedere al servizio o al turnario originale.</p></div><div class="radar-control-group"><div class="radar-segments" aria-label="Intervallo orario"><button id="radarSix" type="button" aria-pressed="false">6 ore</button><button id="radarHalf" type="button" aria-pressed="false">12 ore</button><button id="radarAll" type="button" aria-pressed="true">24 ore</button></div><button id="radarOnlyCritical" type="button" class="radar-critical-filter" aria-pressed="false">Solo criticità</button></div></div>
+  <div class="radar-scroll"><div class="radar-timeline" id="radarTimeline" role="region" aria-label="Radar delle prossime ore per mezzo"></div></div>
+  <div class="radar-legend"><span><i style="background:#f8ce90"></i>118 / turno</span><span><i style="background:#a9d8fa"></i>Trasporto</span><span><i style="background:#d5c3f5"></i>Dimissioni</span><span><i style="background:#b5e5d1"></i>Assistenza</span><span><i style="background:#f0b3bc"></i>Da verificare</span><span id="radarDataNote">Caricamento…</span><span id="radarFilterNote">Gli spazi vuoti non garantiscono la disponibilità operativa.</span></div>
   <div id="radarUnplaced" class="radar-unplaced" hidden></div>
   <div class="radar-detail"><div><h3 id="radarDetailTitle">Seleziona un blocco del radar</h3><p id="radarDetailText">Caricamento…</p><span id="radarDetailBadge" class="radar-badge"></span></div><button id="radarDetailOpen" type="button" class="btn secondary" hidden>Apri sezione →</button></div>
   <details class="radar-vehicle-details"><summary>Dettaglio mezzi, targhe e chilometri registrati</summary><div id="radarVehicleSlot"></div><button type="button" class="btn secondary jump" data-v="vehicles">Apri gestione mezzi</button></details>
  </div>
  </div>
  <div id="radarLower" class="hidden">
-  <section class="section hidden" id="radarCoveragePanel"><div class="ops-title"><div><h3>Copertura turni nelle 24 ore</h3><span class="muted">Premi una fascia per leggere i nominativi.</span></div><button type="button" class="btn secondary jump" data-v="emergency">Apri turnari</button></div>
+  <section class="section hidden" id="radarCoveragePanel"><div class="ops-title"><div><h3>Copertura turni di oggi</h3><span class="muted">Premi una fascia per leggere i nominativi.</span></div><button type="button" class="btn secondary jump" data-v="emergency">Apri turnari</button></div>
    <div id="radarCoverage" class="radar-coverage"></div><div class="muted" style="font-size:10px;margin-top:8px">Notte 00–07: turno del giorno precedente. Le fasce senza iscrizioni non attestano un turno coperto.</div><div id="radarShiftDetail" class="radar-shift-detail" hidden></div><button id="radarShiftOpen" type="button" class="btn secondary" style="margin-top:6px" hidden>Apri turnario</button>
    <details id="radarCrewDetails"><summary>Equipaggi di oggi · dettaglio completo</summary><div id="radarCrewSlot"></div></details>
   </section>
@@ -1352,7 +1374,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
  </div>
  <section class="section hidden" id="radarPriorityPanel">
   <div class="ops-title"><div><h3>Da controllare</h3><span style="font-size:11px;color:#c7dceb">Criticità operative e scadenze</span></div><span id="radarPriorityBadge"></span></div>
-  <div id="radarProblemsSlot"></div>
+  <div id="radarProblemsSlot"></div><div id="radar24Alerts" aria-label="Avvisi del Radar e checklist" hidden></div>
   <div id="radarExpiriesGrid"><div id="radarChecklistPanel" class="hidden"><h4>Checklist · segnalazioni</h4><div id="radarChecklistStatus">Caricamento…</div><div id="radarChecklistDaily" aria-live="polite">Controlli registrati oggi · caricamento…</div><div class="actions"><button id="radarChecklistOpen" class="btn secondary" type="button">Apri checklist</button><a class="btn secondary" style="text-decoration:none" href="checklist-ambulanze/?v=20261225-sicurezza1&amp;view=anomalies">Apri segnalazioni</a></div></div></div>
  </section>
  <div class="ops-smart-grid" id="dashSmartStatus">
@@ -4760,7 +4782,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.09':'CGE NEXUS · V15.09');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.10':'CGE NEXUS · V15.10');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -7329,6 +7351,8 @@ async function loadOperationalDashboard(){
  if(radarEnabled)window.NexusRadar.markLoading?.();
  const previousDate=new Date(day+'T12:00:00Z');previousDate.setUTCDate(previousDate.getUTCDate()-1);
  const radarPreviousDay=previousDate.toISOString().slice(0,10);
+ const nextDate=new Date(day+'T12:00:00Z');nextDate.setUTCDate(nextDate.getUTCDate()+1);
+ const radarNextDay=nextDate.toISOString().slice(0,10);
  const radarSafe=q=>Promise.resolve(q).catch(error=>({data:null,error}));
  // Query di sola lettura: stessi turnari del quadro operativo, più la notte precedente e i servizi che proseguono oltre mezzanotte.
  const radarSheetFields='id,numero_foglio,stato,mezzo,tipo_servizio,servizio_giornaliero_id,data_servizio,creato_il,ora_partenza_servizio,ora_arrivo_sede,ora_partenza_prevista,ora_rientro_previsto';
@@ -7337,11 +7361,20 @@ async function loadOperationalDashboard(){
   radarSafe(sb.rpc('cge_emergenza_turni_v2',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
   radarSafe(sb.rpc('cge_dimissioni_turni',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
   radarSafe(sb.rpc('cge_assistenza_fasce_turni',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
-  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio').eq('data_servizio',radarPreviousDay).neq('stato_gestionale','ANNULLATO')),
+  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo',{count:'exact'}).eq('data_servizio',radarPreviousDay).neq('stato_gestionale','ANNULLATO')),
   radarSafe(sb.from('fogli_viaggio').select(radarSheetFields).eq('data_servizio',radarPreviousDay)),
   radarSafe(sb.from('checklist_anomalie').select('id',{count:'exact',head:true}).in('stato',['APERTA','PRESA_IN_CARICO'])),
   window.NexusChecklistSafety?radarSafe(window.NexusChecklistSafety.loadToday(sb,day)):Promise.resolve(null)
  ]).then(([shifts,emg,dim,ass,sv,fg,checklist,checklistDaily])=>({shifts,emg,dim,ass,sv,fg,checklist,checklistDaily})):Promise.resolve(null);
+ // Solo lettura; la finestra mobile include il giorno successivo, non una seconda anagrafica.
+ const radarNextPromise=radarEnabled?Promise.all([
+  radarSafe(sb.rpc('cge_mezzi_turni_assegnati',{p_giorno:radarNextDay})),
+  radarSafe(sb.rpc('cge_emergenza_turni_v2',{p_dal:radarNextDay,p_al:radarNextDay})),
+  radarSafe(sb.rpc('cge_dimissioni_turni',{p_dal:radarNextDay,p_al:radarNextDay})),
+  radarSafe(sb.rpc('cge_assistenza_fasce_turni',{p_dal:radarNextDay,p_al:radarNextDay})),
+  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo',{count:'exact'}).eq('data_servizio',radarNextDay).neq('stato_gestionale','ANNULLATO')),
+  radarSafe(sb.from('fogli_viaggio').select(radarSheetFields,{count:'exact'}).eq('data_servizio',radarNextDay))
+ ]).then(([shifts,emg,dim,ass,sv,fg])=>({shifts,emg,dim,ass,sv,fg})):Promise.resolve(null);
  msg('dashOpsMsg','Aggiornamento quadro operativo...');
  const hoursPromise=prof?.ruolo==='AMMINISTRATORE'?dashMonthlyHours(day).catch(error=>({error})):Promise.resolve(null);
  const adminDocsPromise=prof?.ruolo==='AMMINISTRATORE'
@@ -7490,8 +7523,8 @@ async function loadOperationalDashboard(){
   const serviceBusy=openSheet||!!scheduledBusy;
   const busy=emergencyBusy||dischargeBusy||serviceBusy;
   const unknown=!alert&&!busy&&vehicleDataIncomplete;
-   const cls=alert?'ops-vehicle-alert':busy||unknown?'ops-vehicle-busy':'ops-vehicle-ok';
-  const badge=alert?(m.attivo?status:'NON ATTIVO'):emergencyBusy?'EMERGENZA 118':dischargeBusy?'DIMISSIONI':scheduledBusy&&isAssistanceManifestation(scheduledBusy.tipo_servizio)?'ASSISTENZA':busy?'IMPEGNATO':unknown?'DA VERIFICARE':'DISPONIBILE';
+   const cls=alert?'ops-vehicle-alert':'ops-vehicle-busy';
+  const badge=alert?(m.attivo?status:'NON ATTIVO'):emergencyBusy?'EMERGENZA 118':dischargeBusy?'DIMISSIONI':scheduledBusy&&isAssistanceManifestation(scheduledBusy.tipo_servizio)?'ASSISTENZA':busy?'IMPEGNATO':unknown?'DA VERIFICARE':'NESSUN IMPEGNO';
   const detail=emergencyBusy
    ?'In turno Emergenza 118 · '+activeEmergencyFascia+' '+volFasciaOrario(activeEmergencyFascia)
    :dischargeBusy?'In turno Dimissioni · '+activeEmergencyFascia+' '+volFasciaOrario(activeEmergencyFascia)
@@ -7499,7 +7532,7 @@ async function loadOperationalDashboard(){
    :todayServices.length+' servizio/i oggi'+(openSheet?' · foglio aperto':'');
   return '<div class="ops-vehicle-card '+cls+'"><strong>Mezzo '+esc(m.codice)+'</strong>'+
    '<small>'+esc(m.targa||'Targa —')+(m.km_attuali!==null&&m.km_attuali!==undefined?' · '+esc(m.km_attuali)+' km':'')+'</small>'+
-   '<span class="pill '+(alert?'r':busy||unknown?'':'g')+'">'+esc(badge)+'</span>'+
+   '<span class="pill '+(alert?'r':'')+'">'+esc(badge)+'</span>'+
    '<small>'+esc(unknown?'Dati disponibilità incompleti':detail)+'</small></div>';
  }).join(''):'<div class="ops-empty">Impossibile caricare lo stato dei mezzi.</div>';
 
@@ -7633,11 +7666,13 @@ async function loadOperationalDashboard(){
  msg('dashOpsMsg',errors.length?'Alcuni dati non sono stati caricati: '+errors.join(' · '):'',errors.length?'warn':'');
  if(radarEnabled&&['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo)){
   try{
-   const radarPrevious=await radarPrevPromise;
+   const [radarPrevious,radarNext]=await Promise.all([radarPrevPromise,radarNextPromise]);
+   if(!prof||cgeAuthorizedUserId!==radarUserId||!['AMMINISTRATORE','CENTRALINO'].includes(prof.ruolo))return;
+   if(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())!==day){if(window._dashOpsTimer)clearTimeout(window._dashOpsTimer);window._dashOpsTimer=setTimeout(()=>{if(!$('dash').classList.contains('hidden'))loadOperationalDashboard()},0);return;}
    if(radarPrevious&&!$('dash').classList.contains('hidden'))window.NexusRadar.render({
-    role:prof.ruolo,day,previousDay:radarPreviousDay,now,
-    current:{emg,dim,ass,sv,fg,mz,shifts:vehicleShifts},previous:radarPrevious,
-    checklist:radarPrevious.checklist,problemCount:problems.length,problemIncomplete:incomplete
+    role:prof.ruolo,day,previousDay:radarPreviousDay,nextDay:radarNextDay,now,
+    current:{emg,dim,ass,sv,fg,mz,shifts:vehicleShifts},previous:radarPrevious,next:radarNext,
+    checklist:radarPrevious.checklist,checklistDaily:radarPrevious.checklistDaily,problemCount:problems.length,problemIncomplete:incomplete
    },{openView:v=>view(v),openService:id=>openService(id),openSheet:id=>openTravelSheet(id),
     openChecklist:()=>{location.href='checklist-ambulanze/?v=20261225-sicurezza1'}
    });
@@ -16475,7 +16510,7 @@ window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
  window.addEventListener('pageshow',updateClock);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
 })();
-const CGE_APP_BUILD='15.09-contrasto-orologio-20261231';
+const CGE_APP_BUILD='15.10-radar-24h-20261231';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
