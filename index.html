@@ -1351,7 +1351,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.13</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.14</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
 <div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
 <div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
@@ -1577,7 +1577,42 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
    <div class="stats-kpi" data-stats-go="emergency"><small>EMERGENZA / 118</small><b id="statsEmergency">0</b><span>servizi classificati emergenza</span></div>
    <div class="stats-kpi" data-stats-go="assistance"><small>ASSISTENZE</small><b id="statsAssistance">0</b><span>manifestazioni ed eventi</span></div>
    <div class="stats-kpi" data-stats-go="services"><small>KM PERCORSI</small><b id="statsKm">0</b><span>dai Fogli Viaggio chiusi</span></div>
-   <div class="stats-kpi" data-stats-go="shifts"><small>ORE VOLONTARI</small><b id="statsHours">0</b><span>turni + servizi effettuati non già coperti da un turno</span></div>
+   <div class="stats-kpi" data-stats-go="shifts"><small>ORE VOLONTARI · STIMA</small><b id="statsHours">0</b><span>turni assegnati + servizi fuori turno</span></div>
+  </div>
+
+  <style>
+   #volQuarterPanel .table{border:1px solid #d6e0ea;border-radius:10px}
+   #volQuarterPanel table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+   #volQuarterPanel th{background:#173d65;color:#fff;padding:11px 9px;text-align:left;white-space:normal}
+   #volQuarterPanel td{padding:10px 9px;border-bottom:1px solid #e1e9f1;vertical-align:top}
+   #volQuarterPanel tbody tr:nth-child(even) td{background:#f4f8fc}
+   #volQuarterPanel tbody tr:nth-child(odd) td{background:#fff}
+   #volQuarterPanel th:first-child,#volQuarterPanel td:first-child{position:sticky;left:0;z-index:1;min-width:145px;max-width:180px;box-shadow:2px 0 3px #18395c16}
+   #volQuarterPanel tbody td:nth-child(8){background:#e8f0f9}
+   #volQuarterPanel .actions>.field{min-width:0}
+   #volQuarterPanel .report-summary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+   @media(max-width:600px){#volQuarterPanel .actions{align-items:stretch}#volQuarterPanel table{font-size:12px}#volQuarterPanel td,#volQuarterPanel th{padding:8px}#volQuarterPanel .report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+  <div class="stats-card" id="volQuarterPanel" style="border-top:5px solid #e8b916;margin:14px 0">
+   <div class="actions" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div><h3 style="margin-bottom:4px">Monte ore volontari · verifica trimestrale</h3><div class="muted">28 ore mensili / 84 ore nello stesso trimestre solare. Prospetto riservato all’amministrazione.</div></div>
+    <div class="actions" style="flex-wrap:wrap">
+     <div class="field"><label for="volQuarterYear">Anno</label><select id="volQuarterYear"></select></div>
+     <div class="field"><label for="volQuarterNumber">Trimestre</label><select id="volQuarterNumber"><option value="1">I · Gen–Mar</option><option value="2">II · Apr–Giu</option><option value="3">III · Lug–Set</option><option value="4">IV · Ott–Dic</option></select></div>
+     <button id="volQuarterCurrent" class="btn secondary" type="button">Trimestre corrente</button>
+     <button id="volQuarterRefresh" class="btn blue" type="button">Aggiorna</button>
+    </div>
+   </div>
+   <div class="notice" id="volQuarterPeriod" style="margin:12px 0" aria-live="polite">Seleziona il trimestre.</div>
+   <div id="volQuarterSummary" class="report-summary"></div>
+   <div class="actions" style="justify-content:space-between;align-items:end;gap:10px;margin:12px 0">
+    <div class="field" style="flex:1;min-width:180px;max-width:350px"><label for="volQuarterSearch">Cerca volontario / badge</label><input id="volQuarterSearch" type="search" placeholder="Nome o badge"></div>
+    <div class="actions"><button id="volQuarterPrint" class="btn secondary" type="button" disabled>Anteprima completa</button><button id="volQuarterCsv" class="btn secondary" type="button" disabled>CSV completo</button></div>
+   </div>
+   <div class="table" style="overflow:auto;max-width:100%">
+    <table style="min-width:930px"><thead id="volQuarterHead"></thead><tbody id="volQuarterBody"><tr><td>Caricamento…</td></tr></tbody></table>
+   </div>
+   <p class="muted" style="margin:12px 0 0;line-height:1.55">Ore in formato ore:minuti. Le mensilità non ancora iniziate sono indicate con —. I mesi e il totale indicativo uniscono gli intervalli dei fogli chiusi e dei turni assegnati trascorsi, senza doppio conteggio. Le ore dei soli turni restano da riscontrare. Non sono incluse automaticamente formazione, attività riconosciute, turni non confermati o periodi non presenti in Nexus. Nessun dato non significa nessuna attività: verificare presenze, giustificazioni, storico e attività riconosciute prima di valutare il rispetto del regolamento. Qualifica e stato anagrafico sono quelli attuali.</p>
   </div>
 
   <div class="stats-board">
@@ -1602,25 +1637,8 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
     <div class="stats-donut-wrap" style="margin-top:12px"><div id="statsDonut" class="stats-donut"></div><div id="statsLegend" class="stats-legend"></div></div>
    </div>
    <div class="stats-card">
-    <h3>Top 10 volontari per ore</h3><div class="muted">Ore da turni e servizi effettuati, evitando il doppio conteggio quando il servizio ricade dentro un turno.</div>
+    <h3>Top 10 volontari per ore</h3><div class="muted">Stima operativa da turni assegnati e servizi. Per la verifica delle soglie usa il prospetto trimestrale.</div>
     <div id="statsTopVolunteers" style="margin-top:12px"></div>
-   </div>
-  </div>
-
-  <div class="stats-board">
-   <div class="stats-card" style="border:2px solid #bbf7d0">
-    <div class="actions" style="justify-content:space-between;align-items:center">
-     <div><h3>✅ 28 ore mensili raggiunte / superate</h3><div class="muted">Mese corrente · ore reali, senza limite massimo.</div></div>
-     <span id="statsMonthlyThresholdCount" class="pill g">0</span>
-    </div>
-    <div id="statsMonthlyThresholdList" style="margin-top:12px"><div class="muted">Calcolo in corso…</div></div>
-   </div>
-   <div class="stats-card" style="border:2px solid #bfdbfe">
-    <div class="actions" style="justify-content:space-between;align-items:center">
-     <div><h3>✅ 84 ore raggiunte / superate</h3><div class="muted">Cumulativo dell’anno · anche se le ore sono distribuite su più trimestri.</div></div>
-     <span id="statsQuarterThresholdCount" class="pill b">0</span>
-    </div>
-    <div id="statsQuarterThresholdList" style="margin-top:12px"><div class="muted">Calcolo in corso…</div></div>
    </div>
   </div>
 
@@ -1645,7 +1663,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 
   <div class="stats-card" style="margin-top:12px">
    <div class="actions" style="justify-content:space-between;align-items:end">
-    <div><h3>👤 Statistica singolo volontario</h3><div class="muted">I turni provengono dalle sezioni turni; le ore comprendono anche i servizi effettuati fuori turno.</div></div>
+    <div><h3>👤 Statistica singolo volontario</h3><div class="muted">Stima operativa del periodo da turni e servizi; non attestazione delle presenze.</div></div>
     <div class="field" style="min-width:280px"><label>Volontario</label><select id="statsVolunteerSelect"><option value="">Seleziona volontario</option></select></div>
    </div>
    <div id="statsVolunteerBox" class="notice" style="margin-top:10px">Seleziona un volontario per vedere il dettaglio.</div>
@@ -1690,7 +1708,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
    </div>
    <div class="report-grid" style="margin-top:10px">
     <div class="field"><label>Tipo di report</label><select id="reportType">
-      <option value="HOURS_TOTAL">Ore totali volontari</option>
+      <option value="HOURS_TOTAL">Ore totali volontari · stima operativa</option>
       <option value="HOURS_ROLE">Ore volontari divise per ruolo</option>
       <option value="HOURS_PERSON">Ore singolo volontario</option>
       <option value="SERVICES_SUMMARY">Riepilogo servizi</option>
@@ -4887,7 +4905,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.13':'CGE NEXUS · V15.13');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.14':'CGE NEXUS · V15.14');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -7868,7 +7886,7 @@ async function createCustomReport(){
     let list=ss.allHours;
     if(type==='HOURS_PERSON'&&filter)list=Object.entries(ss.byBadgeHours).filter(([b])=>b===filter).map(([badge,hours])=>({badge,hours,n:ss.byBadge[badge]||0,name:statsPersonName((pr.data||[]).find(p=>p.badge===badge))}));
     const rows=list.map(x=>[x.badge,x.name,x.n,x.hours.toLocaleString('it-IT',{maximumFractionDigits:1})]);
-    reportRenderTable(type==='HOURS_PERSON'?'Ore singolo volontario':'Ore totali volontari',['Badge','Volontario','Turni / presenze','Ore'],rows,[{label:'VOLONTARI',value:rows.length},{label:'ORE TOTALI',value:list.reduce((s,x)=>s+x.hours,0).toLocaleString('it-IT',{maximumFractionDigits:1})}]);
+    reportRenderTable(type==='HOURS_PERSON'?'Ore singolo volontario – stima operativa':'Ore totali volontari – stima operativa',['Badge','Volontario','Turni / servizi','Ore indicative'],rows,[{label:'VOLONTARI',value:rows.length},{label:'ORE TOTALI',value:list.reduce((s,x)=>s+x.hours,0).toLocaleString('it-IT',{maximumFractionDigits:1})}]);
    }else{
     const rows=Object.entries(ss.byRoleHours).map(([role,hours])=>[role,ss.byRole[role]||0,hours.toLocaleString('it-IT',{maximumFractionDigits:1})]).sort((a,b)=>Number(String(b[2]).replace(',','.'))-Number(String(a[2]).replace(',','.')));
     reportRenderTable('Ore volontari divise per ruolo',['Ruolo','Presenze','Ore'],rows,[{label:'PRESENZE',value:ss.rows.length},{label:'ORE TOTALI',value:ss.totalHours.toLocaleString('it-IT',{maximumFractionDigits:1})}]);
@@ -8247,13 +8265,6 @@ async function statsRenderVolunteer(badge){
  const serviceExtraHours=volunteerServiceRows.reduce((a,x)=>a+Number(x.hours||0),0);
  const totalHours=rows.reduce((a,x)=>a+Number(x.hours||0),0),byType={},byRole={},months={};
  rows.forEach(x=>{byType[x.type]=(byType[x.type]||0)+1;byRole[x.role]=(byRole[x.role]||0)+1;const m=String(x.date||'').slice(0,7);if(m)months[m]=(months[m]||0)+Number(x.hours||0)});
- const now=new Date(),monthFrom=statsISODate(new Date(now.getFullYear(),now.getMonth(),1)),quarterMonth=Math.floor(now.getMonth()/3)*3,quarterFrom=statsISODate(new Date(now.getFullYear(),quarterMonth,1)),todayD=statsISODate(now);
- let monthHours=0,quarterHours=0;
- try{
-  const ss=await loadShiftStatistics(quarterFrom,todayD,s.allPeople||[],true);
-  monthHours=(ss.rows||[]).filter(x=>x.badge===badge&&x.date>=monthFrom).reduce((a,x)=>a+Number(x.hours||0),0);
-  quarterHours=(ss.rows||[]).filter(x=>x.badge===badge).reduce((a,x)=>a+Number(x.hours||0),0);
- }catch(e){}
  const maxMonth=Math.max(1,...Object.values(months));
  box.className='';
  box.innerHTML='<div class="stats-person-grid"><div><h3 style="margin-top:0">'+esc(name)+'</h3><div class="muted">Badge '+esc(badge)+'</div>'+
@@ -8261,66 +8272,223 @@ async function statsRenderVolunteer(badge){
   '<div><div class="stats-person-kpis">'+
   '<div class="stat"><small>TURNI / PRESENZE</small><b>'+volunteerShiftRows.length+'</b></div>'+
   '<div class="stat"><small>ORE NEL PERIODO</small><b>'+totalHours.toLocaleString('it-IT',{maximumFractionDigits:1})+'</b><span class="muted">Turni '+shiftHours.toLocaleString('it-IT',{maximumFractionDigits:1})+' h + servizi fuori turno '+serviceExtraHours.toLocaleString('it-IT',{maximumFractionDigits:1})+' h</span></div>'+
-  '<div class="stat"><small>MESE CORRENTE</small><b>'+monthHours.toLocaleString('it-IT',{maximumFractionDigits:1})+' / 28 h</b></div>'+
-  '<div class="stat"><small>TRIMESTRE CORRENTE</small><b>'+quarterHours.toLocaleString('it-IT',{maximumFractionDigits:1})+' / 84 h</b></div></div>'+
+  '</div><div class="muted" style="margin:8px 0">Per 28 / 84 ore consulta il prospetto trimestrale sopra. Queste ore sono una stima operativa da turni e servizi.</div>'+
   '<div class="grid2"><div><b>Per tipologia</b><div style="margin-top:6px">'+(Object.entries(byType).length?Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="box">'+esc(k)+' <b style="float:right">'+v+'</b></div>').join(''):'<div class="muted">Nessun turno.</div>')+'</div></div>'+
   '<div><b>Ore per mese</b><div class="stats-mini-bars" style="margin-top:8px">'+(Object.entries(months).length?Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,h])=>'<div class="stats-mini-row"><span>'+esc(m)+'</span><div class="stats-mini-track"><div class="stats-mini-fill" style="width:'+Math.max(2,h/maxMonth*100)+'%"></div></div><b>'+h.toLocaleString('it-IT',{maximumFractionDigits:1})+' h</b></div>').join(''):'<div class="muted">Nessuna ora.</div>')+'</div></div></div></div></div>';
  box.querySelector('[data-vol-detail]')?.addEventListener('click',()=>statsVolunteerDetail(badge));
 }
-async function statsRenderThresholds(allPeople){
- const monthBox=$('statsMonthlyThresholdList'),quarterBox=$('statsQuarterThresholdList');
- const monthCount=$('statsMonthlyThresholdCount'),quarterCount=$('statsQuarterThresholdCount');
- if(!monthBox||!quarterBox)return;
-
- monthBox.innerHTML='<div class="muted">Calcolo in corso…</div>';
- quarterBox.innerHTML='<div class="muted">Calcolo in corso…</div>';
-
- const now=new Date();
- const year=now.getFullYear();
- const todayD=statsISODate(now);
- const monthFrom=statsISODate(new Date(year,now.getMonth(),1));
- const yearFrom=statsISODate(new Date(year,0,1));
-
- try{
-  const [monthStats,yearStats]=await Promise.all([
-   loadShiftStatistics(monthFrom,todayD,allPeople||[],true),
-   loadShiftStatistics(yearFrom,todayD,allPeople||[],true)
-  ]);
-
-  const active=(allPeople||[]).filter(p=>p.dipendente!==true&&p.attivo!==false&&(p.stato_anagrafico||'ATTIVO')==='ATTIVO');
-
-  const monthly=active.map(p=>({
-   badge:p.badge,
-   name:statsPersonName(p),
-   hours:Number(monthStats.byBadgeHours?.[p.badge]||0)
-  })).filter(x=>x.hours>=28).sort((a,b)=>b.hours-a.hours||a.name.localeCompare(b.name,'it'));
-
-  const eightyFour=active.map(p=>({
-   badge:p.badge,
-   name:statsPersonName(p),
-   hours:Number(yearStats.byBadgeHours?.[p.badge]||0)
-  })).filter(x=>x.hours>=84).sort((a,b)=>b.hours-a.hours||a.name.localeCompare(b.name,'it'));
-
-  if(monthCount)monthCount.textContent=String(monthly.length);
-  if(quarterCount)quarterCount.textContent=String(eightyFour.length);
-
-  const render=(rows,threshold,subtitle='')=>rows.length
-   ?'<div class="ops-hours-list">'+rows.map(x=>{
-      const over=Math.max(0,x.hours-threshold);
-      return '<div class="ops-hours-person"><div class="line"><b>'+esc(x.name)+'</b><strong>'+
-       x.hours.toLocaleString('it-IT',{maximumFractionDigits:1})+' h / '+threshold+' h</strong></div>'+
-       (subtitle?'<div class="muted">'+esc(subtitle)+'</div>':'')+
-       '<div class="muted">Superamento soglia: +'+over.toLocaleString('it-IT',{maximumFractionDigits:1})+' h</div></div>';
-    }).join('')+'</div>'
-   :'<div class="muted">Nessun volontario ha ancora raggiunto la soglia.</div>';
-
-  monthBox.innerHTML=render(monthly,28,'Mese corrente');
-  quarterBox.innerHTML=render(eightyFour,84,'Cumulativo anno '+year);
- }catch(e){
-  monthBox.innerHTML='<div class="notice err">Calcolo mensile non disponibile: '+esc(e.message||String(e))+'</div>';
-  quarterBox.innerHTML='<div class="notice err">Calcolo soglia 84 ore non disponibile: '+esc(e.message||String(e))+'</div>';
+// Verifica trimestrale riservata: sola lettura. Non attribuisce presenze o sanzioni.
+const volQuarter = (() => {
+ const DAY=1440,msDay=86400000;
+ const months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+ const band={MATTINO:[420,840],POMERIGGIO:[840,1140],SERA:[1140,1440],NOTTE:[0,420]};
+ const badgeOf=v=>String(v??'').trim();
+ const dayNum=d=>Date.parse(String(d).slice(0,10)+'T00:00:00Z')/msDay;
+ const iso=n=>new Date(n*msDay).toISOString().slice(0,10);
+ const dt=(y,m)=>Date.UTC(y,m,1)/msDay;
+ const minutes=v=>{
+  const m=String(v??'').match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+  if(!m)return null;
+  const h=Number(m[1]),n=Number(m[2]);return h<=24&&n<60&&!(h===24&&n!==0)?h*60+n:null;
+ };
+ const period=(year,quarter,now)=>{
+  const y=Number(year),q=Number(quarter),m=(q-1)*3;
+  if(!Number.isInteger(y)||y<2023||y>Number(now.date.slice(0,4))||!Number.isInteger(q)||q<1||q>4)throw Error('Trimestre non valido.');
+  const from=dt(y,m),end=dt(y,m+3),cut=Math.min(end*DAY,dayNum(now.date)*DAY+now.minutes);
+  if(cut<from*DAY)throw Error('Il trimestre selezionato non è ancora iniziato.');
+  return {year:y,quarter:q,from:iso(from),to:iso(end-1),queryFrom:iso(from-1),queryTo:iso(Math.min(end-1,dayNum(now.date))),start:from*DAY,end:end*DAY,cut,labels:months.slice(m,m+3),bounds:[0,1,2,3].map(i=>dt(y,m+i)*DAY),asOf:now.date,ongoing:cut<end*DAY};
+ };
+ const shiftPeriod=(d,a,b,nextNight=false)=>{
+  if(a===null||b===null||!Number.isFinite(dayNum(d))||a===b)return null;
+  let start=dayNum(d)*DAY+a,finish=dayNum(d)*DAY+b;
+  if(b<a)finish+=DAY;
+  if(nextNight&&a<720){start+=DAY;finish+=DAY}
+  return finish>start&&finish-start<=DAY?[start,finish]:null;
+ };
+ const clipped=(interval,lower,upper)=>interval&&Math.min(interval[1],upper)>Math.max(interval[0],lower)?[Math.max(interval[0],lower),Math.min(interval[1],upper)]:null;
+ const union=(intervals,lower=-Infinity,upper=Infinity)=>{
+  const merged=[];
+  for(const a of intervals.map(x=>clipped(x,lower,upper)).filter(Boolean).sort((a,b)=>a[0]-b[0])){
+   const last=merged[merged.length-1];
+   if(last&&a[0]<=last[1])last[1]=Math.max(last[1],a[1]);else merged.push(a.slice());
+  }
+  return merged.reduce((n,x)=>n+x[1]-x[0],0);
+ };
+ const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))&&Number.isFinite(dayNum(d));
+ const timeFmt=n=>Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0');
+ const dateFmt=d=>String(d).split('-').reverse().join('/');
+ const statusName=p=>String(p.stato_anagrafico|| (p.attivo===false?'NON ATTIVO':'ATTIVO')).replaceAll('_',' ');
+ const stateText=r=>r.docs>=84*60?'84 h da fogli':r.total>=84*60?'84 h indicative':r.total===0&&r.issues===0&&r.pending===0?'Nessun dato':'Da verificare';
+ function build(p,data){
+  const acc=new Map(),get=b=>{
+   b=badgeOf(b);if(!b)return null;
+   if(!acc.has(b))acc.set(b,{docs:[],shifts:[],issues:0,pending:0});
+   return acc.get(b);
+  };
+  const inRange=d=>d>=p.from&&d<=p.queryTo;
+  const add=(b,kind,i,d)=>{
+   const a=get(b);if(!a)return;
+   if(!i){if(inRange(d))a.issues++;return}
+   const x=clipped(i,p.start,p.cut);if(x)a[kind].push(x);
+  };
+  const turnMap=new Map(data.turns.filter(t=>!['ANNULLATO','CANCELLATO'].includes(String(t.stato||'').toUpperCase())).map(t=>[t.id,t]));
+  for(const x of data.assignments){
+   const t=turnMap.get(x.turno_id),b=badgeOf(x.badge_personale);
+   if(!t||!b||String(x.risposta||'').toUpperCase()==='NON DISPONIBILE')continue;
+   const i=shiftPeriod(t.data_turno,minutes(t.ora_inizio),minutes(t.ora_fine));
+   if(x.confermato!==true){if((i&&clipped(i,p.start,p.cut))||(!i&&inRange(t.data_turno)))get(b).pending++;continue}
+   add(b,'shifts',i,t.data_turno);
+  }
+  const custom=new Map(data.custom.map(x=>[x.id,x]));
+  for(const x of [...data.emg,...data.dim,...data.ass]){
+   const f=String(x.fascia||'').toUpperCase(),std=band[f],c=custom.get(x.id)||{};
+   if(!std){add(x.badge_personale,'shifts',null,x.giorno);continue}
+   const a=c.ora_inizio==null?std[0]:minutes(c.ora_inizio),b=c.ora_fine==null?std[1]:minutes(c.ora_fine);
+   add(x.badge_personale,'shifts',shiftPeriod(x.giorno,a,b,f==='NOTTE'),x.giorno);
+  }
+  for(const f of data.sheets){
+   // Solo orari effettivi nei fogli chiusi: mai partenza prevista o arrivo a destinazione come rientro.
+   const i=shiftPeriod(f.data_servizio,minutes(f.ora_partenza_servizio),minutes(f.ora_arrivo_sede||f.ora_operativita));
+   for(const b of new Set([f.badge_autista,f.badge_capo_servizio,f.badge_soccorritore,f.badge_secondo,f.badge_accompagnatore,f.badge_affiancato].map(badgeOf).filter(Boolean)))add(b,'docs',i,f.data_servizio);
+  }
+  const rows=[];
+  for(const person of data.people){
+   if(person.dipendente===true)continue;
+   const b=badgeOf(person.badge);if(!b)continue;
+   const a=acc.get(b)||{docs:[],shifts:[],issues:0,pending:0};
+   const hasData=a.docs.length||a.shifts.length||a.issues||a.pending;
+   const joined=validDate(person.data_ingresso)?person.data_ingresso:null,left=validDate(person.data_uscita)?person.data_uscita:null;
+   // Non nascondere eventuali attività in conflitto con le date anagrafiche.
+   if(!hasData&&((joined&&joined>p.queryTo)||(left&&left<p.from)))continue;
+   const current=person.attivo!==false&&statusName(person)==='ATTIVO';
+   const docs=union(a.docs),total=union([...a.docs,...a.shifts]),shifts=total-docs;
+   const monthly=p.bounds.slice(0,3).map((lo,i)=>union([...a.docs,...a.shifts],lo,p.bounds[i+1]));
+   const rosterWarning=(!joined&&!current)||(!left&&!current&&statusName(person)==='CESSATO')||(joined&&joined>p.queryTo)||(left&&left<p.from);
+   const name=statsPersonName(person);
+   rows.push({badge:b,name,state:statusName(person),current,docs,total,shifts,monthly,issues:a.issues,pending:a.pending,rosterWarning:!!rosterWarning});
+  }
+  return rows.sort((a,b)=>a.name.localeCompare(b.name,'it')||a.badge.localeCompare(b.badge,'it'));
  }
-}
+ async function page(make){
+  const all=[];let offset=0;
+  // Stable sort and pages smaller than the service's default 1000-row cap.
+  for(let n=0;n<200;n++){
+   const r=await make().range(offset,offset+499);
+   if(r.error)throw r.error;
+   const a=r.data||[];all.push(...a);
+   if(a.length<500)return all;
+   offset+=a.length;
+  }
+  throw Error('Limite esportazione superato: nessun riepilogo parziale mostrato.');
+ }
+ async function rpc(name,from,to){
+  const rows=[];
+  for(let d=dayNum(from),limit=dayNum(to);d<=limit;d+=21){
+   const a=iso(d),b=iso(Math.min(d+20,limit));
+   const r=await sb.rpc(name,{p_dal:a,p_al:b});
+   if(r.error)throw r.error;
+   const v=r.data||[];
+   if(v.length>=1000)throw Error('Risultato turni potenzialmente incompleto. Impossibile calcolare il trimestre.');
+   rows.push(...v);
+  }
+  return rows;
+ }
+ async function fetchData(p){
+  const from=p.queryFrom,to=p.queryTo;
+  const [people,turns,emg,custom,dim,ass,sheets]=await Promise.all([
+   page(()=>sb.from('personale').select('badge,nome_completo,nome,cognome,attivo,stato_anagrafico,dipendente,data_ingresso,data_uscita').order('badge')),
+   page(()=>sb.from('turni').select('id,data_turno,ora_inizio,ora_fine,stato').gte('data_turno',from).lte('data_turno',to).order('id')),
+   rpc('cge_emergenza_turni_v2',from,to),rpc('cge_emergenza_orari_personali',from,to),rpc('cge_dimissioni_turni',from,to),rpc('cge_assistenza_fasce_turni',from,to),
+   page(()=>sb.from('fogli_viaggio').select('id,data_servizio,ora_partenza_servizio,ora_arrivo_sede,ora_operativita,badge_autista,badge_capo_servizio,badge_soccorritore,badge_secondo,badge_accompagnatore,badge_affiancato').eq('stato','CHIUSO').gte('data_servizio',from).lte('data_servizio',to).order('id'))
+  ]);
+  if(!people.length)throw Error('Anagrafica non disponibile: verifica l’accesso Amministratore.');
+  const assignments=[];
+  for(let k=0;k<turns.length;k+=100){
+   const ids=turns.slice(k,k+100).map(t=>t.id);
+   assignments.push(...await page(()=>sb.from('turni_personale').select('id,turno_id,badge_personale,confermato,risposta').in('turno_id',ids).order('id')));
+  }
+  return {people,turns,assignments,emg,custom,dim,ass,sheets};
+ }
+ let snapshot=null,serial=0,initialized=false;
+ const el=id=>document.getElementById(id);
+ const authorized=()=>prof?.ruolo==='AMMINISTRATORE';
+ function hardReset(){
+  serial++;snapshot=null;
+  for(const id of ['volQuarterSummary','volQuarterHead','volQuarterBody'])el(id).innerHTML='';
+  el('volQuarterPrint').disabled=true;el('volQuarterCsv').disabled=true;
+ }
+ function choose(current=false){
+  const now=statsRomeNow(),y=Number(now.date.slice(0,4)),q=Math.floor((Number(now.date.slice(5,7))-1)/3)+1;
+  el('volQuarterYear').innerHTML=Array.from({length:y-2023+1},(_,i)=>'<option>'+String(y-i)+'</option>').join('');
+  el('volQuarterYear').value=String(current?y:q===1?y-1:y);
+  el('volQuarterNumber').value=String(current?q:q===1?4:q-1);
+ }
+ function headers(p){return ['Volontario / badge','Stato attuale',...p.labels.map(x=>x+' · 28 h'),'Fogli chiusi','Turni da riscontrare','Totale indicativo · 84 h','Verifica']}
+ function flags(r){
+  const out=[stateText(r)];
+  if(r.pending)out.push(r.pending+' assegnaz. in attesa escluse');
+  if(r.issues)out.push(r.issues+' orari mancanti/invalidi');
+  if(r.rosterWarning)out.push('Storico anagrafico da verificare');
+  return out.join(' · ');
+ }
+ function cells(r,p){return [r.name+' · '+r.badge,r.state,...r.monthly.map((n,i)=>p.bounds[i]>=p.cut?"—":timeFmt(n)),timeFmt(r.docs),timeFmt(r.shifts),timeFmt(r.total),flags(r)]}
+ function render(){
+  if(!authorized()||!snapshot)return;
+  const {p,rows}=snapshot,q=el('volQuarterSearch').value.trim().toLocaleLowerCase('it');
+  const found=rows.filter(r=>!q||(r.name+' '+r.badge).toLocaleLowerCase('it').includes(q));
+  el('volQuarterHead').innerHTML='<tr>'+headers(p).map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+'</tr>';
+  el('volQuarterBody').innerHTML=found.length?found.map(r=>{
+   const values=cells(r,p);
+   return '<tr>'+values.map((v,i)=>i===0?'<td><b>'+esc(r.name)+'</b><br><span class="muted">Badge '+esc(r.badge)+'</span></td>':i===7?'<td><b>'+esc(v)+'</b></td>':'<td>'+esc(v)+'</td>').join('')+'</tr>';
+  }).join(''):'<tr><td colspan="9">Nessun volontario corrispondente.</td></tr>';
+ }
+ function description(p){return 'Trimestre '+p.quarter+' · '+p.year+' | '+dateFmt(p.from)+' – '+dateFmt(p.to)+(p.ongoing?' · parziale, aggiornato al '+dateFmt(p.asOf):' · concluso (dati registrati in Nexus)')}
+ async function refresh(){
+  if(!authorized())return;
+  hardReset();const request=serial;
+  el('volQuarterPeriod').textContent='Caricamento del trimestre in corso…';
+  let p;
+  try{
+   p=period(el('volQuarterYear').value,el('volQuarterNumber').value,statsRomeNow());
+   const data=await fetchData(p);
+   if(request!==serial||!authorized())return;
+   const rows=build(p,data);
+   snapshot={p,rows};
+   el('volQuarterPeriod').textContent=description(p)+' · elenco completo del periodo, secondo le date anagrafiche disponibili.';
+   const summary=[['VOLONTARI IN ELENCO',rows.length],['84 H DA FOGLI',rows.filter(r=>r.docs>=5040).length],['84 H INDICATIVE (DA RISCONTRARE)',rows.filter(r=>r.docs<5040&&r.total>=5040).length],['NESSUN DATO / DA VERIFICARE',rows.filter(r=>r.total<5040).length]];
+   el('volQuarterSummary').innerHTML=summary.map(([l,v])=>'<div class="stat"><small>'+esc(l)+'</small><b>'+v+'</b></div>').join('');
+   render();el('volQuarterPrint').disabled=false;el('volQuarterCsv').disabled=false;
+  }catch(e){if(request===serial&&authorized())el('volQuarterPeriod').textContent='Verifica non disponibile: '+(e.message||String(e))+'. Nessun dato parziale visualizzato.'}
+ }
+ function init(){
+  if(!authorized()||!el('volQuarterPanel'))return;
+  if(!initialized){
+   initialized=true;choose();
+   el('volQuarterYear').onchange=refresh;el('volQuarterNumber').onchange=refresh;
+   el('volQuarterCurrent').onclick=()=>{choose(true);refresh()};
+   el('volQuarterRefresh').onclick=refresh;el('volQuarterSearch').oninput=render;
+   el('volQuarterCsv').onclick=exportCsv;el('volQuarterPrint').onclick=preview;
+  }
+  refresh();
+ }
+ const escapeCsv=v=>statsEscapeCsv(/^[=+\-@\t\r]/.test(String(v))?"'"+v:v);
+ function exportCsv(){
+  if(!authorized()||!snapshot)return;
+  const {p,rows}=snapshot;
+  const out=[['CGE – Verifica trimestrale riservata',description(p)],['Ore:minuti. Totali indicativi: turni trascorsi e fogli chiusi, non attestazione di presenza.'],['Attività riconosciute, giustificazioni e storico da verificare.'],headers(p),...rows.map(r=>cells(r,p))];
+  const blob=new Blob(['\ufeff'+out.map(r=>r.map(escapeCsv).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='CGE_Verifica_volontari_'+p.year+'_T'+p.quarter+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
+ }
+ function preview(){
+  if(!authorized()||!snapshot)return;
+  const {p,rows}=snapshot,w=window.open('','_blank');if(!w)return alert('Consenti l’apertura dell’anteprima nel browser.');
+  const title='Riepilogo trimestrale volontari · '+p.year+' T'+p.quarter;
+  const note='Ore:minuti. Totale indicativo: fogli chiusi e turni assegnati trascorsi, senza sovrapposizioni. Da verificare presenze, attività riconosciute, giustificazioni e storico; non è una attestazione di presenza o inadempienza.';
+  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>@page{size:A4 landscape;margin:10mm}body{font:12px Arial,sans-serif;color:#142942;margin:22px}h1{font-size:20px;margin:0;color:#153a62}h2{font-size:16px;margin:8px 0}header{border-bottom:4px solid #edc43b;padding:12px 0}p{line-height:1.4}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #c9d5e0;padding:5px;text-align:left}th{background:#173d65;color:#fff}thead{display:table-header-group}tr{break-inside:avoid}button{background:#173d65;color:white;border:0;border-radius:6px;padding:10px 20px;margin-bottom:12px}@media print{body{margin:0}button{display:none}th{color:#142942;background:#dce7f1}}</style></head><body><button id="print">Stampa / salva PDF</button><header><h1>Croce Gialla Emergenza ODV</h1><h2>'+esc(title)+'</h2><b>RISERVATO AL CONSIGLIO / AMMINISTRAZIONE</b></header><p>'+esc(description(p))+' · '+rows.length+' volontari</p><p>'+esc(note)+'</p><table><thead><tr>'+headers(p).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cells(r,p).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>');w.document.close();w.document.getElementById('print').onclick=()=>w.print();
+ }
+ return {init,period,build,union,shiftPeriod,minutes};
+})();
+
 
 function statsRenderVehicles(programmedServices,closedSheets,from,to){
  const map={};['06','07','08','09'].forEach(v=>map[v]={services:0,emergency:0,assistance:0,km:0,days:new Set()});
@@ -8405,6 +8573,7 @@ async function loadCancelledMonthlyStats(monthValue){
 
 async function loadStatistics(){
  if(prof?.ruolo!=='AMMINISTRATORE')return;
+ volQuarter.init();
  if(!$('reportFrom').value)reportResetUI();
  if(!$('statsFrom').value){const n=new Date(),f=new Date(n.getFullYear(),0,1);$('statsFrom').value=statsISODate(f);$('statsTo').value=statsISODate(n)}
  const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to)return msg('statsMsg','Controlla il periodo selezionato.','warn');
@@ -8419,7 +8588,7 @@ async function loadStatistics(){
  const programmedServices=sr.data||[],closedSheets=fr.data||[];
  const emergencySheets=closedSheets.filter(x=>statsTypeLabel(x)==='Emergenza / 118');
  const allPeople=pr.data||[],people=allPeople.filter(p=>p.dipendente!==true&&p.attivo!==false&&(p.stato_anagrafico||'ATTIVO')==='ATTIVO');
- statsRenderThresholds(allPeople);
+
  const serviceCats={};closedSheets.forEach(x=>{const k=statsTypeLabel(x);serviceCats[k]=(serviceCats[k]||0)+1});
  let shiftStats;
  try{shiftStats=await loadShiftStatistics(from,to,allPeople,true)}
@@ -8647,7 +8816,7 @@ $('statsCancelledCurrent')?.addEventListener('click',()=>{const m=statsCurrentMo
 $('statsRefresh')?.addEventListener('click',loadStatistics);
 $('statsExport')?.addEventListener('click',()=>{
  const s=lastStatsSnapshot;if(!s)return alert('Aggiorna prima le statistiche.');
- const rows=[['Periodo',s.from+' - '+s.to],['Volontari attivi',s.people],['Servizi',s.services],['Emergenza / 118',s.emergency],['Assistenze',s.assistance],['KM percorsi',s.km||0],['Turni / presenze',s.shiftStats?.shiftAssignments||0],['Ore volontari',s.hours.toFixed(1)],[],['Tipologia servizi','Servizi'],...Object.entries(s.cats),[],['Top volontari per ore','Ore'],...s.top.map(x=>[x.name,x.hours.toFixed(1)]),[],['Top volontari per turni','Turni'],...(s.shiftStats?.shiftTop||[]).map(x=>[x.name,x.n]),[],['Tipologia turni','Presenze','Ore'],...Object.entries(s.shiftStats?.shiftByType||{}).map(([k,v])=>[k,v,(s.shiftStats?.shiftByTypeHours?.[k]||0).toFixed(1)])];
+ const rows=[['Periodo',s.from+' - '+s.to],['Volontari attivi',s.people],['Servizi',s.services],['Emergenza / 118',s.emergency],['Assistenze',s.assistance],['KM percorsi',s.km||0],['Turni / presenze',s.shiftStats?.shiftAssignments||0],['Ore volontari (stima operativa)',s.hours.toFixed(1)],[],['Tipologia servizi','Servizi'],...Object.entries(s.cats),[],['Top volontari per ore','Ore'],...s.top.map(x=>[x.name,x.hours.toFixed(1)]),[],['Top volontari per turni','Turni'],...(s.shiftStats?.shiftTop||[]).map(x=>[x.name,x.n]),[],['Tipologia turni','Presenze','Ore'],...Object.entries(s.shiftStats?.shiftByType||{}).map(([k,v])=>[k,v,(s.shiftStats?.shiftByTypeHours?.[k]||0).toFixed(1)])];
  const csv='\ufeff'+rows.map(r=>r.map(statsEscapeCsv).join(';')).join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Statistiche_Croce_Gialla_'+s.from+'_'+s.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
 });
 document.querySelectorAll('[data-stats-go]').forEach(x=>x.addEventListener('click',()=>openStatsDetail(x.dataset.statsGo)));
@@ -16631,7 +16800,7 @@ window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
  window.addEventListener('pageshow',updateClock);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
 })();
-const CGE_APP_BUILD='15.13-prima-nota-due-banche-20270101';
+const CGE_APP_BUILD='15.14-statistiche-trimestrali-20270101';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
