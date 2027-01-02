@@ -343,5 +343,5 @@ function render(input,actions){
  }
  root.classList.add('radar-ready','sp-ready');el('radarPanel').classList.remove('hidden');el('radarLower').classList.remove('hidden');el('radarCoveragePanel').classList.remove('hidden');el('radarServicesPanel').classList.remove('hidden');el('radarPriorityPanel').classList.remove('hidden');el('radarChecklistPanel').classList.remove('hidden');
 }
-global.NexusRadar={model,planBoard,tracks,render,markLoading,romeMinutes};
+global.NexusRadar={model,planBoard,tracks,render,markLoading,romeMinutes,closeDetail:()=>safeDetail(null)};
 })(typeof window!=='undefined'?window:globalThis);
