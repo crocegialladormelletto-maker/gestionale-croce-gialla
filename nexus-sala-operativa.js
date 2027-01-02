@@ -342,6 +342,7 @@ function render(input,actions){
   el('dashTodayServices').hidden=false;
  }
  root.classList.add('radar-ready','sp-ready');el('radarPanel').classList.remove('hidden');el('radarLower').classList.remove('hidden');el('radarCoveragePanel').classList.remove('hidden');el('radarServicesPanel').classList.remove('hidden');el('radarPriorityPanel').classList.remove('hidden');el('radarChecklistPanel').classList.remove('hidden');
+ root.classList.remove('sp-loading');root.setAttribute('aria-busy','false');
 }
 global.NexusRadar={model,planBoard,tracks,render,markLoading,romeMinutes,closeDetail:()=>safeDetail(null)};
 })(typeof window!=='undefined'?window:globalThis);
