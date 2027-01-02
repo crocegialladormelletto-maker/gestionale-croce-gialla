@@ -82,7 +82,7 @@ body.cge-role-centralino #travelSheets .fv-money{display:none!important}
 @media(max-width:900px){#dash .radar-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#dash .radar-timeline{grid-template-columns:135px minmax(530px,1fr);min-width:665px}#dash .radar-car-state{font-size:9px}#dash .radar-car-check{font-size:9px}#dash #radar24Alerts{grid-template-columns:1fr}}
 </style>
-<script src="nexus-radar-24h-layout.js?v=20261231-1511"></script>
+<script src="nexus-sala-operativa.js?v=20270102-1515"></script>
 <script src="checklist-ambulanze/sicurezza.js?v=20261225-1"></script>
 <meta name="application-name" content="Croce Gialla Emergenza">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1285,6 +1285,111 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 @media(max-width:650px){#dash.radar-ready .radar-dashboard-top h2{font-size:20px}#dash.radar-ready .radar-live-label{font-size:10px;padding:4px 7px}#dash.dash-essential.radar-ready>.hero.nx-dashboard-hero{padding:16px!important;display:block!important}#dash.radar-ready .nx-dashboard-clock{align-items:flex-start;text-align:left;margin:12px 0 0}#dash.radar-ready>.hero h1{font-size:21px}#dash.radar-ready .radar-metrics{gap:7px}#dash.radar-ready .radar-metric,#dash.radar-ready .radar-metric:first-child,#dash.radar-ready .radar-metric:last-child{padding:10px}#dash.radar-ready .radar-metric b,#dash.radar-ready .radar-metric:first-child b{font-size:25px}#dash.radar-ready .radar-map,#dash.radar-ready #radarPriorityPanel{padding:11px}#dash.radar-ready .radar-heading h2,#dash.radar-ready #radarPriorityPanel>.ops-title h3{font-size:17px}#dash.radar-ready .radar-timeline{grid-template-columns:150px minmax(0,1fr);min-width:710px}#dash.radar-ready .radar-car-info strong{font-size:12px}#dash.radar-ready .radar-car{gap:6px}#dash.radar-ready .radar-vnum{width:32px;height:32px;flex-basis:32px}}
 </style>
 <style>#primaNota .pn-accounts-stats{grid-template-columns:repeat(5,minmax(0,1fr))}#primaNota .pn-accounts-stats .stat b{overflow-wrap:anywhere} @media(max-width:1000px){#primaNota .pn-accounts-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>
+/* Sala operativa – grafica dell'anteprima approvata. Solo la dashboard. */
+#dash.sp-ready{--sp-nav:#123553;--sp-line:#dce5ef;--sp-ink:#172e47;--sp-muted:#60748a;--sp-yellow:#ffd12d}
+#dash.dash-essential.radar-ready.sp-ready>.hero.nx-dashboard-hero.sp-header{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:5px 0 12px!important;margin:0 0 8px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:15px!important;color:var(--sp-ink)!important}
+#dash.sp-ready .sp-header .sp-eyebrow{font-size:12px;font-weight:720;letter-spacing:1.2px;color:#5e778f;margin:0 0 4px}
+#dash.sp-ready .sp-header h1{font-size:27px;font-weight:770;letter-spacing:-.7px;color:var(--sp-ink)!important;margin:0}
+#dash.sp-ready .sp-header p{font-size:14px;color:var(--sp-muted)!important;margin:3px 0 0}
+#dash.sp-ready .sp-header .nx-dashboard-clock{gap:4px;align-items:flex-end!important;text-align:right!important;margin:0!important;padding:0!important}
+#dash.sp-ready .sp-header .nx-dashboard-time{font-size:32px!important;line-height:1!important;letter-spacing:-1px;color:#1b4267!important;font-variant-numeric:tabular-nums;order:-1}
+#dash.sp-ready .sp-header .nx-dashboard-date{font-size:13px!important;color:var(--sp-muted)!important;font-weight:500;white-space:nowrap}
+#dash.sp-ready #radarTopControls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#dash.sp-ready #radarTopControls .actions{gap:5px}
+#dash.sp-ready #dashOpsUpdated{font-size:11px;color:#60748a;background:transparent}
+#dash.sp-ready #dashOpsRefresh{font-size:11px;padding:5px 8px}
+#dash.sp-ready #dashEmployeeCommitments:not(.hidden){order:0}
+#dash.sp-ready .radar-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 16px!important;background:var(--sp-nav)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;padding:13px 0!important;overflow:hidden}
+#dash.sp-ready .radar-metric,#dash.sp-ready .radar-metric:first-child,#dash.sp-ready .radar-metric:last-child{padding:0 17px!important;background:transparent!important;border:0!important;border-right:1px solid #49647d!important;border-radius:0!important;color:white!important;box-shadow:none!important;text-align:left!important;min-width:0!important}
+#dash.sp-ready .radar-metric:last-child{border-right:0!important}#dash.sp-ready .radar-metric:hover{background:#1b4567!important}
+#dash.sp-ready .radar-metric small{font-size:12px;font-weight:710;color:#c3d9ee!important;letter-spacing:0;line-height:1.2;text-transform:uppercase}
+#dash.sp-ready .radar-metric b,#dash.sp-ready .radar-metric:first-child b{display:block;color:white!important;font-size:23px!important;line-height:1.2!important;letter-spacing:0!important;margin:4px 0 2px!important;font-variant-numeric:tabular-nums}
+#dash.sp-ready .radar-metric[data-tone=bad] b,#dash.sp-ready .radar-metric[data-tone=warn] b{color:#ffd12d!important}
+#dash.sp-ready .radar-metric span{font-size:12px;color:#bfcee0!important;line-height:1.2;display:block}
+#dash.sp-ready .radar-map{padding:0!important;border-radius:12px!important;border:1px solid var(--sp-line)!important;background:white!important;box-shadow:0 2px 6px #163a5a08!important;overflow:visible;margin:0 0 15px!important}
+#dash.sp-ready .radar-heading{padding:13px 16px!important;gap:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#dash.sp-ready .radar-heading h2{font-size:18px!important;letter-spacing:-.2px;color:var(--sp-ink);margin:0}
+#dash.sp-ready .radar-heading p{font-size:13px!important;color:var(--sp-muted);margin:3px 0 0}
+#dash.sp-ready .sp-range-controls{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#dash.sp-ready .radar-segments{background:transparent!important;padding:0;gap:5px;flex-wrap:wrap}
+#dash.sp-ready .radar-segments button,#dash.sp-ready .radar-critical-filter{background:white!important;border:1px solid #ccdbea!important;color:#365776!important;border-radius:7px!important;font-size:12px!important;font-weight:670;padding:7px 10px!important;box-shadow:none!important}
+#dash.sp-ready .radar-segments button[aria-pressed=true]{background:#173e63!important;border-color:#173e63!important;color:white!important}
+#dash.sp-ready .radar-critical-filter[aria-pressed=true]{background:#fff0d4!important;color:#8f5400!important;border-color:#e4ba70!important}
+#dash.sp-ready #radarRangeText{display:inline-block;font-size:12px!important;font-weight:700;color:#365776;margin:0;padding:5px 7px;border:1px solid #ccdbea;border-radius:6px;white-space:nowrap}
+#dash.sp-ready .radar-scroll{margin:0!important;padding:0!important;overflow:auto;max-width:100%;border-top:1px solid var(--sp-line);border-bottom:1px solid var(--sp-line)}
+#dash.sp-ready #radarTimeline{display:block!important;grid-template-columns:none!important;min-width:1020px!important;position:relative;gap:0!important;border:0!important}
+#dash.sp-ready .sp-row{display:grid;grid-template-columns:160px minmax(0,1fr);border-bottom:1px solid var(--sp-line);min-height:73px}#dash.sp-ready .sp-row:last-child{border:0}#dash.sp-ready .sp-row.sp-head{min-height:43px}#dash.sp-ready .sp-row.sp-queue{min-height:62px;background:#fffbef}
+#dash.sp-ready .sp-label{position:sticky;left:0;z-index:4;padding:8px 10px;background:#f8fafc;border-right:1px solid #cbd9e7;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+#dash.sp-ready .sp-queue .sp-label{background:#fff3d4}#dash.sp-ready .sp-rowtitle{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:750;color:#172e47;line-height:1.25}
+#dash.sp-ready .sp-vnum{flex-shrink:0;background:#dce8f4;border-radius:5px;line-height:1;padding:5px 7px;color:#174b76;min-width:33px;text-align:center;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+#dash.sp-ready .sp-status{font-size:12px;font-weight:690;display:flex;align-items:center;gap:5px;line-height:1.2;overflow-wrap:anywhere}
+#dash.sp-ready .sp-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex-shrink:0}
+#dash.sp-ready .sp-green{color:#16774e}#dash.sp-ready .sp-amber{color:#9a5c00}#dash.sp-ready .sp-red{color:#ae3040}#dash.sp-ready .sp-blue{color:#2c6093}#dash.sp-ready .sp-muted{color:#73899e}
+#dash.sp-ready .sp-axis{position:relative;height:43px;background:#f3f7fb}#dash.sp-ready .sp-segment{position:absolute;height:19px;top:0;text-align:center;font-size:11px;letter-spacing:.5px;font-weight:710;color:#617990;background:#e6eef7;border-right:1px solid #cad9e8;overflow:hidden;white-space:nowrap}#dash.sp-ready .sp-segment.after{background:#eef1f4;color:#73859a}#dash.sp-ready .sp-segment.even{background:#eaf0f9}
+#dash.sp-ready .sp-tick{position:absolute;top:24px;color:#60768c;white-space:nowrap;font-size:11px;font-weight:650;transform:translateX(4px)}#dash.sp-ready .sp-tick.last{transform:translateX(-104%)}#dash.sp-ready .sp-time-head{font-size:12px;color:#5a748f;font-weight:750;padding:10px;background:#eaf0f6;display:flex;align-items:center;position:sticky;left:0;z-index:4;border-right:1px solid #cad9e8}
+#dash.sp-ready .sp-lane{min-width:0;background:#fff}#dash.sp-ready .sp-track{position:relative;min-height:61px;background:repeating-linear-gradient(to right,#fff 0,#fff calc(var(--sp-step) - 1px),#e6edf4 calc(var(--sp-step) - 1px),#e6edf4 var(--sp-step))}
+#dash.sp-ready .sp-queue .sp-track{background:repeating-linear-gradient(to right,#fffbef 0,#fffbef calc(var(--sp-step) - 1px),#e8dfcb calc(var(--sp-step) - 1px),#e8dfcb var(--sp-step))}
+#dash.sp-ready .sp-nowline{position:absolute;top:0;bottom:0;border-left:2px solid #e0ae00;z-index:3;pointer-events:none}
+#dash.sp-ready .sp-clock-pin{position:absolute;top:2px;transform:translateX(-50%);z-index:5;background:#ffdc58;color:#20384e;padding:3px 6px;font-size:11px;font-weight:800;border-radius:4px;box-shadow:0 1px 3px #18354c1c;white-space:nowrap}
+#dash.sp-ready .sp-shift{position:absolute;height:19px;border-radius:5px;background:repeating-linear-gradient(135deg,#d9eee2,#d9eee2 6px,#cce5d8 6px,#cce5d8 9px);border:1px solid #b1d5bf;color:#26714e;font-size:11px!important;font-weight:770;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1px 6px;text-align:left;z-index:4;min-width:0;line-height:1.2}
+#dash.sp-ready .sp-shift.missing{background:repeating-linear-gradient(135deg,#fff1d2,#fff1d2 6px,#ffe5b8 6px,#ffe5b8 9px);border-color:#e4ba70;color:#8f5400}
+#dash.sp-ready .sp-event{position:absolute;height:39px;border-radius:5px;border:1px solid #c3d7ed;border-left:4px solid #3676ad;background:#e7f1fc;color:#254f78;padding:3px 4px;text-align:left;white-space:nowrap;overflow:hidden;font-size:12px!important;font-weight:680;line-height:1.25;z-index:4;box-shadow:0 1px 2px #1c416018;min-width:0}
+#dash.sp-ready .sp-event b{font-size:13px!important;display:block;overflow:hidden;text-overflow:ellipsis}#dash.sp-ready .sp-event small{display:block;font-size:11px!important;letter-spacing:-.25px;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#dash.sp-ready .sp-event.pending,#dash.sp-ready .sp-event.warning{background:#fff0d3;color:#87530a;border-color:#edcd8b;border-left-color:#d89a2b}
+#dash.sp-ready .sp-event.done{background:#edf1f5;color:#6b8196;border-color:#d6e0e9;border-left-color:#9bb0c2}
+#dash.sp-ready .sp-event:hover,#dash.sp-ready .sp-shift:hover{box-shadow:0 0 0 2px #90b4d7}
+#dash.sp-ready .sp-event.selected,#dash.sp-ready .sp-shift.selected,#dash.sp-ready .sp-untimed-btn.selected{outline:2px solid #164d7b;outline-offset:1px}
+#dash.sp-ready .sp-empty{position:absolute;top:26px;left:12px;font-size:13px;color:#8596a7}
+#dash.sp-ready .sp-untimed{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 10px;background:#fbfcfe;border-top:1px dashed #dce5ef;color:#60748a;font-size:12px}
+#dash.sp-ready .sp-untimed-btn{font-size:12px!important;color:#80520e;background:#fff1d2;border:1px solid #e4ba70;border-radius:5px;padding:4px 7px;font-weight:700}
+#dash.sp-ready .radar-legend{display:flex;gap:11px;padding:10px 14px!important;margin:0!important;background:#fbfcfd;font-size:12px!important;color:#60748a;flex-wrap:wrap}
+#dash.sp-ready .radar-legend i{width:14px;height:12px;border-radius:3px;margin-right:5px}
+#dash.sp-ready .radar-legend #radarDataNote,#dash.sp-ready .radar-legend #radarFilterNote{font-size:11px!important;flex-basis:100%}
+#dash.sp-ready #radarPriorityPanel{padding:12px 15px!important;margin:0 0 12px!important;border-radius:10px!important}
+#dash.sp-ready #radarPriorityPanel>.ops-title h3{font-size:17px!important}
+#dash.sp-ready .radar-priority-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:8px!important;gap:8px!important}
+#dash.sp-ready .radar-priority-cards .ops-row{padding:9px 10px!important;border-radius:8px!important}
+#dash.sp-ready .radar-priority-kicker{display:none!important}
+#dash.sp-ready .radar-priority-cards .ops-row strong{font-size:13px!important}
+#dash.sp-ready .radar-priority-cards .ops-row .muted{font-size:12px!important}
+#dash.sp-ready .radar-priority-sub{font-size:12px!important}
+#dash.sp-ready #radarDetailBox{position:fixed;top:96px;bottom:18px;right:18px;width:342px;max-width:calc(100vw - 28px);z-index:900;background:white!important;box-shadow:0 14px 40px #102d4f36;border-radius:13px!important;border:1px solid #becfe2!important;display:flex!important;flex-direction:column;overflow:auto;padding:0!important;margin:0!important;gap:0!important;align-items:stretch}
+#dash.sp-ready #radarDetailBox[hidden]{display:none!important}#dash.sp-ready #radarDetailBox .sp-drawer-head{background:#153b5d;color:white;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:750}
+#dash.sp-ready #radarDetailClose{background:#305574!important;color:white!important;border:0!important;border-radius:7px!important;width:32px;height:32px;font-size:20px!important;padding:0!important}
+#dash.sp-ready .sp-drawer-body{padding:19px;min-width:0}#dash.sp-ready #radarDetailTitle{font-size:22px!important;margin:0 0 9px;color:#172e47;overflow-wrap:anywhere}
+#dash.sp-ready .sp-pill{display:inline-flex!important;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;font-size:12px;font-weight:750;background:#e5effb;color:#285d89;white-space:normal!important}
+#dash.sp-ready .sp-pill.warn{background:#fff0d4;color:#8f5400}#dash.sp-ready .sp-pill.err{background:#fce5e8;color:#ad3040}#dash.sp-ready .sp-pill.ok{background:#e3f2e8;color:#26714e}#dash.sp-ready .sp-pill.quiet{background:#eef1f5;color:#73899e}
+#dash.sp-ready .sp-timebox{margin:18px 0 13px;display:flex;justify-content:space-between;gap:10px;border:1px solid var(--sp-line);border-radius:9px;padding:12px}
+#dash.sp-ready .sp-timebox small{font-size:12px;color:#6b8196;display:block;font-weight:650}#dash.sp-ready .sp-timebox b{font-size:22px;color:#153f65;display:block;font-variant-numeric:tabular-nums}
+#dash.sp-ready .sp-drawer-body dl{margin:13px 0;display:grid;grid-template-columns:105px minmax(0,1fr);gap:10px 8px}
+#dash.sp-ready .sp-drawer-body dt{font-size:13px;color:var(--sp-muted)}#dash.sp-ready .sp-drawer-body dd{font-size:14px;font-weight:650;margin:0;overflow-wrap:anywhere}
+#dash.sp-ready .sp-drawer-body hr{height:1px;border:0;background:var(--sp-line);margin:17px 0}
+#dash.sp-ready .sp-drawer-body p{font-size:13px;color:var(--sp-muted);line-height:1.5;margin:6px 0 12px}
+#dash.sp-ready .sp-drawer-body h4{font-size:14px;margin:0 0 5px}
+#dash.sp-ready .sp-note{padding:10px;background:#f1f5f9;border-radius:7px;font-size:12px;color:#516c83;line-height:1.45}
+#dash.sp-ready #radarDetailOpen{margin-top:17px;width:100%;font-size:14px!important}
+@media(max-width:1000px){#dash.sp-ready .radar-metric,#dash.sp-ready .radar-metric:first-child,#dash.sp-ready .radar-metric:last-child{padding:0 11px!important}#dash.sp-ready .sp-row{grid-template-columns:148px minmax(0,1fr)}}
+@media(max-width:760px){#dash.sp-ready .radar-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;padding:12px 0!important}#dash.sp-ready .radar-metric:nth-child(2){border-right:0!important}#dash.sp-ready .sp-header h1{font-size:23px!important}#dash.sp-ready .sp-header p{display:none}#dash.sp-ready .sp-header .nx-dashboard-time{font-size:25px!important}#dash.sp-ready .radar-priority-cards{grid-template-columns:1fr!important}#dash.sp-ready .sp-range-controls{align-items:flex-start}#dash.sp-ready #radarDetailBox{top:85px;right:10px;bottom:12px}}
+/* Elimina soltanto i contenitori di ripiego, dopo che i nodi originali sono stati spostati. */
+#dash.sp-ready #dashEssentialBoard>.ops-board{display:none!important}
+#dash.sp-ready #dashEssentialBoard>.ops-vehicles,#dash.sp-ready #dashSmartStatus{display:none!important}
+#dash.sp-ready #dashEssentialBoard{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;margin:0!important;min-width:0!important}
+#dash.sp-ready #dashEssentialBoard #radarPanel{order:0}
+#dash.sp-ready #dashEssentialBoard #radarPriorityPanel{order:1}
+#dash.sp-ready #dashEssentialBoard #radarMoreDetails{order:2}
+#dash.sp-ready #dashEssentialBoard>.radar-vehicle-details{order:3}
+#dash.sp-ready .sp-header:after,#dash.sp-ready .sp-header h1:after{display:none!important;content:none!important}
+#dash.sp-ready .sp-header h1{border:0!important;padding:0!important}
+#dash.sp-ready .radar-legend i{display:inline-block!important;vertical-align:middle}
+@media(min-width:1100px){
+ body:is(.cge-role-centralino,.cge-role-amministrazione) #app.shell:has(#dash.sp-ready:not(.hidden)){max-width:none!important;width:100%!important;padding-left:14px!important;padding-right:14px!important}
+ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout:not(.cge-menu-collapsed):has(#dash.sp-ready:not(.hidden)){grid-template-columns:218px minmax(0,1fr)!important;gap:14px!important}
+}
+#dash.sp-ready .sp-lane{display:flex;flex-direction:column}#dash.sp-ready .sp-track{flex:1 0 auto}
+#dash.sp-ready .sp-event.next{background:#2b6093;color:white;border-color:#275d8e;border-left-color:#ffd12d}
+
+</style>
 </head><body>
 
 <div id="login" class="login hidden cge-initializing"><div class="card"><div class="loginhead"><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><h2 id="loginTitle">CGE NEXUS</h2><div id="loginSubtitle">Versione 14.96</div></div><div class="loginbody">
@@ -1351,7 +1456,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 </div>
 </div></div></div></div>
 
-<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.14</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
+<div id="app" class="shell hidden"><div class="top"><div class="head"><button id="cgeStaffMenuToggle" class="cge-menu-toggle" type="button" aria-expanded="true" aria-controls="cgeStaffMenu" aria-label="Chiudi menu laterale" title="Chiudi menu laterale"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><img class="crest-img js-logo" src="/gestionale-croce-gialla/icons/nexus-logo.webp" alt="Logo Croce Gialla Emergenza ODV"><div class="brand"><small>CROCE GIALLA EMERGENZA ODV</small><strong id="nexusStaffBrand">CGE NEXUS · V15.15</strong><div id="who" class="muted" style="color:#dbe6ef"></div></div><button type="button" class="btn yellow jump" data-v="accessi" data-admin-only="true">🔐 Accessi</button><button id="out" class="btn secondary">Esci</button></div><div class="stripe"></div></div>
 <div class="layout"><aside class="side cge-grouped-menu" id="cgeStaffMenu" aria-label="Menu principale">
 <div class="cge-menu-pinbar"><div class="cge-menu-caption"><span>MENU PRINCIPALE</span><small id="cgeStaffMenuRole">NEXUS</small></div>
 <div class="cge-menu-pinned"><button class="nav active" data-v="dash"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span class="nav-label">Dashboard</span></button><button class="nav" data-v="new"><svg class="cge-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Nuovo servizio</span></button></div></div>
@@ -1404,7 +1509,7 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
 <section id="agendaMaintenance" class="surface hidden" data-admin-only="true"><h2>Agenda manutenzioni</h2><div id="agendaMaintenanceMsg"></div></section>
  <section id="agendaPres" class="surface hidden" data-admin-only="true" style="padding:22px"><h2>Appuntamenti Presidente</h2><div id="agendaPresMsg"></div></section>
 <section id="agendaEvents" class="surface hidden" style="padding:22px"><h2>Eventi e manifestazioni</h2><div id="agendaEventsMsg"></div></section>
-<section id="dash" class="surface dash-essential"><div class="radar-dashboard-top"><h2>Dashboard</h2><div id="radarTopControls"><span class="radar-live-label">QUADRO OPERATIVO</span></div></div><div class="hero nx-dashboard-hero"><div class="nx-dashboard-heading"><h1>Radar operativo</h1><p>Situazione dei mezzi, copertura e servizi in programma.</p><span class="radar-hero-badge">Prossime 24 ore · aggiornamento automatico</span></div><time id="nxDashboardClock" class="nx-dashboard-clock" title="Data e ora italiana"><span id="nxDashboardDate" class="nx-dashboard-date"></span><strong id="nxDashboardTime" class="nx-dashboard-time"></strong></time><span id="radarDate" hidden aria-hidden="true"></span></div><div class="pad">
+<section id="dash" class="surface dash-essential"><div class="hero nx-dashboard-hero sp-header"><div class="nx-dashboard-heading"><div class="sp-eyebrow">NEXUS · QUADRO OPERATIVO</div><h1>Sala operativa</h1><p>Mezzi, servizi e copertura degli equipaggi in un unico quadro.</p></div><time id="nxDashboardClock" class="nx-dashboard-clock" title="Data e ora italiana"><strong id="nxDashboardTime" class="nx-dashboard-time"></strong><span id="nxDashboardDate" class="nx-dashboard-date"></span></time><span id="radarDate" hidden aria-hidden="true"></span></div><div class="pad">
 <div id="cgeDashboardAgendas" class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:16px">
  <div id="cgeDashPresidentBox" data-admin-only="true" class="card" style="padding:16px;border-top:5px solid #ffdb17">
   <h3>📅 Appuntamenti Presidente</h3><div id="cgeDashPresidentList">Caricamento appuntamenti...</div>
@@ -1454,16 +1559,16 @@ body:is(.cge-role-centralino,.cge-role-amministrazione) #app>.layout.cge-menu-co
  <div id="dashOpsMsg"></div>
  <div id="radarPanel" class="hidden">
  <div class="radar-metrics">
-  <button type="button" class="radar-metric" id="radarServices" data-ops-view="services"><small>Servizi e turni previsti</small><b>—</b><span>Nelle prossime 24 ore</span></button>
-  <button type="button" class="radar-metric" id="radarVehicles" data-ops-view="vehicles"><small>Mezzi senza impegni · ora</small><b>—</b><span>Verifica in corso…</span></button>
-  <button type="button" class="radar-metric" id="radarEmergency" data-ops-view="emergency"><small>Equipaggi turni coperti</small><b>—</b><span>Verifica in corso…</span></button>
-  <button type="button" class="radar-metric" id="radarProblemShortcut"><small id="radarProblemsLabel">Da controllare</small><b id="radarProblemsValue">—</b><span>Problemi operativi</span></button>
+  <button type="button" class="radar-metric" id="radarServices" data-ops-view="calendar"><small>Impegni programmati</small><b>—</b><span>Verifica in corso…</span></button>
+  <button type="button" class="radar-metric" id="radarEmergency"><small>Servizi senza mezzo</small><b>—</b><span>Verifica in corso…</span></button>
+  <button type="button" class="radar-metric" id="radarVehicles" data-ops-view="vehicles"><small>Mezzi non impegnati ora</small><b>—</b><span>Stato checklist separato</span></button>
+  <button type="button" class="radar-metric" id="radarProblemShortcut"><small id="radarProblemsLabel">Da controllare</small><b id="radarProblemsValue">—</b><span>Avvisi operativi</span></button>
  </div>
  <div class="radar-map">
-  <div class="radar-heading"><div><h2 id="radarRangeTitle">Prossime 24 ore</h2><p id="radarRangeText">Caricamento…</p><p>Tutti gli impegni nello stesso Radar, ordinati per mezzo. Seleziona un blocco per il dettaglio.</p></div><div class="radar-control-group"><div class="radar-segments" aria-label="Intervallo orario"><button id="radarSix" type="button" aria-pressed="false">6 h</button><button id="radarHalf" type="button" aria-pressed="false">12 h</button><button id="radarAll" type="button" aria-pressed="true">24 h</button></div><button id="radarOnlyCritical" type="button" class="radar-critical-filter" aria-pressed="false">Solo criticità</button></div></div>
-  <div class="radar-scroll"><div class="radar-timeline" id="radarTimeline" role="region" aria-label="Radar delle prossime ore per mezzo"></div></div>
-  <div class="radar-legend"><span><i style="background:#3971bd"></i>118 / turni</span><span><i style="background:#2d9a64"></i>Trasporti / dimissioni</span><span><i style="background:#7958ba"></i>Assistenze</span><span><i style="background:#d38b1c"></i>Da completare</span><span><i style="background:#c33c48"></i>Criticità</span><span id="radarDataNote">Caricamento…</span><span id="radarFilterNote">Gli spazi vuoti non garantiscono la disponibilità operativa.</span></div>
-  <div class="radar-detail" id="radarDetailBox" hidden role="status"><div><h3 id="radarDetailTitle">Seleziona un blocco del radar</h3><p id="radarDetailText">Caricamento…</p><span id="radarDetailBadge" class="radar-badge"></span></div><div class="radar-detail-actions"><button id="radarDetailOpen" type="button" class="btn secondary" hidden>Apri sezione →</button><button id="radarDetailClose" type="button" aria-label="Chiudi dettaglio">×</button></div></div>
+  <div class="radar-heading"><div><h2 id="radarRangeTitle">Tabellone operativo</h2><p>Orari programmati · seleziona un servizio per il dettaglio laterale.</p></div><div class="sp-range-controls"><div class="radar-control-group"><div class="radar-segments" aria-label="Intervallo orario"><button id="radarHalf" type="button" aria-pressed="true">Oggi · fascia</button><button id="radarFullDay" type="button" aria-pressed="false">Oggi 00–24</button><button id="radarSix" type="button" aria-pressed="false">6 ore</button><button id="radarAll" type="button" aria-pressed="false">24 ore</button></div><button id="radarOnlyCritical" type="button" class="radar-critical-filter" aria-pressed="false">Solo criticità</button></div><div class="radar-control-group"><span id="radarRangeText">Caricamento…</span><div id="radarTopControls"></div></div></div></div>
+  <div class="radar-scroll"><div class="radar-timeline" id="radarTimeline" role="region" aria-label="Tabellone operativo per mezzo"></div></div>
+  <div class="radar-legend"><span><i style="background:#e7f1fc;border:1px solid #c3d7ed;border-left:3px solid #3676ad"></i>Servizio</span><span><i style="background:#d9eee2;border:1px solid #b1d5bf"></i>Turno assegnato</span><span><i style="background:#fff0d3;border:1px solid #edcd8b;border-left:3px solid #d89a2b"></i>Da assegnare / incompleto</span><span><i style="background:#ffdc58"></i>Ora attuale</span><span><i style="background:#edf1f5;border:1px solid #d6e0e9"></i>Chiuso</span><span id="radarDataNote">Caricamento…</span><span id="radarFilterNote">Gli spazi vuoti non garantiscono la disponibilità operativa.</span></div>
+  <section id="radarDetailBox" class="radar-detail" hidden aria-label="Dettaglio servizio"><div class="sp-drawer-head"><b>Dettaglio operativo</b><button id="radarDetailClose" type="button" aria-label="Chiudi dettaglio">×</button></div><div class="sp-drawer-body"><h3 id="radarDetailTitle">Dettaglio</h3><span id="radarDetailBadge" class="sp-pill"></span><div id="radarDetailText"></div><button id="radarDetailOpen" type="button" class="btn secondary" hidden>Apri scheda originale</button></div></section>
  </div>
  </div>
  <details class="radar-more" id="radarMoreDetails"><summary>Dettaglio turni ed elenco servizi di oggi</summary><div id="radarLower" class="hidden">
@@ -4905,7 +5010,7 @@ function applyRoleUI(){
  setTimeout(()=>refreshPersonnelExpiryBadge(),250);
 
  const isCentral=prof?.ruolo==='CENTRALINO';
- if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.14':'CGE NEXUS · V15.14');
+ if($('nexusStaffBrand'))$('nexusStaffBrand').textContent=(isCentral?'NEXUS DISPATCH · Centralino · V15.15':'CGE NEXUS · V15.15');
 
  const canSeeManagementDate=['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo);
  ['newManagementData','detailManagementData'].forEach(id=>{if($(id))$(id).classList.toggle('hidden',!canSeeManagementDate)});
@@ -7478,14 +7583,14 @@ async function loadOperationalDashboard(){
  const radarNextDay=nextDate.toISOString().slice(0,10);
  const radarSafe=q=>Promise.resolve(q).catch(error=>({data:null,error}));
  // Query di sola lettura: stessi turnari del quadro operativo, più la notte precedente e i servizi che proseguono oltre mezzanotte.
- const radarSheetFields='id,numero_foglio,stato,mezzo,tipo_servizio,servizio_giornaliero_id,data_servizio,creato_il,ora_partenza_servizio,ora_arrivo_sede,ora_partenza_prevista,ora_rientro_previsto';
+ const radarSheetFields='id,numero_foglio,stato,mezzo,tipo_servizio,tipo_servizio_altro,servizio_giornaliero_id,data_servizio,creato_il,ora_partenza_servizio,ora_arrivo_sede,ora_partenza_prevista,ora_rientro_previsto,luogo_partenza,destinazione,ospedale_destinazione,badge_autista,badge_capo_servizio,badge_soccorritore,badge_secondo,badge_accompagnatore,badge_affiancato';
  const radarPrevPromise=radarEnabled?Promise.all([
   radarSafe(sb.rpc('cge_mezzi_turni_assegnati',{p_giorno:radarPreviousDay})),
   radarSafe(sb.rpc('cge_emergenza_turni_v2',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
   radarSafe(sb.rpc('cge_dimissioni_turni',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
   radarSafe(sb.rpc('cge_assistenza_fasce_turni',{p_dal:radarPreviousDay,p_al:radarPreviousDay})),
-  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo',{count:'exact'}).eq('data_servizio',radarPreviousDay).neq('stato_gestionale','ANNULLATO')),
-  radarSafe(sb.from('fogli_viaggio').select(radarSheetFields).eq('data_servizio',radarPreviousDay)),
+  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo,luogo_partenza,destinazione,ospedale_destinazione',{count:'exact'}).eq('data_servizio',radarPreviousDay).neq('stato_gestionale','ANNULLATO')),
+  radarSafe(sb.from('fogli_viaggio').select(radarSheetFields,{count:'exact'}).eq('data_servizio',radarPreviousDay)),
   radarSafe(sb.from('checklist_anomalie').select('id',{count:'exact',head:true}).in('stato',['APERTA','PRESA_IN_CARICO'])),
   window.NexusChecklistSafety?radarSafe(window.NexusChecklistSafety.loadToday(sb,day)):Promise.resolve(null)
  ]).then(([shifts,emg,dim,ass,sv,fg,checklist,checklistDaily])=>({shifts,emg,dim,ass,sv,fg,checklist,checklistDaily})):Promise.resolve(null);
@@ -7495,7 +7600,7 @@ async function loadOperationalDashboard(){
   radarSafe(sb.rpc('cge_emergenza_turni_v2',{p_dal:radarNextDay,p_al:radarNextDay})),
   radarSafe(sb.rpc('cge_dimissioni_turni',{p_dal:radarNextDay,p_al:radarNextDay})),
   radarSafe(sb.rpc('cge_assistenza_fasce_turni',{p_dal:radarNextDay,p_al:radarNextDay})),
-  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo',{count:'exact'}).eq('data_servizio',radarNextDay).neq('stato_gestionale','ANNULLATO')),
+  radarSafe(sb.from('v_servizi_gestionale').select('id,data_servizio,mezzo,tipo_servizio,tipo_servizio_altro,stato_gestionale,stato_operativo,ora_partenza_prevista,ora_rientro_previsto,foglio_viaggio_id,numero_foglio,componenti_equipaggio,equipaggio_completo,luogo_partenza,destinazione,ospedale_destinazione',{count:'exact'}).eq('data_servizio',radarNextDay).neq('stato_gestionale','ANNULLATO')),
   radarSafe(sb.from('fogli_viaggio').select(radarSheetFields,{count:'exact'}).eq('data_servizio',radarNextDay))
  ]).then(([shifts,emg,dim,ass,sv,fg])=>({shifts,emg,dim,ass,sv,fg})):Promise.resolve(null);
  msg('dashOpsMsg','Aggiornamento quadro operativo...');
@@ -7507,8 +7612,8 @@ async function loadOperationalDashboard(){
   sb.rpc('cge_emergenza_turni_v2',{p_dal:day,p_al:day}),
   sb.rpc('cge_dimissioni_turni',{p_dal:day,p_al:day}),
   sb.rpc('cge_assistenza_fasce_turni',{p_dal:day,p_al:day}),
-  sb.from('v_servizi_gestionale').select('*').eq('data_servizio',day).neq('stato_gestionale','ANNULLATO').order('ora_partenza_prevista'),
-  sb.from('fogli_viaggio').select(radarEnabled?radarSheetFields:'id,numero_foglio,stato,mezzo,tipo_servizio,servizio_giornaliero_id,data_servizio,creato_il').eq('data_servizio',day).order('creato_il'),
+  sb.from('v_servizi_gestionale').select('*',{count:'exact'}).eq('data_servizio',day).neq('stato_gestionale','ANNULLATO').order('ora_partenza_prevista'),
+  sb.from('fogli_viaggio').select(radarEnabled?radarSheetFields:'id,numero_foglio,stato,mezzo,tipo_servizio,servizio_giornaliero_id,data_servizio,creato_il',{count:'exact'}).eq('data_servizio',day).order('creato_il'),
   sb.from('v_mezzi_scadenze_gestionale').select('*',{count:'exact'}).in('stato_scadenza',['SCADUTA','ENTRO_30_GIORNI']).order('data_scadenza').limit(20),
   sb.from('mezzi').select('codice,targa,tipologia,attivo,stato_operativo,km_attuali').order('codice'),
   hoursPromise,
@@ -7785,7 +7890,7 @@ async function loadOperationalDashboard(){
  $('dashTodayProblems').querySelectorAll('[data-dash-problem-service]').forEach(b=>b.onclick=()=>openService(b.dataset.dashProblemService));
  $('dashTodayProblems').querySelectorAll('[data-dash-problem-view]').forEach(b=>b.onclick=()=>view(b.dataset.dashProblemView));
 
- $('dashOpsUpdated').textContent='Aggiornato '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+' · auto 60s';
+ $('dashOpsUpdated').textContent='Aggiornato '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)+' · auto 60s';
  msg('dashOpsMsg',errors.length?'Alcuni dati non sono stati caricati: '+errors.join(' · '):'',errors.length?'warn':'');
  if(radarEnabled&&['AMMINISTRATORE','CENTRALINO'].includes(prof?.ruolo)){
   try{
@@ -16800,7 +16905,7 @@ window.addEventListener('focus',()=>void cgeAdminRefreshOpenAmount());
  window.addEventListener('pageshow',updateClock);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
 })();
-const CGE_APP_BUILD='15.14-statistiche-trimestrali-20270101';
+const CGE_APP_BUILD='15.15-sala-operativa-20270102';
 async function cgeUpdateServiceWorker(){
  if(!('serviceWorker' in navigator))return;
  try{
