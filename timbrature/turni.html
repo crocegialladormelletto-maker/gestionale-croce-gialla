@@ -69,7 +69,7 @@ main{width:100%;max-width:1600px;min-width:0;margin:0 auto;background:none;paddi
 <div id="printSheet" aria-hidden="true"></div></main></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><script>
 const SB=supabase.createClient("https://ihottewckpwpwqzpxusl.supabase.co","sb_publishable_K7aTp6hLR_Pcpn7UGvArLg_DEgBjlH4",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const API='https://ihottewckpwpwqzpxusl.supabase.co/functions/v1/timbrature-turni-sessione',people=[{badge:'19',name:'Martinoli Andrea'},{badge:'37',name:'Brughera Francesca'},{badge:'39',name:'Farinaccio Greta'}];let cached=[],privateReasons=[];const $=id=>document.getElementById(id);const dayString=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const startWeek=d=>{d=new Date(d.getTime());d.setDate(d.getDate()-((d.getDay()+6)%7));return d};const note=(s,kind='')=>{$('notice').textContent=s;$('notice').dataset.kind=kind};
-async function api(body){const {data:{session}}=await SB.auth.getSession();if(!session)throw Error("Sessione non attiva");const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||"Errore server");return j}
+async function api(body){const {data:{session}}=await SB.auth.getSession();if(!session)throw Error("Sessione non attiva");const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({...body,v:2})});const j=await r.json();if(!r.ok)throw Error(j.error||"Errore server");return j}
 
 function buildPrintSheet(){
  const holder=$('printSheet');holder.replaceChildren();
@@ -82,7 +82,7 @@ function buildPrintSheet(){
  for(let i=0;i<7;i++){const date=new Date(base);date.setDate(date.getDate()+i);const giorno=dayString(date),tr=document.createElement('tr'),th=document.createElement('th');th.textContent=date.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();tr.appendChild(th);
  for(const p of ordered){const cell=document.querySelector('td[data-badge="'+p.badge+'"][data-giorno="'+giorno+'"]'),td=document.createElement('td');
  if(cell){const inputs=cell.querySelectorAll('input'),a=inputs[0].value,b=inputs[1].value,r=inputs[2].checked,abs=!!cell.querySelector('.absentCheck')?.checked;
- if(abs){td.textContent='ASSENTE';td.className='rip'}else if(r){td.textContent='RIPOSO';td.className='rip'}else if(a&&b){const a2=inputs[4]?.value,b2=inputs[5]?.value;td.textContent=a+' – '+b+(a2&&b2?' / '+a2+' – '+b2:'');const minutes=(x,y)=>{const [xh,xm]=x.split(':').map(Number),[yh,ym]=y.split(':').map(Number);let n=yh*60+ym-xh*60-xm;if(n<0)n+=1440;return n};totals[p.badge]+=minutes(a,b)+(a2&&b2?minutes(a2,b2):0)}else td.textContent='—'
+ if(abs){const reason=cell.querySelector('.reasonSelect')?.value||'';td.textContent=reason||'ASSENTE';td.className='rip'}else if(r){td.textContent='RIPOSO';td.className='rip'}else if(a&&b){const a2=inputs[4]?.value,b2=inputs[5]?.value;td.textContent=a+' – '+b+(a2&&b2?' / '+a2+' – '+b2:'');const minutes=(x,y)=>{const [xh,xm]=x.split(':').map(Number),[yh,ym]=y.split(':').map(Number);let n=yh*60+ym-xh*60-xm;if(n<0)n+=1440;return n};totals[p.badge]+=minutes(a,b)+(a2&&b2?minutes(a2,b2):0)}else td.textContent='—'
  }else td.textContent='—';tr.appendChild(td)}
  tbody.appendChild(tr)}
  table.appendChild(tbody);holder.appendChild(table);
@@ -194,14 +194,22 @@ async function save(){
  const changes=cellRows().filter(({row:r})=>!same(r,baseline.get(key(r))));
  for(const {td,row:r} of changes){const old=baseline.get(key(r)),p=people.find(p=>p.badge===r.badge),err=problem(r)||(old?.ore_ferie!=null&&r.causale==='FERIE'&&r.ore_ferie===null?'Indica le ore ferie o correggile in Amministrazione.':'')||(!emptyRow(old)&&emptyRow(r)?'Un turno archiviato non si elimina svuotando gli orari. Seleziona Riposo o Assente, se appropriato.':'');if(err){note(p.name+' · '+pretty(r.giorno)+': '+err,'error');td.scrollIntoView({block:'center',behavior:'smooth'});return}}
  const turni=changes.map(x=>x.row).filter(r=>!emptyRow(r));if(!turni.length)return;
- for(const r of turni){const old=baseline.get(key(r));if(old.assente&&privateReasons.some(x=>x.badge===r.badge&&x.dal<=r.giorno&&x.al>=r.giorno)&&(!r.assente||old.causale!==r.causale)){note('Esiste già una causale registrata per '+people.find(p=>p.badge===r.badge).name+' del '+pretty(r.giorno)+'. Modificala prima in Amministrazione Timbrature.','error');return}}
- if(!confirm('Salvare '+turni.length+' giornate modificate nella settimana dal '+pretty(activeWeek)+'?'))return;
+ const rettifiche=new Map(),rettificaLabels=[];
+ for(const r of turni){
+  const old=baseline.get(key(r)),matches=dayReasons(privateReasons,r.badge,r.giorno),nuova=r.riposo?'RIPOSO':r.assente?(r.causale||null):null;
+  if(!matches.length||matches.every(x=>x.causale===nuova))continue;
+  const c=matches[0],t=cached.find(x=>key(x)===key(r));
+  if(matches.length!==1||c.dal!==r.giorno||c.al!==r.giorno||!c.id||!c.updated_at||!t?.aggiornato_il||(!old.assente&&!old.riposo)||c.nota_presente||c.banca_collegata){note('Causale su più giorni, collegata o non modificabile per '+people.find(p=>p.badge===r.badge).name+' del '+pretty(r.giorno)+'. Verifica in Amministrazione Timbrature.','error');return}
+  rettifiche.set(key(r),{id:c.id,causale_at:c.updated_at,turno_at:t.aggiornato_il});
+  rettificaLabels.push(people.find(p=>p.badge===r.badge).name+' '+pretty(r.giorno)+': '+c.causale+' → '+(nuova||'Turno / assenza non specificata'));
+ }
+ if(!confirm('Salvare '+turni.length+' giornate modificate nella settimana dal '+pretty(activeWeek)+'?'+(rettificaLabels.length?'\n\nVerranno aggiornate anche le causali, con cronologia:\n'+rettificaLabels.join('\n'):'')))return;
  busy=true;syncControls();note('Verifica e salvataggio…');
  let attempted=false;
  try{
   const fresh=await api({action:'load',from:activeWeek});if(!Array.isArray(fresh.turni)||!Array.isArray(fresh.causali))throw Error('Risposta incompleta');
-  for(const r of turni){const original=cached.find(x=>key(x)===key(r)),now=fresh.turni.find(x=>key(x)===key(r));const causes=xs=>xs.filter(x=>x.badge===r.badge&&x.dal<=r.giorno&&x.al>=r.giorno).map(x=>JSON.stringify([x.causale,x.dal,x.al,x.ore??null])).sort().join('|');if(!same(original||null,now||null)||causes(privateReasons)!==causes(fresh.causali))throw Error('Una giornata è cambiata nel frattempo. Ricarica la settimana prima di salvare.');if(r.assente&&r.causale&&fresh.causali.some(x=>x.badge===r.badge&&x.dal<=r.giorno&&x.al>=r.giorno&&x.causale!==r.causale))throw Error('Esiste già una causale diversa per '+pretty(r.giorno)+'. Modificala in Amministrazione.')}
-  attempted=true;const res=await api({action:'save',turni});if(res.salvati!==turni.length)throw Error('Numero di giornate salvate non confermato');
+  for(const r of turni){const original=cached.find(x=>key(x)===key(r)),now=fresh.turni.find(x=>key(x)===key(r));const causes=xs=>xs.filter(x=>x.badge===r.badge&&x.dal<=r.giorno&&x.al>=r.giorno).map(x=>JSON.stringify([x.id,x.causale,x.dal,x.al,x.ore??null,x.updated_at])).sort().join('|');if(!same(original||null,now||null)||causes(privateReasons)!==causes(fresh.causali))throw Error('Una giornata è cambiata nel frattempo. Ricarica la settimana prima di salvare.');if(!rettifiche.has(key(r))&&r.assente&&r.causale&&fresh.causali.some(x=>x.badge===r.badge&&x.dal<=r.giorno&&x.al>=r.giorno&&x.causale!==r.causale))throw Error('Causale cambiata per '+pretty(r.giorno)+'. Ricarica la settimana.')}
+  attempted=true;const res=await api({action:'save',turni:turni.map(r=>rettifiche.has(key(r))?{...r,rettifica_causale:rettifiche.get(key(r))}:r)});if(res.salvati!==turni.length)throw Error('Numero di giornate salvate non confermato');
   const read=await api({action:'load',from:activeWeek});if(!Array.isArray(read.turni)||!Array.isArray(read.causali))throw Error('Rilettura incompleta');
   if(turni.some(r=>{const found=read.turni.find(x=>key(x)===key(r));if(!found)return true;const n=normalized(found,read.causali);return Object.keys(r).some(k=>k==='causale'?!(!r.causale||n.causale===r.causale):r[k]!==n[k])}))throw Error('Verifica delle giornate non riuscita');
   cached=read.turni;privateReasons=read.causali;render();note(turni.length+' giornate salvate e rilette dall’archivio.','ok');
