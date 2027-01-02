@@ -2816,6 +2816,15 @@ Causale: numero preventivo</textarea>
      <div class="field"><label class="check" style="margin-top:28px"><input type="checkbox" data-ts-field="trasportato_da_msa"> Trasportato da MSA</label></div>
      <div class="field"><label class="check" style="margin-top:28px"><input type="checkbox" data-ts-field="trasportato_da_elisoccorso"> Trasportato da Elisoccorso</label></div>
     </div>
+
+    <div class="section" id="tablet118OutcomeSection" style="margin-top:14px">
+      <h3>Esito dell'intervento 118</h3>
+      <div class="tablet-fields">
+       <div class="field"><label>Esito intervento</label><select data-ts-field="esito_intervento_118"><option value="">Non indicato</option><option value="REGOLARE">Intervento regolare</option><option value="ANNULLATO_CO">Annullato dalla Centrale Operativa</option><option value="RIFIUTO_TRASPORTO">Rifiuto trasporto del paziente</option><option value="NON_TRASPORTATO_ALTRO">Trasporto non effettuato - altro motivo</option></select></div>
+       <div class="field"><label>Note sull'esito</label><textarea data-ts-field="esito_intervento_118_note" rows="2" placeholder="Indica il motivo o i dettagli operativi"></textarea></div>
+       <div class="field"><label>Riferimento documentazione rifiuto (se applicabile)</label><input data-ts-field="rifiuto_trasporto_documentazione" placeholder="Riferimento alla scheda o al verbale"></div>
+      </div>
+    </div>
     <h3 class="tablet-section-title" style="margin-top:20px">Codice di invio</h3>
     <div class="notice">Codice assegnato alla partenza dell'intervento.</div>
     <div class="tablet-fields">
@@ -4363,6 +4372,11 @@ function buildFoglioPrint(f){
      '<div class="print-box"><small>Partenza</small>'+esc([f.luogo_partenza,f.indirizzo_partenza].filter(Boolean).join(' - ')||'—')+'</div>'+
      '<div class="print-box"><small>Destinazione</small>'+esc([f.destinazione,f.indirizzo_destinazione,f.ospedale_destinazione].filter(Boolean).join(' - ')||'—')+'</div>'+
     '</div></div>')+
+
+  (String(f.tipo_servizio||'').trim()==='118'&&(f.esito_intervento_118==='RIFIUTO_TRASPORTO'||f.esito_intervento_118==='ANNULLATO_CO'||f.esito_intervento_118==='NON_TRASPORTATO_ALTRO'||f.esito_intervento_118_note||f.rifiuto_trasporto_documentazione)
+   ?'<div class="print-section"><h3>Esito intervento 118</h3><div class="print-grid2"><div class="print-box"><small>Esito</small>'+esc(({REGOLARE:'Intervento regolare',ANNULLATO_CO:'Annullato dalla Centrale Operativa',RIFIUTO_TRASPORTO:'Rifiuto trasporto del paziente',NON_TRASPORTATO_ALTRO:'Trasporto non effettuato - altro motivo'})[f.esito_intervento_118]||'Non indicato')+'</div>'+
+    (f.esito_intervento_118_note?'<div class="print-box"><small>Note sull’esito</small>'+esc(f.esito_intervento_118_note)+'</div>':'')+
+    (f.rifiuto_trasporto_documentazione?'<div class="print-box"><small>Riferimento documentazione rifiuto</small>'+esc(f.rifiuto_trasporto_documentazione)+'</div>':'')+'</div></div>':'')+
 
   '<div class="print-section"><h3>Orari</h3>'+
    (String(f.tipo_servizio||'').trim()==='118'?'':'<table class="print-table"><thead><tr><th colspan="3">Programmati</th></tr></thead><tbody><tr>'+
@@ -11225,7 +11239,7 @@ async function tabletRefreshList(){
   if(direct.error)return msg('tabletMsg','Fogli 118 diretti non disponibili: '+direct.error.message,'err');
   tabletDirect118=direct.data||[];
  }else tabletDirect118=[];
- $('tabletUpdated').textContent='Aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · automaticamente ogni 20 secondi · versione tablet 14.42 (mezzo 09, Aruba)';
+ $('tabletUpdated').textContent='Aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · automaticamente ogni 20 secondi · versione tablet · esito 118 02/01/2027';
  msg('tabletMsg','');renderTabletList();renderTabletDirect118();
  if(tabletCurrentService&&!document.getElementById('tabletDetail').classList.contains('hidden')){
   const newer=tabletServices.find(x=>x.id===tabletCurrentService.id);
@@ -11689,12 +11703,13 @@ $('tabletImmediateToggle').onclick=async()=>{
 let cgeTabletPriceJob=null,cgeTabletPriceTimer=null,cgeTabletReceiptJob=null;
 const cgeTabletReceiptErrors=new Map(),cgeTabletReceiptFiles=new Map();
 const cgeTabletMoneyFields=['importo_inserito','km_partenza','km_arrivo'];
+const cgeTabletOutcomeFields=['esito_intervento_118','esito_intervento_118_note','rifiuto_trasporto_documentazione'];
 function cgeTabletField(k){return document.querySelector('#tabletSheetForm [data-ts-field="'+k+'"]')}
 function cgeTabletNum(x){return x===null||x===undefined||x===''?null:Number(x)}
 function cgeTabletEqual(a,b){return cgeTabletNum(a)===cgeTabletNum(b)}
 function cgeTabletPriceStatus(t,kind){const f=cgeTabletField('importo_inserito');if(!f)return;let el=$('cgeTabletPriceStatus');if(!el){el=document.createElement('div');el.id='cgeTabletPriceStatus';el.setAttribute('role','status');f.insertAdjacentElement('afterend',el)}msg(el.id,t,kind)}
 async function cgeTabletFresh(sheet){
- const r=await sb.from('fogli_viaggio').select('id,stato,importo_inserito,totale_servizio,km_partenza,km_arrivo,modificato_il').eq('id',sheet.id).eq('mezzo',tabletMezzo).maybeSingle();
+ const r=await sb.from('fogli_viaggio').select('id,stato,importo_inserito,totale_servizio,km_partenza,km_arrivo,modificato_il,esito_intervento_118,esito_intervento_118_note,rifiuto_trasporto_documentazione').eq('id',sheet.id).eq('mezzo',tabletMezzo).maybeSingle();
  if(r.error||!r.data)throw Error(r.error?.message||'Foglio non disponibile');
  if(r.data.stato!=='APERTO')throw Error('Foglio già chiuso: aggiorna la schermata.');
  return r.data;
@@ -11736,7 +11751,13 @@ async function cgeTabletGuardedSave(row,fields){
  if(row.km_partenza!=null&&row.km_arrivo!=null&&Number(row.km_arrivo)<Number(row.km_partenza))throw Error('KM rientro inferiori ai KM partenza.');
  let q=sb.from('fogli_viaggio').update(row).eq('id',sheet.id).eq('mezzo',tabletMezzo).eq('stato','APERTO');
  for(const k of cgeTabletMoneyFields){if(Object.prototype.hasOwnProperty.call(row,k))q=fresh[k]==null?q.is(k,null):q.eq(k,fresh[k]);}
- const result=await q.select(fields+',km_partenza,km_arrivo,modificato_il').maybeSingle();
+ const outcomeKeys=cgeTabletOutcomeFields.filter(k=>Object.prototype.hasOwnProperty.call(row,k));
+ for(const k of outcomeKeys){
+  if(String(fresh[k]??'')!==String(sheet[k]??''))throw Error('Esito 118 modificato da un altro operatore: riapri il foglio e verifica.');
+  q=fresh[k]==null?q.is(k,null):q.eq(k,fresh[k]);
+ }
+ const result=await q.select(fields+',km_partenza,km_arrivo,modificato_il'+(outcomeKeys.length?','+outcomeKeys.join(','):'')).maybeSingle();
+ if(!result.error&&result.data&&outcomeKeys.some(k=>String(result.data[k]??'')!==String(row[k]??'')))throw Error('Esito 118 non confermato dal database: riapri il foglio e verifica.');
  if(result.error||!result.data)throw Error(result.error?.message||'Dati cambiati nel gestionale durante il salvataggio: verifica e riprova.');
  tabletCalcSheet();return result;
 }
@@ -11991,7 +12012,7 @@ async function openTabletDirect118(foglio){
  $('tabletCloseSheet').classList.toggle('hidden',closed);
  $('tabletCloseSheet').disabled=false;
  msg('tabletDetailMsg','');
- msg('tabletSheetMsg',closed?'Foglio Viaggio chiuso: è disponibile in sola lettura.':'Foglio 118 pronto. Completa numero scheda, destinazione, equipaggio e KM rientro prima della chiusura.','ok');
+ msg('tabletSheetMsg',closed?'Foglio Viaggio chiuso: è disponibile in sola lettura.':'Foglio 118 pronto. Completa numero scheda, esito, equipaggio e KM rientro prima della chiusura. Inserisci la destinazione soltanto se pertinente.','ok');
  tabletCalcSheet();
  $('tabletDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -12328,6 +12349,7 @@ async function saveTabletSheet(silent=false,skipPatientServiceSync=false){
  }
  const tabletSheetType=tabletCurrentService?.tipo_servizio||tabletCurrentSheet?.tipo_servizio||'';
  const tabletSheetIs118=tabletIs118Type(tabletSheetType);
+ if(!tabletSheetIs118)for(const k of cgeTabletOutcomeFields)delete row[k];
  delete row.percorso_tappe;
  if(tabletSheetIs118){
   row.ora_carico_paziente=null;
@@ -12473,7 +12495,7 @@ async function tabletCloseSheet(){
  // Il pagamento resta registrato e il foglio non deve restare aperto per mancanza dell'allegato.
  // L'amministrazione puo' allegare successivamente dal dettaglio Foglio Viaggio.
  const confirmText=standalone118
-  ?'Chiudere definitivamente il Foglio Viaggio 118? Verifica numero scheda 118, destinazione, equipaggio e KM rientro.'
+  ?'Chiudere definitivamente il Foglio Viaggio 118? Verifica numero scheda 118, esito, equipaggio e KM rientro.'
   :'Chiudere il servizio? I dati del Foglio Viaggio verranno chiusi e il servizio passerà al gestionale per la gestione amministrativa.';
  if(!confirm(confirmText))return;
  tabletBusy=true;msg('tabletSheetMsg',standalone118?'Chiusura Foglio 118 in corso...':'Chiusura servizio in corso...');
@@ -13132,7 +13154,7 @@ try{const remembered=localStorage.getItem('cge_volunteer_badge');if(remembered&&
 if(!isTabletOnlyMode()){
  (async()=>{try{const s=await sb.auth.getSession();if(s.data.session)await enter()}catch(e){console.warn('Ripristino accesso:',e)}})();
 }
-</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261003c"></script><script src="/gestionale-croce-gialla/ordinary-volunteer.js?v=20260924c"></script><script src="/gestionale-croce-gialla/nexus-tablet-118-restyle.js?v=20261223-118-v2"></script></body></html>
+</script><script src="/gestionale-croce-gialla/ordinary-calendar.js?v=20261003c"></script><script src="/gestionale-croce-gialla/ordinary-volunteer.js?v=20260924c"></script><script src="/gestionale-croce-gialla/nexus-tablet-118-restyle.js?v=20270102-esito118"></script></body></html>
 <style>.nav[data-v="training"]{background:#65a30d;border-color:#4d7c0f;color:#fff}
 /* Dashboard: colori forzati pulsanti rapidi */
 #dash .hero{

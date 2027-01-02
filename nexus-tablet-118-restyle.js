@@ -6,7 +6,7 @@
  const $=id=>document.getElementById(id);
  const form=$('tabletSheetForm'),panel=$('tabletSheetPanel'),detail=$('tabletDetail'),app=$('tabletApp'),route=$('tablet118RouteSection');
  if(!form||!panel||!detail||!app||!route||!window.MutationObserver)return;
- const build='20261223-118-v2';
+ const build='20270102-esito118';
  const css=`
 /* Scoped to a real 118 sheet, never ordinary services. */
 #tabletDetail.nx118-active{--nx118-navy:#0b2d57;--nx118-yellow:#ffd626;--nx118-line:#d7e3ef;--nx118-bg:#edf3f9;--nx118-text:#20354b;color:var(--nx118-text);background:var(--nx118-bg)}
@@ -112,16 +112,17 @@
   const initialGrid=field(get('numero_scheda_118'))?.parentElement,crewGrid=$('tablet118CrewFields'),generic=$('tabletGenericOperationalFields'),noteField=field(get('annotazioni')||app.querySelector('[data-ts-field="annotazioni"]')),bar=form.querySelector('.tablet-sheet-bar')||app.querySelector('.tablet-sheet-bar'),stats=panel.querySelector(':scope > .stats'),msg=$('tabletSheetMsg');
   const routeFields=['tablet118From','tablet118Load','tablet118Dest','tablet118Return'].map(id=>field($(id)));
   const checks=['trasportato_da_msa','trasportato_da_elisoccorso'].map(k=>field(get(k)));
+  const outcomes=['esito_intervento_118','esito_intervento_118_note','rifiuto_trasporto_documentazione'].map(k=>field(get(k)));
   const invio=['colore','patologia','luogo'].map(k=>field(get('codice_invio_'+k)));
   const rientro=['colore','patologia','luogo'].map(k=>field(get('codice_rientro_'+k)));
   const km=[field(get('km_partenza')),field(get('km_arrivo')),field($('tabletKmTotal'))];
   const times=timeFields.map(k=>field(get(k)));
   const crew=crewIds.map(id=>field($(id))),scheme=field(get('numero_scheda_118'));
   // Detect any changed source layout and leave the original page intact rather than hiding unknown controls.
-  const every=[scheme,...times,...km,...routeFields,...checks,...invio,...rientro,...crew,noteField];
+  const every=[scheme,...times,...km,...routeFields,...checks,...outcomes,...invio,...rientro,...crew,noteField];
   if(!initialGrid||!crewGrid||!generic||!bar||!stats||!msg||every.some(x=>!x||!app.contains(x))||!app.contains(bar)||!bar.contains($('tabletSaveSheet'))||!bar.contains($('tabletCloseSheet'))||!bar.contains($('tabletPrintSheet'))||new Set(every).size!==every.length)return false;
   const routeInputs=[...route.querySelectorAll('input,select,textarea')];
-  const routeMoved=[...routeFields,...checks,...invio,...rientro];
+  const routeMoved=[...routeFields,...checks,...outcomes,...invio,...rientro];
   if(routeInputs.some(x=>!routeMoved.some(f=>f.contains(x))))return false;
   // Ensure the only fields left in the original first grid are the three existing hidden non-118 ones.
   const allowedLeft=new Set(['ora_carico_paziente','inizio_fermo','fine_fermo']);
@@ -150,6 +151,9 @@
    const timing=card('orari','Orari effettivi','02');right.append(timing.c);paragraph(timing.body,'Registra gli orari reali dell’intervento.');g=grid(timing.body,'nx118-time');times.forEach(f=>move(f,g));
    const operators=card('equipaggio','Equipaggio','04');right.append(operators.c);g=grid(operators.body);crew.forEach(f=>move(f,g));
    const other=card('altro-mezzo','Trasportato da altro mezzo','+');right.append(other.c);paragraph(other.body,'Seleziona la voce corrispondente al trasporto effettuato da un altro mezzo.');g=grid(other.body,'nx118-transport');checks.forEach(f=>move(f,g));
+   const outcome=card('esito','Esito dell’intervento 118','!');right.append(outcome.c);
+   paragraph(outcome.body,'Se il paziente rifiuta il trasporto, seleziona la voce dedicata. Mantieni gli orari e i chilometri effettivi.');
+   g=grid(outcome.body,'nx118-outcome');outcomes.forEach(f=>move(f,g));
    const close=card('rientro','Rientro e chilometri','05','nx118-return');bottom.append(close.c);g=grid(close.body,'nx118-km');km.forEach(f=>move(f,g));
    close.body.append(node('div','nx118-subhead','Codice di rientro'));paragraph(close.body,'Compila il codice di rientro solo quando previsto.');g=grid(close.body,'nx118-code');rientro.forEach(f=>move(f,g));
    const notes=card('note','Annotazioni di servizio','✎','nx118-notes');bottom.append(notes.c);
@@ -164,7 +168,7 @@
    }
    move(noteField,grid(notes.body));
    paragraph(notes.body,'Prima di chiudere verifica i dati inseriti. Salva dati lascia il foglio aperto.');
-   [['01 Missione',mission.c],['02 Orari',timing.c],['03 Percorso',path.c],['04 Equipaggio',operators.c],['05 Rientro / KM',close.c]].forEach(([label,target],index)=>{
+   [['01 Missione',mission.c],['02 Orari',timing.c],['03 Percorso',path.c],['04 Equipaggio',operators.c],['Esito 118',outcome.c],['05 Rientro / KM',close.c]].forEach(([label,target],index)=>{
     const b=node('button','',label);b.type='button';b.setAttribute('aria-current',index===0?'true':'false');b.addEventListener('click',()=>{nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',String(x===b)));target.scrollIntoView({behavior:'smooth',block:'start'});});nav.append(b);
    });
    const stat=node('div','stat');stat.append(node('small','','Dati principali'));state.progress=node('b','','0 / 4');stat.append(state.progress);const meter=node('div','nx118-meter');state.meter=node('i');meter.append(state.meter);stat.append(meter);add(stat,stats);
