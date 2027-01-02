@@ -1,4 +1,4 @@
-/* NEXUS Sala operativa V15.15 – sola lettura, orari programmati; stato operativo separato. */
+/* NEXUS Sala operativa V15.16 – sola lettura, orari programmati; stato operativo separato. */
 (function(global){
 'use strict';
 const DAY=1440,FASCE=[{key:'NOTTE',start:0,end:420,label:'00–07'},{key:'MATTINO',start:420,end:840,label:'07–14'},{key:'POMERIGGIO',start:840,end:1140,label:'14–19'},{key:'SERA',start:1140,end:1440,label:'19–24'}];
@@ -14,7 +14,17 @@ const stamp=(d,m)=>shortDay(shiftDay(d,Math.floor(m/DAY)))+' · '+fmt(((m%DAY)+D
 const responseError=r=>err(r)||!Array.isArray(r?.data)||(Number.isInteger(r.count)&&r.count!==r.data.length);
 const completeCrew=s=>['SERVIZIO INTERNO','INTERNO'].includes(up(s.tipo_servizio))?Number(s.componenti_equipaggio||0)>=1:s.equipaggio_completo===true;
 const romeMinutes=v=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(v);return (+p.find(x=>x.type==='hour')?.value%24)*60+(+p.find(x=>x.type==='minute')?.value)};
-const roleLabel=r=>({AUTISTA:'Autista',CAPO_SERVIZIO:'Capo servizio',SOCCORRITORE:'Soccorritore',SECONDO_SOCCORRITORE:'2° soccorritore',AFFIANCATO:'Tirocinante'})[r]||txt(r);
+const roleLabel=r=>({AUTISTA:'Autista',CAPO_SERVIZIO:'Capo servizio',SOCCORRITORE:'Soccorritore',SECONDO_SOCCORRITORE:'2° soccorritore',ACCOMPAGNATORE:'Accompagnatore',AFFIANCATO:'Tirocinante'})[r]||txt(r);
+const crewRoles=[['AUTISTA','autista','badge_autista'],['CAPO_SERVIZIO','capo_servizio','badge_capo_servizio'],['SOCCORRITORE','soccorritore','badge_soccorritore'],['SECONDO_SOCCORRITORE','secondo_soccorritore','badge_secondo'],['ACCOMPAGNATORE','accompagnatore','badge_accompagnatore'],['AFFIANCATO','affiancato','badge_affiancato']];
+const crewLabel=(name,badge)=>txt(name)||(txt(badge)?'Badge '+txt(badge)+' · nominativo non disponibile':'');
+function sheetCrew(f){return f?crewRoles.map(([role,name,badge])=>({role,name:crewLabel(f[name],f[badge])})).filter(x=>x.name):[]}
+function assignmentCrew(r){
+ return arr(r).map(x=>({role:up(x.ruolo),name:crewLabel(x.personale?.nome_completo??x.personale?.[0]?.nome_completo,x.badge_personale),pending:x.confermato===false})).filter(x=>x.name)
+ .sort((a,b)=>{const rank=r=>{const i=crewRoles.findIndex(x=>x[0]===r);return i<0?99:i};return rank(a.role)-rank(b.role)});
+}
+function crewList(rows,source){
+ return '<ul class="sp-crew-list">'+rows.map(x=>'<li><small>'+esc(roleLabel(x.role)||(x.role||'Componente'))+(x.pending?' · Da confermare':'')+'</small><b>'+esc(x.name)+'</b></li>').join('')+'</ul><small class="sp-crew-source">'+esc(source)+'</small>';
+}
 const terminal=s=>['CHIUSO','TERMINATO','COMPLETATO','CONTABILIZZATO','DA CONTABILIZZARE','ANNULLATO'].includes(up(s));
 const activeService=s=>!terminal(s.stato_gestionale)&&!['CHIUSO','TERMINATO','COMPLETATO','ANNULLATO'].includes(up(s.stato_operativo));
 const typeName=s=>txt(s?.tipo_servizio_altro)||txt(s?.tipo_servizio)||'Servizio';
@@ -165,11 +175,12 @@ function planBoard(input,m){
    const crewN=s?(s.componenti_equipaggio!==null&&s.componenti_equipaggio!==undefined&&Number.isFinite(Number(s.componenti_equipaggio))?Number(s.componenti_equipaggio):null):new Set([f?.badge_autista,f?.badge_capo_servizio,f?.badge_soccorritore,f?.badge_secondo,f?.badge_accompagnatore,f?.badge_affiancato].map(txt).filter(Boolean)).size;
    const crew=s?(crewN===null?'Equipaggio non verificabile':(!closed&&(completeCrew(s)?'Equipaggio completo':crewN+' assegnati · da verificare')||crewN+' assegnati')):crewN?crewN+' componenti registrati':'Equipaggio non verificabile';
    const crewWarning=!!s&&!closed&&!completeCrew(s);
+   const registered=sheetCrew(f);
    const mismatched=!!(s&&f&&code(s.mezzo)&&code(f.mezzo)&&code(s.mezzo)!==code(f.mezzo));
    const notes=[invalidVehicle?'Mezzo da verificare':unassigned?'Senza mezzo':'',!validStart&&!closed?'Partenza prevista non indicata':'',validStart&&!validEnd&&!closed?'Rientro previsto non indicato':'',crewWarning?'Equipaggio da verificare':'',mismatched?'Mezzo del foglio diverso dal programma':'',fs.length>1?'Più fogli collegati: verificare':''].filter(Boolean);
    const status=[state||'Stato non registrato',...notes].join(' · ');
    const key=s?'p-servizio-'+txt(s.id):'p-foglio-'+txt(f.id);
-   add({key,vehicle:vehicle||'queue',rawVehicle,unassigned,invalidVehicle,group:1,start,end,title:typeName(s||f),status,crew,closed,badge:unassigned||invalidVehicle||(!closed&&notes.length)?'warn':closed?'quiet':'info',critical:!closed&&(unassigned||invalidVehicle||notes.length>0),target,planStart:validStart?a:null,planEnd:validStart&&validEnd?b:null,date,kind:unassigned||invalidVehicle?'pending':closed?'closed':'service',origin:txt(s?.luogo_partenza||f?.luogo_partenza),dest:txt(s?.ospedale_destinazione||s?.destinazione||f?.ospedale_destinazione||f?.destinazione),foglio:txt(f?.numero_foglio||s?.numero_foglio),isProgrammed:!!s||validStart});
+   add({key,vehicle:vehicle||'queue',rawVehicle,unassigned,invalidVehicle,group:1,start,end,title:typeName(s||f),status,crew,crewRegistered:registered,crewFromSheet:!!f&&state!=='SOSPESO',closed,badge:unassigned||invalidVehicle||(!closed&&notes.length)?'warn':closed?'quiet':'info',critical:!closed&&(unassigned||invalidVehicle||notes.length>0),target,planStart:validStart?a:null,planEnd:validStart&&validEnd?b:null,date,kind:unassigned||invalidVehicle?'pending':closed?'closed':'service',origin:txt(s?.luogo_partenza||f?.luogo_partenza),dest:txt(s?.ospedale_destinazione||s?.destinazione||f?.ospedale_destinazione||f?.destinazione),foglio:txt(f?.numero_foglio||s?.numero_foglio),isProgrammed:!!s||validStart});
   }
   for(const s of services)entry(s,byService.get(txt(s.id))||[]);
   for(const f of sheets)if(!used.has(txt(f.id)))entry(null,[f]);
@@ -183,7 +194,7 @@ function tracks(events,begin,end){
  for(const e of visible){let st=Math.max(begin,e.start),en=e.end===null?Math.min(end,st+12):Math.min(end,e.end);let i=0;while(ends[i]>st)i++;ends[i]=en;out.push({...e,clipStart:st,clipEnd:en,track:i})}
  return {events:out,count:Math.max(1,ends.length)}
 }
-let currentModel=null,callback=null,selected=null,rangeMode='day',onlyCritical=false;
+let currentModel=null,callback=null,selected=null,rangeMode='day',onlyCritical=false,crewRequest=0;
 const el=id=>document.getElementById(id);
 function openTarget(t){if(!t||!callback)return;try{if(t.sheetId)return callback.openSheet(t.sheetId);if(t.serviceId)return callback.openService(t.serviceId);if(t.view)return callback.openView(t.view);if(t.checklist)return callback.openChecklist()}catch(e){console.warn('Radar: apertura non riuscita',e)}}
 const display=v=>v===null||v===undefined?'—':String(v);
@@ -192,13 +203,31 @@ function timeOf(x){return x===DAY?'24:00':x===null?'—':fmt(((x%DAY)+DAY)%DAY)}
 function badgeText(e){return e.closed?'Chiuso':e.unassigned?'Senza mezzo':e.invalidVehicle?'Mezzo da verificare':e.coverage==='covered'?'Turno coperto':e.coverage==='warning'?'Da completare':e.coverage==='unknown'?'Dati non verificabili':e.status||'Programmato'}
 function safeDetail(e){
  const box=el('radarDetailBox'),title=el('radarDetailTitle'),desc=el('radarDetailText'),badge=el('radarDetailBadge'),btn=el('radarDetailOpen');if(!box)return;
+ const request=++crewRequest;
  if(!e){selected=null;box.hidden=true;title.textContent='Dettaglio';desc.innerHTML='';badge.textContent='';btn.hidden=true;el('radarTimeline')?.querySelectorAll('[data-radar-event]').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});return}
  selected=e.key;box.hidden=false;title.textContent=e.title;badge.textContent=badgeText(e);badge.className='sp-pill '+(e.badge||'info');btn.hidden=false;btn.textContent=e.target?.serviceId?'Apri servizio':e.target?.sheetId?'Apri foglio viaggio':'Apri turnario';btn.onclick=()=>openTarget(e.target);
  const row=currentModel.states.find(x=>x.vehicle===e.vehicle),chk=row?.checklist;
  const check=chk?(chk.kind==='recorded'?'Registrata oggi':chk.kind==='missing'?'Mancante':chk.kind==='bad'?'NON OPERATIVO':chk.kind==='review'?'Da verificare / riserva':'Non verificabile'):e.vehicle==='queue'?'Non applicabile':'Non prevista qui';
  const day=e.date?shortDay(e.date):'—';
  const eEnd=e.group===0&&e.end%DAY===0?1440:e.planEnd;
- desc.innerHTML='<div class="sp-timebox"><div><small>INIZIO PREVISTO</small><b>'+esc(timeOf(e.planStart))+'</b></div><div><small>FINE PREVISTA</small><b>'+esc(timeOf(eEnd))+'</b></div></div><dl><dt>Data</dt><dd>'+esc(day)+(e.group===0&&e.planStart===0?' · Notte':'')+'</dd><dt>Mezzo</dt><dd>'+esc(e.vehicle==='queue'?(e.invalidVehicle?e.rawVehicle+' · da verificare':'Da assegnare'):'Mezzo '+e.vehicle)+'</dd><dt>Equipaggio</dt><dd>'+esc(e.crew||'Da verificare')+'</dd>'+(e.group===1?'<dt>Partenza</dt><dd>'+esc(e.origin||'Non indicata')+'</dd><dt>Destinazione</dt><dd>'+esc(e.dest||'Non indicata')+'</dd>':'')+'<dt>Checklist</dt><dd class="'+esc(chk?.kind==='bad'||chk?.kind==='missing'?'sp-red':chk?.kind==='recorded'?'sp-green':'sp-muted')+'">'+esc(check)+'</dd>'+(e.foglio?'<dt>Foglio</dt><dd>'+esc(e.foglio)+'</dd>':'')+'</dl><hr><h4>Stato</h4><p>'+esc(e.status||'Non registrato')+'</p><div class="sp-note">Orari programmati. Il pulsante apre la scheda originale: nessun duplicato.</div>';
+ desc.innerHTML='<div class="sp-timebox"><div><small>INIZIO PREVISTO</small><b>'+esc(timeOf(e.planStart))+'</b></div><div><small>FINE PREVISTA</small><b>'+esc(timeOf(eEnd))+'</b></div></div><dl><dt>Data</dt><dd>'+esc(day)+(e.group===0&&e.planStart===0?' · Notte':'')+'</dd><dt>Mezzo</dt><dd>'+esc(e.vehicle==='queue'?(e.invalidVehicle?e.rawVehicle+' · da verificare':'Da assegnare'):'Mezzo '+e.vehicle)+'</dd><dt>Equipaggio</dt><dd id="radarCrewDetail" aria-live="polite">'+esc(e.crew||'Da verificare')+'</dd>'+(e.group===1?'<dt>Partenza</dt><dd>'+esc(e.origin||'Non indicata')+'</dd><dt>Destinazione</dt><dd>'+esc(e.dest||'Non indicata')+'</dd>':'')+'<dt>Checklist</dt><dd class="'+esc(chk?.kind==='bad'||chk?.kind==='missing'?'sp-red':chk?.kind==='recorded'?'sp-green':'sp-muted')+'">'+esc(check)+'</dd>'+(e.foglio?'<dt>Foglio</dt><dd>'+esc(e.foglio)+'</dd>':'')+'</dl><hr><h4>Stato</h4><p>'+esc(e.status||'Non registrato')+'</p><div class="sp-note">Orari programmati. Il pulsante apre la scheda originale: nessun duplicato.</div>';
+ const crewBox=el('radarCrewDetail');
+ if(e.group===1&&crewBox){
+  const registered=arr(e.crewRegistered);
+  if(e.crewFromSheet&&registered.length)crewBox.innerHTML=crewList(registered,'Registrato nel foglio viaggio');
+  else if(e.target?.serviceId&&typeof callback?.loadCrew==='function'){
+   crewBox.innerHTML='<span>'+esc(e.crew||'Da verificare')+'</span><small class="sp-crew-source">Caricamento nominativi…</small>';
+   Promise.resolve().then(()=>callback.loadCrew(e.target.serviceId)).then(r=>{
+    if(request!==crewRequest||selected!==e.key||!crewBox.isConnected||box.hidden||el('dash')?.classList.contains('hidden'))return;
+    if(err(r)||!Array.isArray(r.data)){crewBox.innerHTML='<span>'+esc(e.crew||'Da verificare')+'</span><small class="sp-crew-source">Nominativi non disponibili</small>';return;}
+    const rows=assignmentCrew(r.data);
+    if(rows.length)crewBox.innerHTML=crewList(rows,e.closed?'Assegnazioni del servizio · equipaggio effettivo non registrato':'Assegnazioni del servizio');
+    else if(registered.length)crewBox.innerHTML=crewList(registered,'Registrato nel foglio viaggio');
+    else crewBox.textContent=e.closed?'Nessun nominativo registrato':'Nessun componente assegnato';
+   }).catch(()=>{if(request===crewRequest&&selected===e.key&&crewBox.isConnected&&!box.hidden)crewBox.textContent=(e.crew||'Da verificare')+' · Nominativi non disponibili'});
+  }else if(registered.length)crewBox.innerHTML=crewList(registered,'Registrato nel foglio viaggio');
+  else crewBox.textContent=e.closed?'Nessun nominativo registrato':(e.crew||'Da verificare');
+ }
  el('radarTimeline').querySelectorAll('[data-radar-event]').forEach(x=>{const sel=x.dataset.radarEvent===e.key;x.classList.toggle('selected',sel);x.setAttribute('aria-pressed',String(sel))});
 }
 let escapeBound=false;
